@@ -141,7 +141,7 @@ button.card:active{transform:scale(.98)}
 .hd h2{font-size:34px}
 .sub{color:var(--mute);margin:-6px 0 14px}
 #edWrap{position:relative;background:radial-gradient(circle at 50% 45%,#0d5a6b,#052733 70%);border-radius:22px;box-shadow:inset 0 0 0 2px var(--line)}
-#ed{display:block;width:100%;aspect-ratio:1/0.82;touch-action:none}
+#ed{display:block;position:relative;z-index:1;width:100%;aspect-ratio:1/0.82;touch-action:none}#edHint{z-index:2}
 #edHint{position:absolute;left:12px;right:12px;bottom:8px;font-size:13px;color:#cfeee8;text-align:center;pointer-events:none}
 #hand{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #hand button{min-height:44px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px var(--line);font-weight:500}
@@ -523,7 +523,7 @@ const DE={
 'Roguelite':'Roguelite','Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.':'Der Tod beendet den Lauf, aber du behältst die verdiente Ahnen-DNA. Gib sie für Merkmale der Ahnenreihe aus und verdiene mehr mit Trophäen.',
 'Each trophy also pays out ancestral DNA.':'Jede Trophäe bringt auch Ahnen-DNA.','Paused':'Pause','Resume':'Weiter','Settings':'Einstellungen','End this run':'Lauf beenden','Done':'Fertig',
 // dynamic UI
-'Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
+'Drag to turn it around.':'Zum Drehen ziehen.','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
 'Graze on the plants that are everywhere. Safer, but you must run from hunters.':'Weide die Pflanzen ab, die überall wachsen. Sicherer, aber du musst vor Jägern fliehen.',
@@ -1725,15 +1725,15 @@ function init3D(){
   const snow=new X.Points(sg,new X.PointsMaterial({size:5,sizeAttenuation:true,color:0xe8fff8,transparent:true,opacity:.45,depthWrite:false,blending:X.AdditiveBlending,map:dot}));snow.frustumCulled=false;scene.add(snow);
   Object.assign(R3,{pts,NP,snow,NS});
 }
-function buildMeshes3D(){
-  const X=THREE,M=R3.M;
+function buildMeshes3D(T){
+  const X=THREE;T=T||{parent:R3.scene,M:R3.M,list:R3.meshes,cap:1};const M=T.M;
   const std=(c,o)=>new X.MeshStandardMaterial(Object.assign({color:c,roughness:.45,metalness:0},o||{}));
   const phys=(c,o)=>new X.MeshPhysicalMaterial(Object.assign({color:c,roughness:.3,metalness:0,clearcoat:1,clearcoatRoughness:.2},o||{}));
   const cone=(r,h,s)=>{const g=new X.ConeGeometry(r,h,s);g.rotateZ(-Math.PI/2);g.translate(h/2,0,0);return g};
   const cyl=(r1,r2,h,s)=>{const g=new X.CylinderGeometry(r1,r2,h,s);g.rotateZ(-Math.PI/2);g.translate(h/2,0,0);return g};
   const sph=(r,a,b,tx)=>{const g=new X.SphereGeometry(r,a||16,b||12);if(tx)g.translate(tx,0,0);return g};
-  const add=(n,geo,mat,cap,o)=>{o=o||{};const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
-    m.castShadow=o.shadow!==false;m.receiveShadow=false;if(o.col){m.setColorAt(0,R3.white);m.instanceColor.setUsage(X.DynamicDrawUsage)}m.renderOrder=o.order||0;R3.scene.add(m);R3.meshes.push(m);M[n]=m};
+  const add=(n,geo,mat,cap,o)=>{o=o||{};cap=T.cap<1?Math.max(8,Math.ceil(cap*T.cap)):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
+    m.castShadow=o.shadow!==false;m.receiveShadow=false;if(o.col){m.setColorAt(0,R3.white);m.instanceColor.setUsage(X.DynamicDrawUsage)}m.renderOrder=o.order||0;T.parent.add(m);T.list.push(m);M[n]=m};
   add('cell',sph(R,32,22),phys(0xffffff,{transparent:true,opacity:.9,roughness:.35,clearcoat:.8,clearcoatRoughness:.25}),1100,{col:1,order:2});
   add('cellG',sph(R,24,16),phys(0xffffff,{transparent:true,opacity:.3,depthWrite:false}),300,{col:1,order:3,shadow:false});
   add('nuc',sph(R*.42,20,14),std(0xffffff,{roughness:.35}),400,{col:1});
@@ -1938,6 +1938,43 @@ function render3D(){
   if(G.bloom)R3.comp.render();else R3.ren.render(R3.scene,R3.camera);
 }
 function hide3D(){if(R3.el)R3.el.style.display='none'}
+// ---------- 3D view in the evolve editor ----------
+const E3={ready:false,M:{},list:[],w:0,h:0,pr:0};
+function initEd3D(host,before){
+  const X=THREE,el=document.createElement('canvas');el.id='ed3';
+  el.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:22px;z-index:0;display:none';
+  host.insertBefore(el,before);
+  const ren=new X.WebGLRenderer({canvas:el,antialias:true,alpha:true});ren.setClearColor(0x000000,0);
+  ren.toneMapping=X.ACESFilmicToneMapping;ren.toneMappingExposure=1.1;
+  const scene=new X.Scene(),pm=new X.PMREMGenerator(ren);scene.environment=pm.fromScene(new ADD.RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
+  scene.add(new X.HemisphereLight(0xe8fbff,0x1d4050,1.25),new X.AmbientLight(0xffffff,.22));
+  const key=new X.DirectionalLight(0xfff4dd,2.3);key.position.set(-300,420,900);scene.add(key);
+  const rim=new X.DirectionalLight(0x7fe9ff,1.3);rim.position.set(250,-200,-700);scene.add(rim);
+  const grp=new X.Group();scene.add(grp);
+  const camera=new X.PerspectiveCamera(22,1,10,20000);
+  Object.assign(E3,{el,ren,scene,grp,camera,qa:new X.Quaternion(),qb:new X.Quaternion(),id:new X.Quaternion(),ax:new X.Vector3(),ready:true});
+  buildMeshes3D({parent:grp,M:E3.M,list:E3.list,cap:.12});
+}
+function ed3Angle(){return E3.ready?2*Math.acos(Math.min(1,Math.abs(E3.grp.quaternion.w))):0}
+function rotEd3(dx,dy){
+  if(!E3.ready)return;const q=E3.grp.quaternion;
+  E3.qa.setFromAxisAngle(E3.ax.set(0,1,0),dx*.011);E3.qb.setFromAxisAngle(E3.ax.set(1,0,0),dy*.011);
+  q.premultiply(E3.qa).premultiply(E3.qb).normalize();E3.rel=0;
+}
+function renderEd3D(o,w,h,d,k,oy,tm,dt,dragging){
+  if(!E3.ready)return;E3.el.style.display='block';
+  if(E3.w!==w||E3.h!==h||E3.pr!==d){E3.w=w;E3.h=h;E3.pr=d;E3.ren.setPixelRatio(d);E3.ren.setSize(w,h,false);E3.camera.aspect=w/h;E3.camera.updateProjectionMatrix()}
+  // snap back to the default view shortly after the finger lets go
+  const q=E3.grp.quaternion;
+  if(!dragging&&q.w<.99999999){E3.rel=(E3.rel||0)+dt;if(E3.rel>.25){q.slerp(E3.id,1-Math.exp(-dt*8));if(ed3Angle()<.003)q.identity()}}
+  const fov=E3.camera.fov*Math.PI/360,dist=(h/2/k)/Math.tan(fov),ty=-(h/2-oy)/k;
+  E3.camera.position.set(0,ty,dist);E3.camera.lookAt(0,ty,0);E3.camera.near=dist*.2;E3.camera.far=dist*4;E3.camera.updateProjectionMatrix();
+  const saved=R3.M;R3.M=E3.M;for(const m of E3.list)m.count=0;
+  try{addOrg3(o,tm,null,null)}finally{R3.M=saved}
+  for(const m of E3.list)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
+  E3.ren.render(E3.scene,E3.camera);
+}
+function hideEd3(){if(E3.el)E3.el.style.display='none'}
 
 const GTEX={};
 function groundTex(k){
@@ -2109,6 +2146,7 @@ function renderEvolve(){
   const sel=RUN.sel!==null?H[RUN.sel]:null;
   $('recyc').hidden=!sel;if(sel)$('recyc').textContent=T('Sell {0} for {1} DNA',itemName(sel),sellVal(sel));
   $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel)):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
+  if(is3D())$('edHint').textContent+=' '+T('Drag to turn it around.');
   $('warn').textContent='';
 }
 function sellVal(h){return h.k==='cell'?5:Math.round(PARTS[h.t].cost*.4)}
@@ -2144,10 +2182,13 @@ function drawEditor(dt){
   hexes.forEach(hx=>{const p=hexPos(hx.q,hx.r);ext=Math.max(ext,Math.hypot(p.x-o.cx,p.y-o.cy)+R*1.4)});
   const k=Math.min(w*.5,h*.5-14)/ext,ox=w/2,oy=h/2-8;
   c.save();c.translate(ox,oy);c.scale(k,k);
-  c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText(T('front ›'),ext-R*.3,-ext*.82);
-  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1/k*1.5;c.setLineDash([4/k,6/k]);c.beginPath();c.moveTo(-ext,0);c.lineTo(ext,0);c.stroke();c.setLineDash([]);
-  drawOrg(c,viewOf(o),edT,0);
+  if(!(is3D()&&ed3Angle()>.04)){c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText(T('front ›'),ext-R*.3,-ext*.82);
+  c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1/k*1.5;c.setLineDash([4/k,6/k]);c.beginPath();c.moveTo(-ext,0);c.lineTo(ext,0);c.stroke();c.setLineDash([])}
+  const v3=is3D();
+  if(v3){if(!E3.ready)initEd3D($('edWrap'),ed);renderEd3D(viewOf(o),w,h,d,k,oy,edT,dt,!!(edDrag&&edDrag.rot))}else{hideEd3();drawOrg(c,viewOf(o),edT,0)}
   edSlots=[];edParts=[];
+  const turned=v3&&ed3Angle()>.04;
+  if(turned){c.restore();return}
   const pu=.6+.4*Math.sin(edT*5);
   if(sel&&sel.k==='cell')for(const hx of hexes){const p=hexPos(hx.q,hx.r),x=p.x-o.cx,y=p.y-o.cy;
     c.strokeStyle='rgba(255,209,102,'+pu+')';c.lineWidth=2.5;c.setLineDash([5,4]);c.beginPath();circ(c,x,y,R);c.stroke();c.setLineDash([]);
@@ -2157,8 +2198,15 @@ function drawEditor(dt){
   o.parts.forEach((p,i)=>{const pl=o.pl[i];if(!pl)return;const L=PEXT[p.type]*R*.6;edParts.push({x:ox+(pl.x+pl.ca*L)*k,y:oy+(pl.y+pl.sa*L)*k,i})});
   c.restore();
 }
-ed.addEventListener('pointerdown',e=>{
-  if(!RUN)return;const r=ed.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,o=RUN.org;
+let edDrag=null;
+ed.addEventListener('pointerdown',e=>{if(!RUN||edDrag)return;try{ed.setPointerCapture(e.pointerId)}catch(_){}edDrag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,rot:false,moved:false}});
+ed.addEventListener('pointermove',e=>{const g=edDrag;if(!g||e.pointerId!==g.id)return;
+  if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>9){g.moved=true;if(is3D()&&E3.ready)g.rot=true}
+  if(g.rot)rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
+ed.addEventListener('pointerup',e=>{const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)});
+ed.addEventListener('pointercancel',e=>{if(edDrag&&e.pointerId===edDrag.id)edDrag=null});
+function edTap(cx,cy){
+  if(!RUN)return;const r=ed.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,o=RUN.org;
   const sel=RUN.sel!==null?RUN.hand[RUN.sel]:null;
   if(sel){let best=null,bd=1e9;for(const s of edSlots){const d=Math.hypot(s.x-x,s.y-y);if(d<Math.max(s.r,22)&&d<bd){bd=d;best=s}}
     if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else o.parts.push({type:sel.t,cell:best.e.cell,dir:best.e.dir});
@@ -2166,7 +2214,7 @@ ed.addEventListener('pointerdown',e=>{
       const nx=RUN.hand.findIndex(h=>h.k===sel.k&&h.t===sel.t);RUN.sel=nx>=0?nx:null;sfx('eat');renderEvolve();return}}
   let best=null,bd=26;for(const p of edParts){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}
   if(best){const p=o.parts.splice(best.i,1)[0];RUN.hand.push({k:'part',t:p.type});RUN.sel=RUN.hand.length-1;renderEvolve()}
-});
+}
 // ---------- currents ----------
 function openCurrent(resumed){
   const nz=RUN.zi+1,Z=ZONES[nz];
@@ -2295,7 +2343,7 @@ function frame(ts){
 toTitle();
 if(G.models)load3D();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
+window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>

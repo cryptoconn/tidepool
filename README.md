@@ -10,7 +10,7 @@ Play: https://cryptoconn.github.io/tidepool/
 - Ancestral DNA, Lineage unlocks, 18 trophies and a fossil record of past organisms
 - Generated music that changes with each depth
 - English and German
-- Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js (lighting, shadows, sea floor, fog, bloom)
+- Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js (lighting, shadows, sea floor, fog, bloom), including the evolve screen, where you can drag to turn your creature around
 - Works offline after the first visit; progress is stored in the browser
 
 `index.html` is the whole game in one file. `sw.js` caches it for offline play.
