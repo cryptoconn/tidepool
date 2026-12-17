@@ -208,9 +208,9 @@ button.card:active{transform:scale(.98)}
 
 <div id="how" class="scr dim"><div class="wrap stack">
   <div class="hd"><h2>How to play</h2></div>
-  <div class="card"><b>Swim</b><small>On a phone, drag anywhere: the farther you drag, the faster you swim. With a mouse, hold the left button and your cell swims toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.</small></div>
+  <div class="card"><b>Move</b><small>On a phone, drag anywhere: the farther you drag, the faster you swim or walk. With a mouse, hold the left button and your creature heads toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.</small></div>
   <div class="card"><b>Eat to grow</b><small>Food only goes in through a mouth. Filter mouths eat green plants, jaws eat red meat, and a proboscis eats both. Fill the growth bar, then find your mate. The arrow points the way.</small></div>
-  <div class="card"><b>Evolve the clump</b><small>Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.</small></div>
+  <div class="card"><b>Evolve the clump</b><small>Between stages you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.</small></div>
   <div class="card"><b>Read the water</b><small>Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.</small></div>
   <div class="card"><b>Sea and land</b><small>Seven depths in the sea with three bosses: the Drifting Colony, the Lantern Maw and the Leviathan. Beat the Leviathan and your lineage crawls onto land for four more stages, where legs replace flagella, and the Colossus waits at the end. Your run is saved at the start of every stage, so you can continue it later.</small></div>
   <div class="card"><b>Roguelite</b><small>Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.</small></div>
@@ -267,12 +267,12 @@ const PARTS={
   spike:{n:'Spike',c:'Weapon',d:'Deals ram damage at its tip.',cost:14,col:'#f4f1de'},
   stinger:{n:'Stinger',c:'Weapon',d:'Injects venom on contact: damage over four seconds.',cost:18,col:'#d98bff',lock:'stinger'},
   claw:{n:'Pincer claw',c:'Weapon',d:'Heavy pinch that deals big damage and holds prey still.',cost:22,col:'#ff9f5a',lock:'claw'},
-  poison:{n:'Poison gland',c:'Weapon',d:'Leaves a toxic trail while you swim.',cost:18,col:'#c3f73a',lock:'poison'},
+  poison:{n:'Poison gland',c:'Weapon',d:'Leaves a toxic trail as you move.',cost:18,col:'#c3f73a',lock:'poison'},
   electro:{n:'Electro organ',c:'Weapon',d:'Shocks everything close by every few seconds.',cost:24,col:'#5ce1ff',lock:'electro'},
   spitter:{n:'Spitter',c:'Weapon',d:'Fires acid at targets in front of it.',cost:22,col:'#ffd23f',lock:'spitter'},
   shell:{n:'Shell plate',c:'Defense',d:'+12 HP. Blocks 75% of any hit on its side.',cost:12,col:'#e2d1ad'},
   ink:{n:'Ink sac',c:'Defense',d:'When you take a big hit, it squirts ink that blinds nearby predators.',cost:16,col:'#4a3f6e',lock:'ink'},
-  eye:{n:'Eye',c:'Sense',d:'+110 vision. Lets you see farther in dark water.',cost:10,col:'#ffffff'},
+  eye:{n:'Eye',c:'Sense',d:'+110 vision. Lets you see farther in the dark.',cost:10,col:'#ffffff'},
   lure:{n:'Lure',c:'Sense',d:'Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.',cost:16,col:'#fff59a'},
   sonar:{n:'Sonar organ',c:'Sense',d:'Marks nearby predators, golden cells and your mate around you.',cost:14,col:'#9ad0ff'},
   legs:{n:'Legs',c:'Movement',d:'Strong thrust and turning on land. Almost useless in water.',cost:14,col:'#c8a165',land:1},
@@ -286,7 +286,7 @@ const WATERMOVE=['flagellum','cilia','fin','jet'];
 const PEXT={filter:.55,jaw:.85,proboscis:1.45,spike:1.55,flagellum:2,cilia:.4,jet:.7,poison:.75,electro:.75,spitter:1.1,shell:.3,eye:.5,stinger:1.35,claw:1.15,ink:.7,fin:.9,lure:1.7,sonar:.6,legs:1.3,wings:1.2,horn:1.4,tail:1.6,spines:.9,antenna:1.2};
 const MUTS={
   membrane:{n:'Thick membrane',d:'+30% max HP.'},
-  chloro:{n:'Chloroplasts',d:'Regenerate 3 HP/s while drifting slowly.'},
+  chloro:{n:'Chloroplasts',d:'Regenerate 3 HP/s while moving slowly.'},
   mitosis:{n:'Mitosis',d:'Once: split off a new body instead of dying.'},
   acid:{n:'Acid blood',d:'Anything that bites or spikes you takes 6 damage.'},
   symbiont:{n:'Symbiont',d:'A little helper cell orbits you and bites enemies.'},
@@ -299,7 +299,7 @@ const MUTS={
   capac:{n:'Capacitor',d:'Electro organs pulse twice as often.',req:'electro'},
   regen:{n:'Regeneration',d:'Regenerate 1.2 HP/s at all times.'},
   camo:{n:'Camouflage',d:'Predators notice you 35% later.'},
-  lumin:{n:'Bioluminescence',d:'+130 vision in dark water.'},
+  lumin:{n:'Bioluminescence',d:'+130 vision in the dark.'},
   metab:{n:'Hyper metabolism',d:'Dash recharges 40% faster.',req:'jet'},
   thick:{n:'Dense cytoplasm',d:'Take 15% less damage from everything.'},
   venom:{n:'Neurotoxin',d:'Stinger venom is twice as strong.',req:'stinger'},
@@ -397,7 +397,7 @@ const ACH=[
   {id:'parts20',n:'Fully loaded',d:'Have 20 parts on your body at once.',ad:10},
   {id:'golden',n:'Fool’s gold',d:'Catch a golden cell.',ad:5},
   {id:'mitosis',n:'Second life',d:'Survive death with Mitosis.',ad:5},
-  {id:'pacifist',n:'Pacifist',d:'Clear a depth without killing anything.',ad:10},
+  {id:'pacifist',n:'Pacifist',d:'Clear a stage without killing anything.',ad:10},
   {id:'rich',n:'Gene bank',d:'Hold 250 DNA at once.',ad:10},
   {id:'kills100',n:'Food chain',d:'Get 100 kills in one run.',ad:10},
   {id:'speedy',n:'Quick study',d:'Clear the Sunlit Shallows in under 75 seconds.',ad:10},
@@ -515,15 +515,15 @@ const DE={
 'Choose a current':'Wähle eine Strömung','Choose your first mouth':'Wähle deinen ersten Mund','Your diet decides what you can eat. You can add more mouths later.':'Deine Ernährung bestimmt, was du fressen kannst. Weitere Münder kannst du später hinzufügen.',
 'Back':'Zurück','Spend ancestral DNA':'Ahnen-DNA ausgeben','Back to the surface':'Zurück an die Oberfläche',
 'Ancestral DNA carries over between runs. Spend it on traits every future cell is born with.':'Ahnen-DNA bleibt über alle Läufe erhalten. Gib sie für Merkmale aus, mit denen jede künftige Zelle geboren wird.',
-'Swim':'Schwimmen','On a phone, drag anywhere: the farther you drag, the faster you swim. With a mouse, hold the left button and your cell swims toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.':'Auf dem Handy ziehst du irgendwo über den Bildschirm: Je weiter du ziehst, desto schneller schwimmst du. Mit der Maus hältst du die linke Taste gedrückt, und deine Zelle schwimmt zum Mauszeiger; Rechtsklick ist ein Spurt. Auf der Tastatur steuerst du mit WASD oder den Pfeiltasten, und mit der Leertaste spurtest du, sobald du eine Düsenvakuole hast.',
+'Move':'Bewegen','On a phone, drag anywhere: the farther you drag, the faster you swim or walk. With a mouse, hold the left button and your creature heads toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.':'Auf dem Handy ziehst du irgendwo über den Bildschirm: Je weiter du ziehst, desto schneller schwimmst oder läufst du. Mit der Maus hältst du die linke Taste gedrückt, und dein Wesen bewegt sich zum Mauszeiger; Rechtsklick ist ein Spurt. Auf der Tastatur steuerst du mit WASD oder den Pfeiltasten, und mit der Leertaste spurtest du, sobald du eine Düsenvakuole hast.',
 'Eat to grow':'Fressen und wachsen','Food only goes in through a mouth. Filter mouths eat green plants, jaws eat red meat, and a proboscis eats both. Fill the growth bar, then find your mate. The arrow points the way.':'Nahrung kommt nur durch einen Mund hinein. Filtermünder fressen grüne Pflanzen, Kiefer fressen rotes Fleisch, und ein Rüssel frisst beides. Füll die Wachstumsleiste, dann such deinen Partner. Der Pfeil zeigt den Weg.',
-'Evolve the clump':'Den Klumpen entwickeln','Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.':'Zwischen den Tiefen wählst du Mutationen und kaufst Zellen und Teile mit DNA. Teile sitzen an freien Zellrändern und zeigen nach außen. Stacheln vorne treffen, wenn du rammst, und Geißeln schieben am stärksten, wenn sie nach hinten zeigen. Mehr Zellen bedeuten mehr LP, aber auch mehr Gewicht.',
+'Evolve the clump':'Den Klumpen entwickeln','Between stages you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.':'Zwischen den Abschnitten wählst du Mutationen und kaufst Zellen und Teile mit DNA. Teile sitzen an freien Zellrändern und zeigen nach außen. Stacheln vorne treffen, wenn du rammst, und Geißeln schieben am stärksten, wenn sie nach hinten zeigen. Mehr Zellen bedeuten mehr LP, aber auch mehr Gewicht.',
 'Read the water':'Das Wasser lesen','Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.':'Kleine Weidegänger fliehen vor dir, und Jäger verfolgen alles, was kleiner ist als sie. Lauerer sind fast unsichtbar, bis sie zuschlagen, und goldene Zellen fliehen, sind aber ein Vermögen wert. Panzer blocken Treffer auf ihrer Seite, und Augen, Köder und Sonar helfen im Dunkeln.',
 'Seven depths, three bosses':'Sieben Tiefen, drei Bosse','The Drifting Colony waits at depth 3, the Lantern Maw at depth 6 and the Leviathan at the bottom. Your run is saved at the start of every depth, so you can continue it later.':'Die Treibende Kolonie wartet in Tiefe 3, der Laternenschlund in Tiefe 6 und der Leviathan ganz unten. Dein Lauf wird zu Beginn jeder Tiefe gespeichert, damit du ihn später fortsetzen kannst.',
 'Roguelite':'Roguelite','Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.':'Der Tod beendet den Lauf, aber du behältst die verdiente Ahnen-DNA. Gib sie für Merkmale der Ahnenreihe aus und verdiene mehr mit Trophäen.',
 'Each trophy also pays out ancestral DNA.':'Jede Trophäe bringt auch Ahnen-DNA.','Paused':'Pause','Resume':'Weiter','Settings':'Einstellungen','End this run':'Lauf beenden','Done':'Fertig',
 // dynamic UI
-'Drag to turn it around.':'Zum Drehen ziehen.','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
+'Drag to turn it around.':'Zum Drehen ziehen.','Continue run · land stage {0}':'Lauf fortsetzen · Land-Abschnitt {0}','Land stage {0}':'Land-Abschnitt {0}','Stage {0} cleared':'Abschnitt {0} geschafft','Stage {0} cleared. Next comes {1}. Front is on the right.':'Abschnitt {0} geschafft. Als Nächstes: {1}. Vorne ist rechts.','Walk on':'Weiterlaufen','Your organism has no mouth, so it can’t eat. Tap again to walk on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzulaufen.','No paths here. Win the fight to rule the land.':'Hier gibt es keine Wege. Gewinne den Kampf, um das Land zu beherrschen.','land stage {0} of {1}':'Land-Abschnitt {0} von {1}','Reached':'Erreicht','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
 'Graze on the plants that are everywhere. Safer, but you must run from hunters.':'Weide die Pflanzen ab, die überall wachsen. Sicherer, aber du musst vor Jägern fliehen.',
@@ -559,7 +559,7 @@ const DE={
 'Light rays':'Lichtstrahlen','Sunbeams and caustics in bright water.':'Sonnenstrahlen und Lichtmuster in hellem Wasser.','Ambient microbes':'Mikroben im Hintergrund','Tiny harmless life swims in the background.':'Winziges, harmloses Leben schwimmt im Hintergrund.',
 'Wakes and bubbles':'Spuren und Blasen','Flagella leave trails of bubbles.':'Geißeln hinterlassen Blasenspuren.','Vignette':'Vignette','Darkens the edges of the screen.':'Dunkelt die Bildschirmränder ab.',
 'Full resolution':'Volle Auflösung','Sharper on high-density screens. Turn it off if the game stutters.':'Schärfer auf hochauflösenden Bildschirmen. Schalte es aus, wenn das Spiel ruckelt.',
-'Screen shake':'Bildschirmwackeln','The screen shakes when you get hit.':'Der Bildschirm wackelt, wenn du getroffen wirst.','Music':'Musik','Music that changes with each depth.':'Musik, die sich mit jeder Tiefe ändert.',
+'Screen shake':'Bildschirmwackeln','The screen shakes when you get hit.':'Der Bildschirm wackelt, wenn du getroffen wirst.','Music':'Musik','Music that changes with each stage.':'Musik, die sich mit jedem Abschnitt ändert.',
 'Sound effects':'Soundeffekte','Little blips for eating, hits and evolving.':'Kleine Töne beim Fressen, bei Treffern und beim Entwickeln.','Show FPS':'FPS anzeigen','A frame rate counter in the corner.':'Eine Bildratenanzeige in der Ecke.',
 'Defeat {0}':'Besiege: {0}','Find your mate!':'Finde deinen Partner!','Growth {0} / {1}':'Wachstum {0} / {1}','depth {0} of {1}':'Tiefe {0} von {1}','{0} kills':'{0} Beute','{0} kill':'{0} Beute',
 'The Lantern Maw lunges!':'Der Laternenschlund schnellt vor!','Mitosis!':'Mitose!','You split and survive.':'Du teilst dich und überlebst.','{0} falls':'Besiegt: {0}',
@@ -592,20 +592,20 @@ const DE={
 'Flagellum':'Geißel','Big thrust. Strongest when pointing backward.':'Starker Schub. Am stärksten, wenn sie nach hinten zeigt.','Cilia':'Wimpern','Much sharper turning, plus a little thrust.':'Viel engere Kurven und etwas Schub.',
 'Fin':'Flosse','Steady thrust and turning. Currents push you less.':'Gleichmäßiger Schub und Wendigkeit. Strömungen schieben dich weniger.','Jet vacuole':'Düsenvakuole','Unlocks Dash. Extra jets recharge it faster.':'Schaltet den Spurt frei. Weitere Düsen laden ihn schneller auf.',
 'Spike':'Stachel','Deals ram damage at its tip.':'Verursacht Rammschaden an der Spitze.','Stinger':'Giftstachel','Injects venom on contact: damage over four seconds.':'Spritzt bei Berührung Gift: Schaden über vier Sekunden.',
-'Pincer claw':'Zangenschere','Heavy pinch that deals big damage and holds prey still.':'Kräftiger Kniff mit hohem Schaden, der Beute festhält.','Poison gland':'Giftdrüse','Leaves a toxic trail while you swim.':'Hinterlässt beim Schwimmen eine giftige Spur.',
+'Pincer claw':'Zangenschere','Heavy pinch that deals big damage and holds prey still.':'Kräftiger Kniff mit hohem Schaden, der Beute festhält.','Poison gland':'Giftdrüse','Leaves a toxic trail as you move.':'Hinterlässt beim Bewegen eine giftige Spur.',
 'Electro organ':'Elektroorgan','Shocks everything close by every few seconds.':'Schockt alle paar Sekunden alles in der Nähe.','Spitter':'Spucker','Fires acid at targets in front of it.':'Schießt Säure auf Ziele vor ihm.',
 'Shell plate':'Panzerplatte','+12 HP. Blocks 75% of any hit on its side.':'+12 LP. Blockt 75 % jedes Treffers auf ihrer Seite.','Ink sac':'Tintenbeutel','When you take a big hit, it squirts ink that blinds nearby predators.':'Bei einem harten Treffer spritzt er Tinte, die Räuber in der Nähe blendet.',
-'Eye':'Auge','+110 vision. Lets you see farther in dark water.':'+110 Sicht. Du siehst in dunklem Wasser weiter.','Lure':'Köder','Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.':'Leuchtender Köder, der Nahrung von weit her anzieht, das Dunkel erhellt und Weidegänger anlockt.',
+'Eye':'Auge','+110 vision. Lets you see farther in the dark.':'+110 Sicht. Du siehst im Dunkeln weiter.','Lure':'Köder','Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.':'Leuchtender Köder, der Nahrung von weit her anzieht, das Dunkel erhellt und Weidegänger anlockt.',
 'Sonar organ':'Sonarorgan','Marks nearby predators, golden cells and your mate around you.':'Markiert Räuber, goldene Zellen und deinen Partner in deiner Nähe.',
 // mutations
-'Thick membrane':'Dicke Membran','+30% max HP.':'+30 % max. LP.','Chloroplasts':'Chloroplasten','Regenerate 3 HP/s while drifting slowly.':'Regeneriert 3 LP/s, während du langsam treibst.',
+'Thick membrane':'Dicke Membran','+30% max HP.':'+30 % max. LP.','Chloroplasts':'Chloroplasten','Regenerate 3 HP/s while moving slowly.':'Regeneriert 3 LP/s, während du dich langsam bewegst.',
 'Mitosis':'Mitose','Once: split off a new body instead of dying.':'Einmalig: Teile dich, statt zu sterben.','Acid blood':'Säureblut','Anything that bites or spikes you takes 6 damage.':'Alles, was dich beißt oder sticht, erleidet 6 Schaden.',
 'Symbiont':'Symbiont','A little helper cell orbits you and bites enemies.':'Eine kleine Helferzelle umkreist dich und beißt Feinde.','Fast digestion':'Schnelle Verdauung','+30% growth from food.':'+30 % Wachstum durch Nahrung.',
 'Gene hoarder':'Genhamster','+35% DNA from everything.':'+35 % DNA aus allem.','Sticky cilia':'Klebrige Wimpern','Mouths pull in food from twice as far.':'Münder ziehen Nahrung aus doppelter Entfernung an.',
 'Adrenaline':'Adrenalin','+40% speed while below 40% HP.':'+40 % Tempo unter 40 % LP.','Barbed spikes':'Widerhaken','Spikes deal +50% damage.':'Stacheln verursachen +50 % Schaden.',
 'Potent toxin':'Starkes Gift','Poison deals +60% damage in bigger clouds.':'Gift verursacht +60 % Schaden in größeren Wolken.','Capacitor':'Kondensator','Electro organs pulse twice as often.':'Elektroorgane pulsieren doppelt so oft.',
 'Regeneration':'Regeneration','Regenerate 1.2 HP/s at all times.':'Regeneriert ständig 1,2 LP/s.','Camouflage':'Tarnung','Predators notice you 35% later.':'Räuber bemerken dich 35 % später.',
-'Bioluminescence':'Biolumineszenz','+130 vision in dark water.':'+130 Sicht in dunklem Wasser.','Hyper metabolism':'Hyperstoffwechsel','Dash recharges 40% faster.':'Spurt lädt 40 % schneller auf.',
+'Bioluminescence':'Biolumineszenz','+130 vision in the dark.':'+130 Sicht im Dunkeln.','Hyper metabolism':'Hyperstoffwechsel','Dash recharges 40% faster.':'Spurt lädt 40 % schneller auf.',
 'Dense cytoplasm':'Dichtes Zytoplasma','Take 15% less damage from everything.':'Du erleidest 15 % weniger Schaden.','Neurotoxin':'Nervengift','Stinger venom is twice as strong.':'Stachelgift ist doppelt so stark.',
 'Crushing grip':'Zermalmender Griff','Claws deal +50% damage and hold longer.':'Scheren verursachen +50 % Schaden und halten länger fest.',
 // zones and bosses
@@ -631,7 +631,7 @@ const DE={
 'Gentle giant':'Sanfter Riese','Win a run that started as a herbivore.':'Gewinne einen Lauf, den du als Pflanzenfresser begonnen hast.','Apex predator':'Spitzenräuber','Win a run that started as a carnivore.':'Gewinne einen Lauf, den du als Fleischfresser begonnen hast.',
 'Eats everything':'Frisst alles','Win a run that started as an omnivore.':'Gewinne einen Lauf, den du als Allesfresser begonnen hast.','Colony of one':'Kolonie aus einem','Grow to 10 cells.':'Wachse auf 10 Zellen.',
 'Fully loaded':'Voll bestückt','Have 20 parts on your body at once.':'Trage 20 Teile gleichzeitig am Körper.','Fool’s gold':'Katzengold','Catch a golden cell.':'Erwische eine goldene Zelle.',
-'Second life':'Zweites Leben','Survive death with Mitosis.':'Überlebe den Tod durch Mitose.','Pacifist':'Pazifist','Clear a depth without killing anything.':'Schaffe eine Tiefe, ohne etwas zu töten.',
+'Second life':'Zweites Leben','Survive death with Mitosis.':'Überlebe den Tod durch Mitose.','Pacifist':'Pazifist','Clear a stage without killing anything.':'Schaffe einen Abschnitt, ohne etwas zu töten.',
 'Gene bank':'Genbank','Hold 250 DNA at once.':'Besitze 250 DNA auf einmal.','Food chain':'Nahrungskette','Get 100 kills in one run.':'Erbeute 100 Zellen in einem Lauf.',
 'Quick study':'Schnell gelernt','Clear the Sunlit Shallows in under 75 seconds.':'Schaffe die Sonnigen Untiefen in unter 75 Sekunden.','Ancestral':'Uralt','Buy every Lineage trait.':'Kaufe jedes Merkmal der Ahnenreihe.',
 };
@@ -2025,16 +2025,20 @@ function drawThumb(canvas,o,pad){
 }
 function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':'#5ef2c2',cells:f.c.map(([q,r])=>({q,r})),parts:f.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir})),fixedHp:true});layout(o);return o}
 
+const onLand=zi=>!!(ZONES[zi]&&ZONES[zi].land);
+const SEA_N=ZONES.filter(z=>!z.land).length,LAND_N=ZONES.length-SEA_N;
+const stageN=zi=>onLand(zi)?zi-SEA_N+1:zi+1;
+const whereTxt=zi=>onLand(zi)?T('land stage {0} of {1}',stageN(zi),LAND_N):T('depth {0} of {1}',zi+1,SEA_N);
 function toTitle(){
   RUN=null;newWorld(0,null,true);show('title');translateStatic();
   $('bLin').textContent=T('Lineage');
   const sr=save.run;
   $('bCont2').hidden=!sr;$('bNew').classList.toggle('alt2',!!sr);
-  if(sr)$('bCont2').textContent=T('Continue run · depth {0}',sr.zi+1);
+  if(sr)$('bCont2').textContent=onLand(sr.zi)?T('Continue run · land stage {0}',stageN(sr.zi)):T('Continue run · depth {0}',sr.zi+1);
   const fl=$('fossils');fl.innerHTML='';
   $('fosL').textContent=save.fossils.length?T('Fossil record · {0} runs · {1} AD',save.runs,save.ad):T('Every run you finish leaves a fossil here.');
   save.fossils.forEach(f=>{const d=document.createElement('div');d.className='fo';const cn=document.createElement('canvas');cn.width=cn.height=152;d.appendChild(cn);
-    const s=document.createElement('div');s.textContent=f.w?(f.z>=10?T('Ruled the land'):T('Reached land')):T('Depth {0}',f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
+    const s=document.createElement('div');s.textContent=f.w?(f.z>=10?T('Ruled the land'):T('Reached land')):onLand(f.z)?T('Land stage {0}',stageN(f.z)):T('Depth {0}',f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
 }
 function renderDiet(){
   const D=[
@@ -2087,7 +2091,7 @@ function zoneDone(){
   RUN.dna+=10;sfx('evolve');const P=RUN.org;P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
   if(RUN.zi===6){for(let i=0;i<4;i++)RUN.hand.push({k:'part',t:'legs'});banner(T('Landfall!'),T('Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},2300);return}
-  banner(T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},900);
+  banner(onLand(RUN.zi)?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},900);
 }
 // ---------- evolve ----------
 function nextLand(){return !!(RUN&&ZONES[RUN.zi+1]&&ZONES[RUN.zi+1].land)}
@@ -2116,7 +2120,8 @@ function openEvolve(resumed){
   if(!resumed){RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop()}
   RUN.sel=null;RUN.warned=false;RUN.warnedD=false;
   show('evolve');$('evolve').scrollTop=0;
-  $('evSub').textContent=RUN.zi===6?T('You made it onto land! Flagella, cilia, fins and jets barely work here. Place your four free legs, and sell water parts you no longer need.'):T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,T(ZONES[RUN.zi+1].n));
+  $('evSub').textContent=RUN.zi===6?T('You made it onto land! Flagella, cilia, fins and jets barely work here. Place your four free legs, and sell water parts you no longer need.'):onLand(RUN.zi)?T('Stage {0} cleared. Next comes {1}. Front is on the right.',stageN(RUN.zi),T(ZONES[RUN.zi+1].n)):T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,T(ZONES[RUN.zi+1].n));
+  $('bCont').textContent=T(nextLand()?'Walk on':'Swim on');
   renderEvolve();
 }
 function itemName(h){return h.k==='cell'?T('Cell'):T(PARTS[h.t].n)}
@@ -2166,7 +2171,7 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(
   sfx('eat');renderEvolve()});
 $('bCont').addEventListener('click',()=>{
   const o=RUN.org;
-  if(!o.st.eat.plant&&!o.st.eat.meat&&!RUN.warned){RUN.warned=true;$('warn').textContent=T('Your organism has no mouth, so it can’t eat. Tap again to swim on anyway.');return}
+  if(!o.st.eat.plant&&!o.st.eat.meat&&!RUN.warned){RUN.warned=true;$('warn').textContent=T(nextLand()?'Your organism has no mouth, so it can’t eat. Tap again to walk on anyway.':'Your organism has no mouth, so it can’t eat. Tap again to swim on anyway.');return}
   if(!RUN.drafted&&!RUN.warnedD){RUN.warnedD=true;$('warn').textContent=T('You haven’t picked your free mutation draft. Tap again to skip it.');return}
   openCurrent()});
 // editor canvas
@@ -2220,7 +2225,7 @@ function openCurrent(resumed){
   const nz=RUN.zi+1,Z=ZONES[nz];
   $('curSub').textContent=T('Next comes {0}. {1}',T(Z.n),T(Z.sub));
   let opts;
-  if(Z.boss)opts=[{id:'boss',n:T('Face {0}',bossMid(T(BOSSN[Z.boss]))),d:T('No currents here. Win the fight to go deeper.')}];
+  if(Z.boss)opts=[{id:'boss',n:T('Face {0}',bossMid(T(BOSSN[Z.boss]))),d:Z.land?T('No paths here. Win the fight to rule the land.'):T('No currents here. Win the fight to go deeper.')}];
   else if(resumed&&RUN.curIds)opts=RUN.curIds.map(id=>ALLMODS.find(m=>m.id===id)).filter(Boolean);
   else{const L=Z.land?LMODS:MODS,a=pick(L);let b;do b=pick(L);while(b===a);opts=[a,b]}
   if(!opts.length)opts=Z.land?[LMODS[0],LMODS[1]]:[MODS[0],MODS[1]];
@@ -2241,7 +2246,7 @@ function endRun(win){
   if(win){ach('leviathan');ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet])}
   $('ovT').textContent=win?T('Your lineage rules the land'):T('Your lineage ends');
   $('ovS').textContent=win?T('The Colossus has fallen. Your kind rules the land, and the next stage of life begins.'):T('Lost in {0}. The next generation will remember.',T(ZONES[RUN.zi].n));
-  $('ovStats').innerHTML=[['Depth reached',T('{0} of {1}',win?NZ:RUN.zi+1,NZ)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].map(([a,b],i)=>'<div'+(i===5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
+  $('ovStats').innerHTML=[['Reached',whereTxt(win?NZ-1:RUN.zi)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].map(([a,b],i)=>'<div'+(i===5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
   try{drawThumb($('ovC'),fossilOrg(save.fossils[0]),.9)}catch(e){}
   show('over');
 }
@@ -2285,7 +2290,7 @@ const TGL=[
   ['vignette','Vignette','Darkens the edges of the screen.'],
   ['hires','Full resolution','Sharper on high-density screens. Turn it off if the game stutters.'],
   ['shake','Screen shake','The screen shakes when you get hit.'],
-  ['music','Music','Music that changes with each depth.'],
+  ['music','Music','Music that changes with each stage.'],
   ['sound','Sound effects','Little blips for eating, hits and evolving.'],
   ['fps','Show FPS','A frame rate counter in the corner.']];
 const PDESC={low:'Flat and fast, for older phones. No glow, no giants, lower resolution.',standard:'Light rays, a layer of giant beings and a vignette.',high:'Adds bloom, detailed bodies, bubble wakes and a second layer of giants.',ultra:'Everything in real 3D: lit models, shadows, a sea floor, strong bloom and giant creatures far below.',custom:'Custom mix. Pick a preset to reset.'};
@@ -2322,7 +2327,7 @@ function hud(){
     $('bossBar').classList.add('on');$('bossN').textContent=bn;$('bossF').style.width=Math.max(0,W.boss.hp/W.boss.mhp*100)+'%'}
   else{$('bossBar').classList.remove('on');const f=Math.min(1,W.biomass/W.goal);gf.style.width=f*100+'%';gf.classList.toggle('full',f>=1);
     $('grT').textContent=f>=1?T('Find your mate!'):T('Growth {0} / {1}',Math.floor(W.biomass),W.goal)}
-  $('zoneL').innerHTML=esc(T(W.Z.n))+' <span>· '+esc(T('depth {0} of {1}',W.zi+1,ZONES.length))+'</span>';
+  $('zoneL').innerHTML=esc(T(W.Z.n))+' <span>· '+esc(whereTxt(W.zi))+'</span>';
   $('dnaL').innerHTML='<span class="dna">'+Math.floor(RUN.dna)+' DNA</span> · '+esc(T(dietName(P)))+' · '+esc(T(RUN.kills===1?'{0} kill':'{0} kills',RUN.kills));
   $('bDash').classList.toggle('cool',(P.dashT||0)>0);
   if(RUN.dna>=250)ach('rich');
