@@ -1078,7 +1078,7 @@ function organs(dt){
       if(t!=='poison'&&t!=='electro'&&t!=='spitter')continue;
       const w=o.wp[i];if(p.tm===undefined)p.tm=rand(0,1.5);p.tm-=dt;
       if(t==='poison'){if(p.tm<=0&&Math.hypot(o.vx,o.vy)>35){p.tm=.28;const big=o.mut.toxin?1.6:1;
-          W.clouds.push({x:w.tx,y:w.ty,r:R*o.s*1.2*big,life:2.6,ml:2.6,owner:o,dps:8*dmgMul(o,'poison')})}}
+          W.clouds.push({x:w.tx,y:w.ty,r:R*o.s*1.2*big,life:2.6,ml:2.6,owner:o,dps:(o.kind==='player'?11:8)*dmgMul(o,'poison')})}}
       else if(t==='electro'){if(o.boss==='colony')continue;if(p.tm<=0){p.tm=o.mut.capac?1.2:2.4;if(o===P||nearP)pulse(o,w)}}
       else if(t==='spitter'){if(o!==P&&!nearP){p.tm=Math.max(p.tm,.3);continue}if(p.tm<=0){const tg=aim(o,w);if(tg){p.tm=o.kind==='boss'?.8:1.1;fire(o,w,tg)}else p.tm=.2}}
     }}
@@ -1113,10 +1113,14 @@ function updProj(dt){
   W.proj=W.proj.filter(p=>p.life>0);
 }
 function updClouds(dt){
+  // overlapping clouds don't stack: each organism takes only the strongest cloud touching it
+  const hit=new Map();
   for(const c of W.clouds){c.life-=dt;
     for(const b of W.orgs){if(b===c.owner||b.dead||friendly(c.owner,b))continue;
       if(Math.hypot(b.x-c.x,b.y-c.y)>b.br*b.s+c.r)continue;
-      for(const w of b.wc)if((w.x-c.x)**2+(w.y-c.y)**2<(c.r+R*b.s)**2){hurt(b,c.dps*dt,c.owner,0,0,false,true);if(b===W.player)b.flash=Math.max(b.flash,.4);break}}}
+      const h=hit.get(b);if(h&&h.dps>=c.dps)continue;
+      for(const w of b.wc)if((w.x-c.x)**2+(w.y-c.y)**2<(c.r+R*b.s)**2){hit.set(b,c);break}}}
+  for(const [b,c] of hit){hurt(b,c.dps*(b.boss?.6:1)*dt,c.owner,0,0,false,true);if(b===W.player)b.flash=Math.max(b.flash,.4)}
   W.clouds=W.clouds.filter(c=>c.life>0);
 }
 function updVents(dt){
