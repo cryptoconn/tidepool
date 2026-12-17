@@ -1,14 +1,18 @@
 # Tidepool
 
-A cell-stage roguelite. You start as a single cell in a primordial ocean, eat plants or meat, and evolve into a clump of hex cells by placing mouths, flagella, spikes, stingers, claws, shells, eyes and more on its edges. Each run descends through seven depths and three bosses: the Drifting Colony, the Lantern Maw and the Leviathan. Beat the Leviathan and your lineage crawls onto land for four more stages (Tidal Flats, Fern Jungle, Ash Highlands and the Crater of the Colossus), where legs replace flagella.
+A cell-stage roguelite. You start as a single cell in a primordial ocean, eat plants or meat, and evolve into a clump of hex cells by placing mouths, flagella, spikes, stingers, claws, shells, eyes and more on its edges. Each run has three chapters of ten levels each, with bosses at levels 4, 7 and 10:
+
+- **Sea:** from the Sunlit Shallows down to the Leviathan Trench (the Drifting Colony, the Lantern Maw, the Leviathan)
+- **Land:** from the Tidal Flats to the Crater of the Colossus, where legs replace flagella (the Hive Queen, the Tyrant, the Colossus)
+- **Sky:** from the Updraft Cliffs to the Eye of the Storm, where wings do the work, with wind, updrafts and lightning (the Roc, the Thunderbird, the Sky Serpent)
 
 Play: https://cryptoconn.github.io/tidepool/
 
 - Touch (drag to steer), mouse (hold to swim toward the cursor, right-click to dash) or keyboard (WASD / arrows, Space to dash)
-- 24 body parts, 23 creature types, 21 mutations, 8 ocean currents and 8 land paths, 4 bosses
-- Mutation drafts, a gene market and currents between depths; runs are saved at every depth and can be continued
-- Ancestral DNA, Lineage unlocks, 18 trophies and a fossil record of past organisms
-- Generated music that changes with each depth
+- 27 body parts, 33 creature types, 23 mutations, 8 currents, paths and winds for each chapter, 9 bosses
+- Mutation drafts, a gene market and a choice of route between levels; runs are saved at every level and can be continued
+- Ancestral DNA, Lineage unlocks, 26 trophies and a fossil record of past organisms
+- Generated music that changes with each level
 - English and German
 - Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js (lighting, shadows, sea floor, fog, bloom), including the evolve screen, where you can drag to turn your creature around
 - Works offline after the first visit; progress is stored in the browser
