@@ -308,17 +308,17 @@ const MUTS={
   hide:{n:'Thick hide',d:'Take 40% less damage from lava and stomps.',req:'legs'},
 };
 const ZONES=[
-  {n:'Sunlit Shallows',sub:'Warm, bright, and full of algae.',goal:26,arena:1300,plants:150,dark:0,cb:0,hp:1,dm:1,bg:['#22b3c4','#0b6f8c'],mus:'shallows',en:{grazer:9,hunter:2,spiker:2,leech:1}},
-  {n:'Kelp Drift',sub:'Strong currents push everything around.',goal:40,arena:1450,plants:135,dark:.15,cb:0,hp:1.25,dm:1.2,current:1,bg:['#159a8e','#09505e'],mus:'kelp',en:{grazer:8,hunter:3,spiker:2,poisoner:2,jelly:3,leech:2}},
-  {n:'Siphon Reef',sub:'A colony of many bodies drifts here as one.',goal:0,arena:1150,plants:115,dark:.2,cb:0,hp:1.35,dm:1.25,boss:'colony',bg:['#1b8c8a','#0a3d50'],mus:'boss',en:{grazer:5,jelly:2}},
+  {n:'Sunlit Shallows',sub:'Warm, bright, and full of algae.',goal:26,arena:1300,plants:150,dark:0,cb:0,hp:1,dm:1,bg:['#22b3c4','#0b6f8c'],mus:'shallows',en:{grazer:9,hunter:2,spiker:2}},
+  {n:'Kelp Drift',sub:'Strong currents push everything around.',goal:40,arena:1450,plants:135,dark:.15,cb:0,hp:1.2,dm:1.1,current:1,bg:['#159a8e','#09505e'],mus:'kelp',en:{grazer:8,hunter:2,spiker:2,poisoner:2,jelly:3,leech:2}},
+  {n:'Siphon Reef',sub:'A colony of many bodies drifts here as one.',goal:0,arena:1150,plants:115,dark:.2,cb:0,hp:1.35,dm:1.25,boss:'colony',bg:['#1b8c8a','#0a3d50'],mus:'boss',en:{grazer:5}},
   {n:'Vent Fields',sub:'Hot vents erupt. Stay out of the orange glow.',goal:54,arena:1550,plants:125,dark:.42,cb:1,hp:1.5,dm:1.4,vents:1,bg:['#3d3f70','#171936'],mus:'vents',en:{grazer:7,hunter:4,zapper:3,poisoner:2,tank:2,brood:1,giant:1}},
   {n:'The Abyss',sub:'Pitch dark. Eyes help. Listen for teeth.',goal:68,arena:1650,plants:115,dark:.88,cb:1,hp:1.8,dm:1.65,bg:['#0f2a40','#040b14'],mus:'abyss',en:{grazer:7,hunter:4,stalker:4,spitter:2,giant:2,brood:1,tank:1}},
   {n:'Lantern Deep',sub:'Something with a light is hunting in the black.',goal:0,arena:1250,plants:115,dark:.9,cb:1,hp:1.9,dm:1.75,boss:'maw',bg:['#101a33','#02060d'],mus:'boss',en:{grazer:6}},
   {n:'Leviathan Trench',sub:'Something enormous lives here.',goal:0,arena:1200,plants:110,dark:.4,cb:1,hp:2,dm:1.9,boss:'leviathan',bg:['#4a1538','#14040f'],mus:'boss',en:{grazer:5}},
-  {n:'Tidal Flats',sub:'The first dry ground. Legs work here, flagella barely do.',goal:60,arena:1600,plants:130,dark:0,cb:1,hp:2.2,dm:2,land:1,rocks:16,trees:4,ground:'sand',bg:['#e2cf9f','#b3955f'],mus:'land',en:{hopper:8,crab:5,raptor:2,frog:1}},
-  {n:'Fern Jungle',sub:'Dense green. Trees block the way, and things lurk in the shade.',goal:75,arena:1700,plants:150,dark:.25,cb:2,hp:2.5,dm:2.15,land:1,rocks:8,trees:42,ground:'moss',bg:['#4f8a45','#244a28'],mus:'jungle',en:{hopper:7,raptor:4,beetle:3,frog:3,scorp:2,stomper:1}},
-  {n:'Ash Highlands',sub:'Volcanic ground. Lava cracks flare up without warning.',goal:90,arena:1750,plants:120,dark:.12,cb:2,hp:2.8,dm:2.3,land:1,rocks:28,trees:0,vents:1,ground:'ash',bg:['#6b5a54','#2e2424'],mus:'ash',en:{hopper:6,raptor:5,beetle:3,scorp:3,frog:2,stomper:2}},
-  {n:'Crater of the Colossus',sub:'The ground shakes. The final fight.',goal:0,arena:1300,plants:120,dark:.08,cb:2,hp:3,dm:2.4,land:1,rocks:10,trees:0,ground:'ash',boss:'colossus',bg:['#8a6a48','#3e2c1e'],mus:'boss',en:{hopper:6}},
+  {n:'Tidal Flats',sub:'The first dry ground. Legs work here, flagella barely do.',goal:60,arena:1600,plants:130,dark:0,cb:1,hp:2.2,dm:1.6,land:1,rocks:16,trees:4,ground:'sand',bg:['#e2cf9f','#b3955f'],mus:'land',en:{hopper:8,crab:5,raptor:2,frog:1}},
+  {n:'Fern Jungle',sub:'Dense green. Trees block the way, and things lurk in the shade.',goal:75,arena:1700,plants:150,dark:.25,cb:2,hp:2.5,dm:1.7,land:1,rocks:8,trees:42,ground:'moss',bg:['#4f8a45','#244a28'],mus:'jungle',en:{hopper:7,raptor:4,beetle:3,frog:3,scorp:2,stomper:1}},
+  {n:'Ash Highlands',sub:'Volcanic ground. Lava cracks flare up without warning.',goal:90,arena:1750,plants:120,dark:.12,cb:2,hp:2.8,dm:1.8,land:1,rocks:28,trees:0,vents:1,ground:'ash',bg:['#6b5a54','#2e2424'],mus:'ash',en:{hopper:6,raptor:5,beetle:3,scorp:3,frog:2,stomper:2}},
+  {n:'Crater of the Colossus',sub:'The ground shakes. The final fight.',goal:0,arena:1300,plants:120,dark:.08,cb:2,hp:3,dm:1.8,land:1,rocks:10,trees:0,ground:'ash',boss:'colossus',bg:['#8a6a48','#3e2c1e'],mus:'boss',en:{hopper:6}},
 ];
 const BOSSN={colony:'The Drifting Colony',maw:'The Lantern Maw',leviathan:'The Leviathan',colossus:'The Colossus'};
 const MODS=[
@@ -351,10 +351,10 @@ const KINDS={
   spitter:{col:'#ffb347',cells:[2,3],hp:1,acc:.75,parts:[['spitter',0],['jaw',0],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'snipe'},
   giant:{col:'#c43b52',cells:[4,6],hp:3.2,acc:.7,s:[1.7,2.1],parts:[['jaw',0],['jaw',20],['spike',60],['spike',300],['flagellum',180],['flagellum',150],['flagellum',210]],opt:[['shell',120,.5],['shell',240,.5]],ai:'giant'},
   minnow:{col:'#ff8fa3',cells:[1,1],hp:.35,acc:1.05,s:[.55,.65],parts:[['jaw',0],['flagellum',180]],opt:[],ai:'hunt'},
-  leech:{col:'#b0414f',cells:[1,1],hp:.6,acc:1,s:[.7,.8],parts:[['proboscis',0],['flagellum',180],['flagellum',150]],opt:[],ai:'hunt'},
+  leech:{col:'#b0414f',cells:[1,1],hp:.6,acc:.8,s:[.7,.8],parts:[['proboscis',0],['flagellum',180],['flagellum',150]],opt:[],ai:'hunt'},
   jelly:{col:'#8fd3ff',cells:[1,2],hp:1,acc:.3,parts:[['electro',90],['electro',270],['stinger',180],['stinger',150],['stinger',210]],opt:[],ai:'drift',alpha:.72},
   tank:{col:'#8d9b6a',cells:[2,3],hp:1.6,acc:.5,parts:[['jaw',0],['shell',60],['shell',300],['shell',90],['shell',270],['shell',120],['shell',240],['flagellum',180]],opt:[],ai:'hunt'},
-  stalker:{col:'#4b4f7a',cells:[2,3],hp:1.1,acc:.85,parts:[['jaw',0],['stinger',25],['jet',150],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'stalk'},
+  stalker:{col:'#4b4f7a',cells:[2,3],hp:1.1,acc:.85,parts:[['jaw',0],['jet',150],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'stalk'},
   brood:{col:'#c98bd8',cells:[4,5],hp:1.8,acc:.45,parts:[['filter',0],['flagellum',180],['shell',90],['shell',270]],opt:[],ai:'brood'},
   golden:{col:'#ffd54a',cells:[1,2],hp:1.2,acc:1,parts:[['filter',0],['flagellum',180],['flagellum',180],['ink',120]],opt:[],ai:'golden'},
   hopper:{col:'#a7c957',cells:[1,3],hp:.8,acc:.55,parts:[['filter',0],['legs',120],['legs',240]],opt:[['antenna',30,.5],['spines',180,.3]],ai:'graze'},
@@ -706,28 +706,28 @@ function buildBoss(type){
     o.parts.push({type:'jaw',cell:0,dir:0},{type:'eye',cell:0,dir:1},{type:'eye',cell:0,dir:5});
     for(let i=1;i<11;i++){if(i%2)o.parts.push({type:'stinger',cell:i,dir:1},{type:'stinger',cell:i,dir:5});else if(i<10)o.parts.push({type:'electro',cell:i,dir:i%4?2:4})}
     o.parts.push({type:'flagellum',cell:10,dir:3},{type:'flagellum',cell:10,dir:2},{type:'flagellum',cell:10,dir:4});
-    o.s=1.25;o.fixedHp=true;o.dmg=1.35;o.accMul=1.5;o.turnMul=.2;o.zapT=3.5;layout(o);o.mhp=o.hp=600;o._alpha=.92;
+    o.s=1.25;o.fixedHp=true;o.dmg=1.15;o.accMul=1.5;o.turnMul=.2;o.zapT=3.5;layout(o);o.mhp=o.hp=520;o._alpha=.92;
   }else if(type==='maw'){
     o=makeOrg({kind:'boss',col:'#3b2f5c',ai:'maw',team:'boss',boss:type});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1}];
-    [['jaw',0],['jaw',25],['jaw',-25],['lure',330],['spike',90],['spike',270],['jet',150],['jet',210],['flagellum',180],['flagellum',165],['flagellum',195],['eye',40],['shell',120],['shell',240]].forEach(([t,d])=>attach(o,t,d));
-    o.s=1.55;o.fixedHp=true;o.dmg=1.6;o.accMul=1.2;layout(o);o.mhp=o.hp=850;o.mstate='lurk';o.lungeT=4;o.orbit=rand(0,TAU);
+    [['jaw',0],['jaw',25],['jaw',-25],['lure',330],['jet',150],['jet',210],['flagellum',180],['flagellum',165],['flagellum',195],['eye',40],['shell',120],['shell',240]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.55;o.fixedHp=true;o.dmg=1.5;o.accMul=1.2;layout(o);o.mhp=o.hp=650;o.mstate='lurk';o.lungeT=4;o.orbit=rand(0,TAU);
   }else if(type==='colossus'){
     o=makeOrg({kind:'boss',col:'#9c6b4e',ai:'colossus',team:'boss',boss:type});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:0},{q:-2,r:1},{q:2,r:-1}];
     o.land=true;
-    [['horn',0],['horn',30],['horn',-30],['jaw',10],['legs',60],['legs',300],['legs',100],['legs',260],['legs',140],['legs',220],['tail',180],['tail',165],['spines',120],['spines',240],['shell',90],['shell',270],['eye',40],['eye',320]].forEach(([t,d])=>attach(o,t,d));
-    o.s=1.6;o.fixedHp=true;o.dmg=2.1;o.accMul=.45;o.turnMul=.35;o.stT=4;o.chT=5;layout(o);o.mhp=o.hp=1400;
+    [['horn',0],['horn',30],['horn',-30],['jaw',10],['legs',60],['legs',300],['legs',100],['legs',260],['legs',140],['legs',220],['spines',120],['spines',240],['shell',90],['shell',270],['eye',40],['eye',320]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.6;o.fixedHp=true;o.dmg=1.6;o.accMul=.45;o.turnMul=.05;o.stT=4;o.chT=5;layout(o);o.mhp=o.hp=850;
   }else{
     o=makeOrg({kind:'boss',col:'#e0457b',ai:'boss',team:'boss',boss:'leviathan'});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:1},{q:-2,r:0}];
-    [['jaw',0],['jaw',30],['jaw',-30],['spike',60],['spike',300],['spike',90],['spike',270],['spitter',45],['spitter',315],['electro',120],['electro',240],['shell',150],['shell',210],['flagellum',180],['flagellum',180],['flagellum',180],['eye',20],['eye',340]].forEach(([t,d])=>attach(o,t,d));
-    o.s=1.45;o.fixedHp=true;o.dmg=1.7;o.accMul=1.25;o.turnMul=.55;layout(o);o.mhp=o.hp=1000;
+    [['jaw',0],['jaw',30],['jaw',-30],['spike',60],['spike',300],['spike',90],['spike',270],['spitter',45],['spitter',315],['shell',120],['shell',240],['flagellum',180],['flagellum',180],['flagellum',180],['eye',20],['eye',340]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.45;o.fixedHp=true;o.dmg=1.3;o.accMul=1.0;o.turnMul=.25;layout(o);o.mhp=o.hp=660;
   }
   o.baseAcc=o.accMul;return o;
 }
 function summon(kind,near,n){
-  for(let i=0;i<n;i++){const h=buildEnemy(kind);h.team=near.team;h.summoned=true;const a=rand(0,TAU),r=near.br*near.s*1.3;h.x=near.x+Math.cos(a)*r;h.y=near.y+Math.sin(a)*r;xform(h);W.orgs.push(h)}
+  for(let i=0;i<n;i++){const h=buildEnemy(kind);h.team=near.team;h.summoned=true;h.dmg*=.7;if(h.mhp){h.mhp*=.75;h.hp=h.mhp}const a=rand(0,TAU),r=near.br*near.s*1.3;h.x=near.x+Math.cos(a)*r;h.y=near.y+Math.sin(a)*r;xform(h);W.orgs.push(h)}
 }
 function flow(x,y){return {x:Math.cos(y*.0024+W.t*.18)*95,y:Math.sin(x*.0024-W.t*.12)*70}}
 function friendly(A,B){return (A.kind===B.kind&&A.kind!=='player')||(A.team&&A.team===B.team)}
@@ -785,7 +785,7 @@ function update(dt){
   for(const r of W.rings){r.life-=dt}W.rings=W.rings.filter(r=>r.life>0);
   W.shake=Math.max(0,W.shake-dt*30);
   if(P&&!W.attract){
-    if(P.dead){W.deadT-=dt;if(W.deadT<=0&&!W.done){W.done=true;endRun(false)}}
+    if(P.dead){W.deadT-=dt;if(W.deadT<=0&&!W.ended){W.ended=W.done=true;endRun(false)}}
     else{
       regenP(P,dt);
       if(!W.Z.boss&&W.biomass>=W.goal&&!W.mate)spawnMate();
@@ -795,7 +795,7 @@ function update(dt){
   }
 }
 function playerControl(P,dt){
-  const v=inputVec();
+  const v=window.__bot?window.__bot(P,W):inputVec();
   if(v.m>.05){P.want=Math.atan2(v.y,v.x);P.thr=Math.min(1,v.m)}else P.thr=0;
   P.accMul=(P.mut.adren&&P.hp<P.mhp*.4)?1.4:1;
   P.dashT=(P.dashT||0)-dt;
@@ -893,15 +893,18 @@ function think(o,dt){
     case 'maw':{
       if(!P){wander(o,dt,.4);break}
       o.st2=(o.st2||0)-dt;o.lungeT-=dt;
-      if(o.mstate==='lunge'){steer(o,P.x+P.vx*.25,P.y+P.vy*.25,1);if(o.st2<=0){o.mstate='retreat';o.st2=1.4;o.accMul=o.baseAcc*(o.enr?1.3:1)}}
-      else if(o.mstate==='retreat'){flee(o,P.x,P.y,.85);if(o.st2<=0)o.mstate='lurk'}
+      if(o.mstate==='lunge'){steer(o,P.x+P.vx*.25,P.y+P.vy*.25,1);if(o.st2<=0){o.mstate='retreat';o.st2=2.2;o.accMul=o.baseAcc*.45}}
+      else if(o.mstate==='retreat'){flee(o,P.x,P.y,.85);if(o.st2<=0){o.mstate='lurk';o.accMul=o.baseAcc*(o.enr?1.3:1)}}
       else{o.orbit+=dt*.45;const tx=P.x+Math.cos(o.orbit)*390,ty=P.y+Math.sin(o.orbit)*390;steer(o,tx,ty,.8);
         if(o.lungeT<=0&&d<560){o.mstate='lunge';o.st2=1.4;o.lungeT=o.enr?2.8:4.6;o.accMul=o.baseAcc*2.1;tryDash(o);banner(T('The Lantern Maw lunges!'),'',.9)}}
       break}
     case 'hunt':{
       const range=(o.kind==='minnow'?300:400)*camo;
       if(P&&o.hp<o.mhp*.25&&d<320){flee(o,P.x,P.y,1);break}
-      if(P&&d<range&&pm<mm*3.2){steer(o,P.x+P.vx*.3,P.y+P.vy*.3,1);if(d<220)tryDash(o);break}
+      o.tired=(o.tired||0)-dt;
+      if(P&&o.retreat>W.t){flee(o,P.x,P.y,.8);break}
+      if(P&&d<range&&pm<mm*3.2&&o.tired<=0){o.ch=(o.ch||0)+dt;if(o.ch>5){o.ch=0;o.tired=5}steer(o,P.x+P.vx*.3,P.y+P.vy*.3,1);if(d<220)tryDash(o);break}
+      o.ch=Math.max(0,(o.ch||0)-dt*.5);
       if(P&&d<200&&pm>=mm*3.2){flee(o,P.x,P.y,.9);break}
       if(o.aiT<=0){o.aiT=1;o.prey=nearest(o,b=>(b.kind==='grazer'||b.kind==='poisoner')&&massOf(b)<mm*1.5,320);o.tgt=o.prey?null:nearFood(o,'meat',300)}
       if(o.prey&&!o.prey.dead)steer(o,o.prey.x,o.prey.y,.85);
@@ -935,8 +938,10 @@ function think(o,dt){
     case 'colossus':{
       if(!P){wander(o,dt,.4);break}
       o.chT-=dt;
-      if(o.charge>0){o.charge-=dt;steer(o,o.cx2,o.cy2,1);if(o.charge<=0)o.accMul=o.baseAcc}
-      else{steer(o,P.x,P.y,.85);if(o.chT<=0&&d<560&&d>150){o.charge=1.4;o.chT=o.enr?4:6.5;o.cx2=P.x+P.vx*.6;o.cy2=P.y+P.vy*.6;o.accMul=o.baseAcc*2.6;banner(T('The Colossus charges!'),'',.9)}}
+      if(o.rest>0){o.rest-=dt;o.thr=0}
+      else if(o.wind>0){o.wind-=dt;steer(o,o.cx2,o.cy2,.01);if(o.wind<=0){o.charge=1.4;o.accMul=o.baseAcc*2.6}}
+      else if(o.charge>0){o.charge-=dt;steer(o,o.cx2,o.cy2,1);if(o.charge<=0){o.accMul=o.baseAcc;o.rest=1.6}}
+      else{steer(o,P.x,P.y,.85);if(o.chT<=0&&d<560&&d>150){o.wind=.8;o.chT=o.enr?4:6.5;o.cx2=P.x;o.cy2=P.y;banner(T('The Colossus charges!'),'',.9)}}
       break}
   }
 }
@@ -944,20 +949,21 @@ function updBoss(dt){
   const b=W.boss;if(b.dead)return;const nm=T(BOSSN[b.boss]);
   if(b.boss==='colony'){b.zapT-=dt;
     if(b.zapT<.9){b.chg=(b.chg||0)-dt;if(b.chg<=0){b.chg=.15;b.parts.forEach((p,i)=>{if(p.type==='electro'){const w=b.wp[i];W.rings.push({x:w.tx,y:w.ty,r:45,life:.25,ml:.25,c:'#7fe9ff'})}})}}
-    if(b.zapT<=0){b.zapT=b.enr?2.4:3.2;const rad=75*b.s,hit=new Set();
+    if(b.zapT<=0){b.zapT=b.enr?2.4:3.2;const rad=62*b.s,hit=new Set();
       b.parts.forEach((p,i)=>{if(p.type!=='electro')return;const w=b.wp[i];W.rings.push({x:w.x,y:w.y,r:rad,life:.4,ml:.4,c:'#7fe9ff'});
         for(const t of W.orgs){if(t===b||t.dead||hit.has(t)||friendly(b,t))continue;if(Math.hypot(t.x-w.x,t.y-w.y)<rad+t.br0*t.s*.6){hit.add(t);hurt(t,14*b.dmg,b,t.x,t.y,false)}}});
       sfx('zap')}}
   if(b.boss==='colossus'){b.stT-=dt;
     if(b.stT<1){b.chg=(b.chg||0)-dt;if(b.chg<=0){b.chg=.2;W.rings.push({x:b.x,y:b.y,r:b.br*b.s*1.1,life:.3,ml:.3,c:'#ffb35c'})}}
-    if(b.stT<=0){b.stT=b.enr?3.4:4.8;const rad=150*b.s;W.rings.push({x:b.x,y:b.y,r:rad,life:.55,ml:.55,c:'#ffb35c'});W.shake=Math.min(14,W.shake+9);
+    if(b.stT<=0){b.stT=b.enr?4.4:6;const rad=115*b.s;W.rings.push({x:b.x,y:b.y,r:rad,life:.55,ml:.55,c:'#ffb35c'});W.shake=Math.min(14,W.shake+9);
       for(const t of W.orgs){if(t===b||t.dead||friendly(b,t))continue;if(Math.hypot(t.x-b.x,t.y-b.y)<rad+t.br0*t.s*.6){let dm=18*b.dmg;if(t.kind==='player'&&t.mut.hide)dm*=.6;hurt(t,dm,b,t.x,t.y,false);const a=Math.atan2(t.y-b.y,t.x-b.x);t.vx+=Math.cos(a)*320;t.vy+=Math.sin(a)*320}}
       for(let i=0;i<24*G.particles;i++){const a=rand(0,TAU);W.fx.push({x:b.x+Math.cos(a)*rad*.8,y:b.y+Math.sin(a)*rad*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.7,ml:.7,r:rand(3,6),c:'#b08a62'})}
       sfx('hurt')}}
   if(b.hp<b.mhp*.5){b.sumT=(b.sumT||3)-dt;if(b.sumT<=0){
-    const k=b.boss==='colony'?['jelly',2,10]:b.boss==='maw'?['stalker',2,12]:b.boss==='colossus'?['raptor',2,11]:['hunter',2,11];
-    b.sumT=k[2];summon(k[0],b,k[1]);
-    W.rings.push({x:b.x,y:b.y,r:b.br*b.s*2,life:.7,ml:.7,c:'#ff8fc8'});if(!b.sumMsg){b.sumMsg=1;banner(T('{0} calls for help',nm),'',1.6)}}}
+    const k=b.boss==='colony'?null:b.boss==='maw'?['stalker',1,30]:b.boss==='colossus'?['raptor',1,28]:['hunter',1,14];
+    let alive=0;for(const x of W.orgs)if(x.summoned&&x.team==='boss'&&!x.dead)alive++;
+    if(!k){b.sumT=1e9}else if(alive>=(b.boss==='maw'?1:2)){b.sumT=4}else{b.sumT=k[2];summon(k[0],b,k[1]);
+    W.rings.push({x:b.x,y:b.y,r:b.br*b.s*2,life:.7,ml:.7,c:'#ff8fc8'});if(!b.sumMsg){b.sumMsg=1;banner(T('{0} calls for help',nm),'',1.6)}}}}
   if(b.hp<b.mhp*.25&&!b.enr){b.enr=1;b.baseAcc*=1.3;b.accMul=b.baseAcc;banner(T('{0} is enraged',nm),'',1.6)}
 }
 function inkBurst(o){
@@ -990,7 +996,7 @@ function weapons(A,B){
     const w=A.wp[i],hr=R*A.s*WPN[t].r;
     for(const b of B.wc){const rs=hr+R*B.s;if((w.tx-b.x)**2+(w.ty-b.y)**2<rs*rs){strike(A,B,i,t,w);break}}}
 }
-const WPN={spike:{r:.4,cd:.45,d:9},jaw:{r:.6,cd:.55,d:7},proboscis:{r:.6,cd:.35,d:4.5},stinger:{r:.4,cd:.6,d:4},claw:{r:.6,cd:.9,d:14},horn:{r:.45,cd:.5,d:10},tail:{r:.7,cd:.6,d:12},spines:{r:.7,cd:.5,d:5}};
+const WPN={spike:{r:.4,cd:.45,d:9},jaw:{r:.6,cd:.55,d:7},proboscis:{r:.6,cd:.45,d:3.2},stinger:{r:.4,cd:.6,d:4},claw:{r:.6,cd:.9,d:14},horn:{r:.45,cd:.5,d:10},tail:{r:.7,cd:.6,d:12},spines:{r:.7,cd:.5,d:5}};
 function strike(A,B,i,t,w){
   const k=i+':'+B.id;if((A.cd[k]||0)>W.t)return;
   A.cd[k]=W.t+WPN[t].cd;
@@ -1000,11 +1006,11 @@ function strike(A,B,i,t,w){
   hurt(B,dmg,A,w.tx,w.ty,bl);
   B.vx+=w.dx*90;B.vy+=w.dy*90;
   if(!bl&&t==='stinger'){const v=5*dmgMul(A,'stinger')*(A.mut&&A.mut.venom?2:1);if(!B.venom||B.venom.t<1||B.venom.dps<v)B.venom={t:4,dps:v,src:A};else B.venom.t=4}
-  if(!bl&&t==='claw')B.held=A.mut&&A.mut.grip?1.1:.7;
+  if(!bl&&t==='claw')B.held=A.mut&&A.mut.grip?1.1:B===W.player?.3:.7;
   if(!bl&&A===W.player){
     if(t==='jaw')feed(A,'meat',.5,w.tx,w.ty);
     if(t==='proboscis'){A.hp=Math.min(A.mhp,A.hp+dmg*.8);feed(A,'meat',.3,w.tx,w.ty)}
-  }else if(!bl&&t==='proboscis')A.hp=Math.min(A.mhp,A.hp+dmg*.8);
+  }else if(!bl&&t==='proboscis'){A.hp=Math.min(A.mhp,A.hp+dmg*.8);if(A.kind==='leech'&&B===W.player)A.retreat=W.t+.9}
   if(B===W.player&&B.mut.acid&&!bl)hurt(A,6,B,w.tx,w.ty,false);
 }
 function hurt(B,dmg,src,x,y,blocked,quiet){
@@ -2039,8 +2045,8 @@ function startZone(zi,mod,resumed){
 function zoneDone(){
   RUN.dna+=10;sfx('evolve');const P=RUN.org;P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
-  if(RUN.zi===6){for(let i=0;i<4;i++)RUN.hand.push({k:'part',t:'legs'});banner(T('Landfall!'),T('Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN)openEvolve()},2300);return}
-  banner(T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN)openEvolve()},900);
+  if(RUN.zi===6){for(let i=0;i<4;i++)RUN.hand.push({k:'part',t:'legs'});banner(T('Landfall!'),T('Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},2300);return}
+  banner(T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},900);
 }
 // ---------- evolve ----------
 function nextLand(){return !!(RUN&&ZONES[RUN.zi+1]&&ZONES[RUN.zi+1].land)}
@@ -2270,6 +2276,7 @@ function hud(){
 // ---------- loop ----------
 let last=0,lastDrawn='';const VISIBLE=new Set(['title','play','pause','settings']);
 function frame(ts){
+  if(window.__sim){requestAnimationFrame(frame);return}
   const raw=(ts-last)/1000||.016,dt=Math.min(.033,raw);last=ts;FDT=dt;if(raw>0&&raw<1)FPS=FPS*.94+(1/raw)*.06;
   try{
     if(W){if(state==='play'||(W.attract&&state!=='pause'))update(dt);updCam(dt);
@@ -2282,7 +2289,7 @@ function frame(ts){
 toTitle();
 if(G.models)load3D();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{jump:z=>startZone(z,null),get W(){return W},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
+window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
