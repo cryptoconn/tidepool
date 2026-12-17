@@ -101,7 +101,7 @@ button.card:active{transform:scale(.98)}
 
 <style>
 #title .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-#bCont2[hidden]{display:none}#bNew.alt2{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#bCont2[hidden],#recyc[hidden]{display:none}#bNew.alt2{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 #title h1{font-size:clamp(56px,17vw,96px);letter-spacing:-1px;color:var(--lime);text-shadow:0 4px 0 #0b6b55,0 10px 30px #0008}
 #title .lede{font-size:18px;margin:4px 0 10px;color:#d6fff4;text-shadow:0 2px 6px #000a}
 #title .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -158,6 +158,7 @@ button.card:active{transform:scale(.98)}
   <p class="sub" id="evSub"></p>
   <div id="edWrap"><canvas id="ed"></canvas><div id="edHint"></div></div>
   <div id="hand"></div>
+  <button class="btn alt" id="recyc" hidden style="margin:-2px 0 12px;min-height:44px;font-size:16px"></button>
   <div id="stats"></div>
   <h3>Mutation draft <span class="lbl" id="drL"></span></h3>
   <div id="draft" class="cards"></div>
@@ -168,7 +169,7 @@ button.card:active{transform:scale(.98)}
 </div></div>
 
 <div id="current" class="scr dim"><div class="wrap">
-  <div class="hd"><h2>Choose a current</h2></div>
+  <div class="hd"><h2 id="curH">Choose a current</h2></div>
   <p class="sub" id="curSub"></p>
   <div id="curList" class="stack"></div>
 </div></div>
@@ -211,7 +212,7 @@ button.card:active{transform:scale(.98)}
   <div class="card"><b>Eat to grow</b><small>Food only goes in through a mouth. Filter mouths eat green plants, jaws eat red meat, and a proboscis eats both. Fill the growth bar, then find your mate. The arrow points the way.</small></div>
   <div class="card"><b>Evolve the clump</b><small>Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.</small></div>
   <div class="card"><b>Read the water</b><small>Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.</small></div>
-  <div class="card"><b>Seven depths, three bosses</b><small>The Drifting Colony waits at depth 3, the Lantern Maw at depth 6 and the Leviathan at the bottom. Your run is saved at the start of every depth, so you can continue it later.</small></div>
+  <div class="card"><b>Sea and land</b><small>Seven depths in the sea with three bosses: the Drifting Colony, the Lantern Maw and the Leviathan. Beat the Leviathan and your lineage crawls onto land for four more stages, where legs replace flagella, and the Colossus waits at the end. Your run is saved at the start of every stage, so you can continue it later.</small></div>
   <div class="card"><b>Roguelite</b><small>Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.</small></div>
   <button class="btn alt" id="bHowBack">Back</button>
 </div></div>
@@ -274,8 +275,15 @@ const PARTS={
   eye:{n:'Eye',c:'Sense',d:'+110 vision. Lets you see farther in dark water.',cost:10,col:'#ffffff'},
   lure:{n:'Lure',c:'Sense',d:'Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.',cost:16,col:'#fff59a'},
   sonar:{n:'Sonar organ',c:'Sense',d:'Marks nearby predators, golden cells and your mate around you.',cost:14,col:'#9ad0ff'},
+  legs:{n:'Legs',c:'Movement',d:'Strong thrust and turning on land. Almost useless in water.',cost:14,col:'#c8a165',land:1},
+  wings:{n:'Wings',c:'Movement',d:'On land: a little speed and a gliding Dash. More wings recharge it faster.',cost:22,col:'#dfe7ff',land:1},
+  horn:{n:'Horn',c:'Weapon',d:'Charge weapon: the faster you hit, the harder it hurts.',cost:18,col:'#efe6d0',land:1},
+  tail:{n:'Tail club',c:'Weapon',d:'Heavy club. Put it at the back to smash anything that chases you.',cost:16,col:'#8d6e63',land:1},
+  spines:{n:'Spines',c:'Defense',d:'+6 HP. Anything that touches them takes damage.',cost:14,col:'#e8e2d0',land:1},
+  antenna:{n:'Antennae',c:'Sense',d:'+90 vision, and your mouths sniff out food from farther away.',cost:12,col:'#f2cc8f',land:1},
 };
-const PEXT={filter:.55,jaw:.85,proboscis:1.45,spike:1.55,flagellum:2,cilia:.4,jet:.7,poison:.75,electro:.75,spitter:1.1,shell:.3,eye:.5,stinger:1.35,claw:1.15,ink:.7,fin:.9,lure:1.7,sonar:.6};
+const WATERMOVE=['flagellum','cilia','fin','jet'];
+const PEXT={filter:.55,jaw:.85,proboscis:1.45,spike:1.55,flagellum:2,cilia:.4,jet:.7,poison:.75,electro:.75,spitter:1.1,shell:.3,eye:.5,stinger:1.35,claw:1.15,ink:.7,fin:.9,lure:1.7,sonar:.6,legs:1.3,wings:1.2,horn:1.4,tail:1.6,spines:.9,antenna:1.2};
 const MUTS={
   membrane:{n:'Thick membrane',d:'+30% max HP.'},
   chloro:{n:'Chloroplasts',d:'Regenerate 3 HP/s while drifting slowly.'},
@@ -296,6 +304,8 @@ const MUTS={
   thick:{n:'Dense cytoplasm',d:'Take 15% less damage from everything.'},
   venom:{n:'Neurotoxin',d:'Stinger venom is twice as strong.',req:'stinger'},
   grip:{n:'Crushing grip',d:'Claws deal +50% damage and hold longer.',req:'claw'},
+  stride:{n:'Long strides',d:'Legs push 30% harder.',req:'legs'},
+  hide:{n:'Thick hide',d:'Take 40% less damage from lava and stomps.',req:'legs'},
 };
 const ZONES=[
   {n:'Sunlit Shallows',sub:'Warm, bright, and full of algae.',goal:26,arena:1300,plants:150,dark:0,cb:0,hp:1,dm:1,bg:['#22b3c4','#0b6f8c'],mus:'shallows',en:{grazer:9,hunter:2,spiker:2,leech:1}},
@@ -305,8 +315,12 @@ const ZONES=[
   {n:'The Abyss',sub:'Pitch dark. Eyes help. Listen for teeth.',goal:68,arena:1650,plants:115,dark:.88,cb:1,hp:1.8,dm:1.65,bg:['#0f2a40','#040b14'],mus:'abyss',en:{grazer:7,hunter:4,stalker:4,spitter:2,giant:2,brood:1,tank:1}},
   {n:'Lantern Deep',sub:'Something with a light is hunting in the black.',goal:0,arena:1250,plants:115,dark:.9,cb:1,hp:1.9,dm:1.75,boss:'maw',bg:['#101a33','#02060d'],mus:'boss',en:{grazer:6}},
   {n:'Leviathan Trench',sub:'Something enormous lives here.',goal:0,arena:1200,plants:110,dark:.4,cb:1,hp:2,dm:1.9,boss:'leviathan',bg:['#4a1538','#14040f'],mus:'boss',en:{grazer:5}},
+  {n:'Tidal Flats',sub:'The first dry ground. Legs work here, flagella barely do.',goal:60,arena:1600,plants:130,dark:0,cb:1,hp:2.2,dm:2,land:1,rocks:16,trees:4,ground:'sand',bg:['#e2cf9f','#b3955f'],mus:'land',en:{hopper:8,crab:5,raptor:2,frog:1}},
+  {n:'Fern Jungle',sub:'Dense green. Trees block the way, and things lurk in the shade.',goal:75,arena:1700,plants:150,dark:.25,cb:2,hp:2.5,dm:2.15,land:1,rocks:8,trees:42,ground:'moss',bg:['#4f8a45','#244a28'],mus:'jungle',en:{hopper:7,raptor:4,beetle:3,frog:3,scorp:2,stomper:1}},
+  {n:'Ash Highlands',sub:'Volcanic ground. Lava cracks flare up without warning.',goal:90,arena:1750,plants:120,dark:.12,cb:2,hp:2.8,dm:2.3,land:1,rocks:28,trees:0,vents:1,ground:'ash',bg:['#6b5a54','#2e2424'],mus:'ash',en:{hopper:6,raptor:5,beetle:3,scorp:3,frog:2,stomper:2}},
+  {n:'Crater of the Colossus',sub:'The ground shakes. The final fight.',goal:0,arena:1300,plants:120,dark:.08,cb:2,hp:3,dm:2.4,land:1,rocks:10,trees:0,ground:'ash',boss:'colossus',bg:['#8a6a48','#3e2c1e'],mus:'boss',en:{hopper:6}},
 ];
-const BOSSN={colony:'The Drifting Colony',maw:'The Lantern Maw',leviathan:'The Leviathan'};
+const BOSSN={colony:'The Drifting Colony',maw:'The Lantern Maw',leviathan:'The Leviathan',colossus:'The Colossus'};
 const MODS=[
   {id:'calm',n:'Calm water',d:'Fewer predators. 15% less DNA.',pred:.55,dna:.85},
   {id:'bloom',n:'Algal bloom',d:'Twice the plants. 10% less DNA.',plant:2,dna:.9},
@@ -317,6 +331,17 @@ const MODS=[
   {id:'swarm',n:'Swarm',d:'Packs of tiny biters roam. 25% more DNA.',swarm:1,dna:1.25},
   {id:'gold',n:'Gold rush',d:'Golden cells show up more often. More predators too.',gold:1,pred:1.25},
 ];
+const LMODS=[
+  {id:'quiet',n:'Quiet valley',d:'Fewer predators. 15% less DNA.',pred:.55,dna:.85},
+  {id:'lush',n:'Lush season',d:'Twice the plants. 10% less DNA.',plant:2,dna:.9},
+  {id:'drought',n:'Drought',d:'Few plants but big herds to hunt. 15% more DNA.',plant:.4,graz:1.9,dna:1.15},
+  {id:'stampede',n:'Stampede',d:'More hunters, and faster. 50% more DNA.',pred:1.5,fast:1.25,dna:1.5},
+  {id:'dust',n:'Dust storm',d:'Much darker. 30% more DNA.',dark:.4,dna:1.3},
+  {id:'spring',n:'Mutagenic spring',d:'Every creature here is tougher. You get a free mutation when you arrive.',hp:1.35,mut:1},
+  {id:'ants',n:'Ant march',d:'Columns of tiny biters roam. 25% more DNA.',swarm:1,dna:1.25},
+  {id:'goldl',n:'Gold rush',d:'Golden cells show up more often. More predators too.',gold:1,pred:1.25},
+];
+const ALLMODS=MODS.concat(LMODS);
 const KINDS={
   grazer:{col:'#79d98c',cells:[1,3],hp:.8,acc:.75,parts:[['filter',0],['flagellum',180]],opt:[['cilia',90,.5],['shell',180,.25],['eye',0,.3],['fin',120,.2]],ai:'graze'},
   hunter:{col:'#ff6b6b',cells:[1,3],hp:1,acc:.72,parts:[['jaw',0],['flagellum',180],['flagellum',160]],opt:[['spike',0,.45],['cilia',90,.5],['eye',0,.4]],ai:'hunt'},
@@ -332,8 +357,17 @@ const KINDS={
   stalker:{col:'#4b4f7a',cells:[2,3],hp:1.1,acc:.85,parts:[['jaw',0],['stinger',25],['jet',150],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'stalk'},
   brood:{col:'#c98bd8',cells:[4,5],hp:1.8,acc:.45,parts:[['filter',0],['flagellum',180],['shell',90],['shell',270]],opt:[],ai:'brood'},
   golden:{col:'#ffd54a',cells:[1,2],hp:1.2,acc:1,parts:[['filter',0],['flagellum',180],['flagellum',180],['ink',120]],opt:[],ai:'golden'},
+  hopper:{col:'#a7c957',cells:[1,3],hp:.8,acc:.55,parts:[['filter',0],['legs',120],['legs',240]],opt:[['antenna',30,.5],['spines',180,.3]],ai:'graze'},
+  crab:{col:'#e07a5f',cells:[2,3],hp:1.5,acc:.5,parts:[['claw',30],['claw',330],['shell',180],['shell',120],['shell',240],['legs',90],['legs',270]],opt:[['eye',0,.5]],ai:'hunt'},
+  raptor:{col:'#d62828',cells:[2,3],hp:1,acc:.7,parts:[['jaw',0],['legs',150],['legs',210],['tail',180]],opt:[['eye',30,.6],['horn',0,.3]],ai:'hunt'},
+  beetle:{col:'#3d348b',cells:[2,3],hp:1.4,acc:.55,parts:[['horn',0],['shell',60],['shell',300],['legs',120],['legs',240],['wings',180]],opt:[],ai:'stalk'},
+  scorp:{col:'#c9a227',cells:[2,3],hp:1.2,acc:.6,parts:[['claw',25],['claw',335],['stinger',180],['legs',90],['legs',270]],opt:[['spines',150,.4]],ai:'hunt'},
+  frog:{col:'#52b788',cells:[1,2],hp:.9,acc:.6,parts:[['spitter',0],['jaw',20],['legs',150],['legs',210]],opt:[['eye',340,.6]],ai:'snipe'},
+  stomper:{col:'#6d4c41',cells:[4,6],hp:3.2,acc:.3,s:[1.7,2.1],parts:[['horn',0],['horn',25],['tail',180],['legs',60],['legs',300],['legs',120],['legs',240],['shell',90],['shell',270]],opt:[['spines',150,.5]],ai:'giant'},
+  ant:{col:'#6d4c41',cells:[1,1],hp:.35,acc:.85,s:[.55,.65],parts:[['jaw',0],['legs',120],['legs',240]],opt:[],ai:'hunt'},
+  goldbug:{col:'#ffd54a',cells:[1,2],hp:1.2,acc:.9,parts:[['filter',0],['legs',120],['legs',240],['wings',180]],opt:[],ai:'golden'},
 };
-const PRED=['hunter','spiker','poisoner','zapper','spitter','giant','leech','jelly','tank','stalker','brood'];
+const PRED=['hunter','spiker','poisoner','zapper','spitter','giant','leech','jelly','tank','stalker','brood','crab','raptor','beetle','scorp','frog','stomper'];
 const META=[
   {id:'omni',n:'Omnivore lineage',d:'Unlocks the omnivore start and adds Proboscis to the gene pool.',cost:[50]},
   {id:'poison',n:'Poison gland',d:'Adds Poison gland to the gene pool.',cost:[30]},
@@ -368,6 +402,8 @@ const ACH=[
   {id:'kills100',n:'Food chain',d:'Get 100 kills in one run.',ad:20},
   {id:'speedy',n:'Quick study',d:'Clear the Sunlit Shallows in under 75 seconds.',ad:15},
   {id:'lineage',n:'Ancestral',d:'Buy every Lineage trait.',ad:30},
+  {id:'land',n:'First steps',d:'Walk on land.',ad:20},
+  {id:'colossus',n:'King of the hill',d:'Defeat the Colossus.',ad:50},
 ];
 
 // ---------- save ----------
@@ -424,24 +460,27 @@ function layout(o){
 function stats(o){
   const st={},nc=o.cells.length,M=o.mut||{};
   st.mass=nc+o.parts.length*.3;
-  let thr=260,turn=0;
+  const L=!!o.land,wm=L?.2:1;
+  let thr=L?200:260,turn=0;
   o.parts.forEach((p,i)=>{const pl=o.pl[i];
-    if(p.type==='flagellum')thr+=300*(.45+.55*Math.max(0,-pl.ca));
-    if(p.type==='cilia'){thr+=70;turn+=1.3}
-    if(p.type==='fin'){thr+=150;turn+=.7}});
+    if(p.type==='flagellum')thr+=300*(.45+.55*Math.max(0,-pl.ca))*wm;
+    if(p.type==='cilia'){thr+=70*wm;turn+=1.3*wm}
+    if(p.type==='fin'){thr+=150*wm;turn+=.7*wm}
+    if(p.type==='legs'){thr+=L?500*(M.stride?1.3:1):40;turn+=L?.9:.1}
+    if(p.type==='wings')thr+=L?90:20});
   st.acc=thr/Math.pow(st.mass,.6);
   st.turn=3.3/Math.pow(st.mass,.35)+turn;
-  st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+(M.lumin?130:0);
+  st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+90*count(o,'antenna')+(M.lumin?130:0);st.ant=count(o,'antenna');
   st.fins=count(o,'fin');st.lure=count(o,'lure');st.sonar=count(o,'sonar');st.inks=count(o,'ink');
   st.eat={plant:0,meat:0};
   for(const p of o.parts){const e=PARTS[p.type].eat;if(e){st.eat.plant=Math.max(st.eat.plant,e.plant||0);st.eat.meat=Math.max(st.eat.meat,e.meat||0)}}
-  st.jets=count(o,'jet');
-  st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter','stinger','claw'].includes(p.type));
+  st.jets=L?count(o,'wings'):count(o,'jet');
+  st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter','stinger','claw','horn','tail','spines'].includes(p.type));
   o.st=st;
   if(!o.fixedHp){
     let mh;
-    if(o.kind==='player')mh=(40+18*(nc-1)+12*count(o,'shell')+lvl('hardy')*10)*(M.membrane?1.3:1);
-    else mh=(20+12*(nc-1)+8*count(o,'shell'))*o.hpMul;
+    if(o.kind==='player')mh=(40+18*(nc-1)+12*count(o,'shell')+6*count(o,'spines')+lvl('hardy')*10)*(M.membrane?1.3:1);
+    else mh=(20+12*(nc-1)+8*count(o,'shell')+4*count(o,'spines'))*o.hpMul;
     mh=Math.round(mh);
     const prev=o.mhp;o.mhp=mh;
     if(prev&&mh>prev)o.hp+=mh-prev;
@@ -525,6 +564,28 @@ const DE={
 'Defeat {0}':'Besiege: {0}','Find your mate!':'Finde deinen Partner!','Growth {0} / {1}':'Wachstum {0} / {1}','depth {0} of {1}':'Tiefe {0} von {1}','{0} kills':'{0} Beute','{0} kill':'{0} Beute',
 'The Lantern Maw lunges!':'Der Laternenschlund schnellt vor!','Mitosis!':'Mitose!','You split and survive.':'Du teilst dich und überlebst.','{0} falls':'Besiegt: {0}',
 '{0} calls for help':'{0} ruft Verstärkung','{0} is enraged':'{0} ist rasend','A mate is calling':'Ein Partner ruft','Follow the pink arrow.':'Folge dem rosa Pfeil.',
+// land
+'Sea and land':'Meer und Land','Seven depths in the sea with three bosses: the Drifting Colony, the Lantern Maw and the Leviathan. Beat the Leviathan and your lineage crawls onto land for four more stages, where legs replace flagella, and the Colossus waits at the end. Your run is saved at the start of every stage, so you can continue it later.':'Sieben Tiefen im Meer mit drei Bossen: die Treibende Kolonie, der Laternenschlund und der Leviathan. Besiege den Leviathan, und deine Linie kriecht für vier weitere Abschnitte an Land, wo Beine die Geißeln ersetzen. Am Ende wartet der Koloss. Dein Lauf wird zu Beginn jedes Abschnitts gespeichert, damit du ihn später fortsetzen kannst.',
+'Choose a path':'Wähle einen Weg','Landfall!':'Landgang!','Your lineage crawls out of the sea.':'Deine Linie kriecht aus dem Meer.',
+'You made it onto land! Flagella, cilia, fins and jets barely work here. Place your four free legs, and sell water parts you no longer need.':'Du bist an Land! Geißeln, Wimpern, Flossen und Düsen nützen hier kaum noch. Platziere deine vier geschenkten Beine und verkaufe Wasserteile, die du nicht mehr brauchst.',
+'Sell {0} for {1} DNA':'{0} für {1} DNA verkaufen','Ruled the land':'Herrscher an Land','Your lineage rules the land':'Deine Linie beherrscht das Land',
+'The Colossus has fallen. Your kind rules the land, and the next stage of life begins.':'Der Koloss ist gefallen. Deine Art beherrscht das Land, und die nächste Stufe des Lebens beginnt.',
+'The Colossus charges!':'Der Koloss stürmt los!','The Colossus':'Der Koloss',
+'Tidal Flats':'Wattenmeer','The first dry ground. Legs work here, flagella barely do.':'Der erste trockene Boden. Beine funktionieren hier, Geißeln kaum.',
+'Fern Jungle':'Farndschungel','Dense green. Trees block the way, and things lurk in the shade.':'Dichtes Grün. Bäume versperren den Weg, und im Schatten lauert etwas.',
+'Ash Highlands':'Aschehochland','Volcanic ground. Lava cracks flare up without warning.':'Vulkanboden. Lavaspalten brechen ohne Vorwarnung auf.',
+'Crater of the Colossus':'Krater des Kolosses','The ground shakes. The final fight.':'Der Boden bebt. Der letzte Kampf.',
+'Legs':'Beine','Strong thrust and turning on land. Almost useless in water.':'Starker Schub und Wendigkeit an Land. Im Wasser fast nutzlos.',
+'Wings':'Flügel','On land: a little speed and a gliding Dash. More wings recharge it faster.':'An Land: etwas Tempo und ein Gleit-Spurt. Mehr Flügel laden ihn schneller auf.',
+'Horn':'Horn','Charge weapon: the faster you hit, the harder it hurts.':'Sturmwaffe: Je schneller du triffst, desto mehr tut es weh.',
+'Tail club':'Schwanzkeule','Heavy club. Put it at the back to smash anything that chases you.':'Schwere Keule. Setz sie nach hinten, um Verfolger zu zerschmettern.',
+'Spines':'Dornen','+6 HP. Anything that touches them takes damage.':'+6 LP. Alles, was sie berührt, nimmt Schaden.',
+'Antennae':'Fühler','+90 vision, and your mouths sniff out food from farther away.':'+90 Sicht, und deine Münder erschnüffeln Nahrung aus größerer Entfernung.',
+'Long strides':'Lange Schritte','Legs push 30% harder.':'Beine schieben 30 % stärker.','Thick hide':'Dicke Haut','Take 40% less damage from lava and stomps.':'Du nimmst 40 % weniger Schaden durch Lava und Stampfer.',
+'Quiet valley':'Stilles Tal','Lush season':'Üppige Zeit','Drought':'Dürre','Few plants but big herds to hunt. 15% more DNA.':'Wenig Pflanzen, aber große Herden zum Jagen. 15 % mehr DNA.',
+'Stampede':'Stampede','Dust storm':'Staubsturm','Mutagenic spring':'Mutagene Quelle','Every creature here is tougher. You get a free mutation when you arrive.':'Jede Kreatur hier ist zäher. Bei der Ankunft bekommst du eine Gratis-Mutation.',
+'Ant march':'Ameisenzug','Columns of tiny biters roam. 25% more DNA.':'Kolonnen winziger Beißer ziehen umher. 25 % mehr DNA.',
+'First steps':'Erste Schritte','Walk on land.':'Betritt das Land.','King of the hill':'König des Hügels','Defeat the Colossus.':'Besiege den Koloss.',
 // parts
 'Filter mouth':'Filtermund','Eats plants. Herbivore mouth.':'Frisst Pflanzen. Mund für Pflanzenfresser.','Jaw':'Kiefer','Eats meat and bites anything it touches.':'Frisst Fleisch und beißt alles, was er berührt.',
 'Proboscis':'Rüssel','Eats plants and meat at 70%. Drains HP from anything it pierces.':'Frisst Pflanzen und Fleisch zu 70 %. Saugt LP aus allem, was er durchbohrt.',
@@ -591,26 +652,32 @@ function newWorld(zi,mod,attract){
   W={zi,Z,M,t:0,orgs:[],food:[],proj:[],clouds:[],fx:[],texts:[],rings:[],vents:[],arena:Z.arena,player:null,mate:null,boss:null,
     biomass:0,goal:Z.goal,attract:!!attract,spawnT:0,plantT:0,deadT:0,done:false,sym:{a:0,cd:{}},shake:0,inks:[],goldT:rand(15,45),goldN:M.gold?3:1,k0:RUN?RUN.kills:0,
     plantTarget:Math.round(Z.plants*(M.plant||1)),dark:Math.min(.94,Z.dark+(M.dark||0)),dnaMul:M.dna||1};
-  if(Z.vents)for(let i=0;i<10;i++){const p=randInArena(W.arena*.85);if(Math.hypot(p.x,p.y)<300){i--;continue}W.vents.push({x:p.x,y:p.y,r:rand(55,90),ph:rand(0,4.5)})}
+  W.land=!!Z.land;W.obs=[];
+  const nob=(Z.rocks||0)+(Z.trees||0);
+  for(let i=0,g=0;i<nob&&g<nob*20;g++){const p=randInArena(W.arena*.9),tree=i>=(Z.rocks||0),r=tree?rand(34,60):rand(22,48);
+    if(Math.hypot(p.x,p.y)<260||Math.hypot(p.x,p.y+450)<260||Math.hypot(p.x,p.y-500)<200)continue;
+    if(W.obs.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<o.r+r+50))continue;W.obs.push({x:p.x,y:p.y,r,tree,rot:rand(0,TAU),sd:Math.random()});i++}
+  if(Z.vents)for(let i=0,g=0;i<10&&g<200;g++){const p=randInArena(W.arena*.85);if(Math.hypot(p.x,p.y)<300||inObs(p.x,p.y,90))continue;W.vents.push({x:p.x,y:p.y,r:rand(55,90),ph:rand(0,4.5)});i++}
   for(let i=0;i<W.plantTarget;i++)spawnFood('plant');
   const tg={};
-  for(const k in Z.en){let n=Z.en[k];if(PRED.includes(k))n*=M.pred||1;if(k==='grazer')n*=M.graz||1;tg[k]=Math.round(n)}
-  if(M.swarm)tg.minnow=10;
+  for(const k in Z.en){let n=Z.en[k];if(PRED.includes(k))n*=M.pred||1;if(k==='grazer'||k==='hopper')n*=M.graz||1;tg[k]=Math.round(n)}
+  if(M.swarm)tg[W.land?'ant':'minnow']=10;
   W.enTarget=tg;
   if(!attract&&RUN){
     const P=RUN.org;P.x=0;P.y=Z.boss?500:0;P.vx=P.vy=0;P.a=-Math.PI/2;P.dead=false;P.want=P.a;P.thr=0;P.cd={};
-    P.mut=RUN.mut;layout(P);W.player=P;W.orgs.push(P);
+    P.mut=RUN.mut;P.land=W.land;layout(P);W.player=P;W.orgs.push(P);
   }
   for(const k in tg)for(let i=0;i<tg[k];i++)spawnEnemy(k);
   if(Z.boss&&!attract){const b=buildBoss(Z.boss);b.x=0;b.y=-450;xform(b);W.orgs.push(b);W.boss=b}
 }
 function farPoint(min){
   const P=W.player;
-  for(let i=0;i<30;i++){const p=randInArena(W.arena*.92);if(!P||Math.hypot(p.x-P.x,p.y-P.y)>min)return p}
+  for(let i=0;i<30;i++){const p=randInArena(W.arena*.92);if((!P||Math.hypot(p.x-P.x,p.y-P.y)>min)&&!inObs(p.x,p.y,60))return p}
   return randInArena(W.arena*.92);
 }
+function inObs(x,y,m){if(!W.obs)return false;for(const o of W.obs)if(Math.hypot(o.x-x,o.y-y)<o.r+m)return true;return false}
 function spawnFood(t,x,y,v){
-  let p;if(x===undefined){p=randInArena(W.arena*.96)}else p={x,y};
+  let p;if(x===undefined){p=randInArena(W.arena*.96);for(let g=0;g<6&&inObs(p.x,p.y,10);g++)p=randInArena(W.arena*.96)}else p={x,y};
   W.food.push({x:p.x,y:p.y,t,v:v||(t==='plant'?1:2),r:t==='plant'?rand(4.5,7):rand(5,7.5),ph:rand(0,TAU),life:t==='meat'?28:1e9,vx:x===undefined?0:rand(-60,60),vy:x===undefined?0:rand(-60,60)});
 }
 function buildEnemy(kind){
@@ -622,7 +689,7 @@ function buildEnemy(kind){
   for(const [t,d,p] of K.opt)if(Math.random()<p)attach(o,t,d);
   o.s=K.s?rand(K.s[0],K.s[1]):rand(.88,1.1);
   o.hpMul=K.hp*Z.hp*(M.hp||1);o.dmg=Z.dm;
-  o.accMul=K.acc*((kind==='hunter'||kind==='minnow')?(M.fast||1):1);
+  o.accMul=K.acc*(['hunter','minnow','raptor','ant'].includes(kind)?(M.fast||1):1);o.land=W.land;
   if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(kind==='golden')o.life=55;
   layout(o);o.hp=o.mhp;o.a=rand(0,TAU);
   return o;
@@ -645,6 +712,12 @@ function buildBoss(type){
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1}];
     [['jaw',0],['jaw',25],['jaw',-25],['lure',330],['spike',90],['spike',270],['jet',150],['jet',210],['flagellum',180],['flagellum',165],['flagellum',195],['eye',40],['shell',120],['shell',240]].forEach(([t,d])=>attach(o,t,d));
     o.s=1.55;o.fixedHp=true;o.dmg=1.6;o.accMul=1.2;layout(o);o.mhp=o.hp=850;o.mstate='lurk';o.lungeT=4;o.orbit=rand(0,TAU);
+  }else if(type==='colossus'){
+    o=makeOrg({kind:'boss',col:'#9c6b4e',ai:'colossus',team:'boss',boss:type});
+    o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:0},{q:-2,r:1},{q:2,r:-1}];
+    o.land=true;
+    [['horn',0],['horn',30],['horn',-30],['jaw',10],['legs',60],['legs',300],['legs',100],['legs',260],['legs',140],['legs',220],['tail',180],['tail',165],['spines',120],['spines',240],['shell',90],['shell',270],['eye',40],['eye',320]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.6;o.fixedHp=true;o.dmg=2.1;o.accMul=.45;o.turnMul=.35;o.stT=4;o.chT=5;layout(o);o.mhp=o.hp=1400;
   }else{
     o=makeOrg({kind:'boss',col:'#e0457b',ai:'boss',team:'boss',boss:'leviathan'});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:1},{q:-2,r:0}];
@@ -682,8 +755,8 @@ function update(dt){
   interact();
   for(const o of W.orgs){if(o.venom&&!o.dead){o.venom.t-=dt;hurt(o,o.venom.dps*dt,o.venom.src,0,0,false,true);if(Math.random()<.15)W.fx.push({x:o.x+rand(-10,10)*o.s,y:o.y+rand(-10,10)*o.s,vx:0,vy:-25,life:.5,ml:.5,r:2,c:'#d98bff'});if(o.venom.t<=0)o.venom=null}}
   for(const k of W.inks)k.life-=dt;W.inks=W.inks.filter(k=>k.life>0);
-  if(!W.attract&&!W.Z.boss){W.goldT-=dt;if(W.goldT<=0&&W.goldN>0){W.goldT=rand(25,50);W.goldN--;if(Math.random()<.7){const g=spawnEnemy('golden');g.summoned=true}}}
-  for(const o of W.orgs)if(o.kind==='golden'&&!o.dead){o.life-=dt;if(o.life<=0&&(!P||Math.hypot(P.x-o.x,P.y-o.y)>700))o.dead=true}
+  if(!W.attract&&!W.Z.boss){W.goldT-=dt;if(W.goldT<=0&&W.goldN>0){W.goldT=rand(25,50);W.goldN--;if(Math.random()<.7){const g=spawnEnemy(W.land?'goldbug':'golden');g.summoned=true}}}
+  for(const o of W.orgs)if(o.ai==='golden'&&!o.dead){o.life-=dt;if(o.life<=0&&(!P||Math.hypot(P.x-o.x,P.y-o.y)>700))o.dead=true}
   if(P&&!P.dead&&P.st.lure)for(let i=0;i<P.parts.length;i++){if(P.parts[i].type!=='lure')continue;const w=P.wp[i];
     for(const f of W.food){const dx=w.tx-f.x,dy=w.ty-f.y,d2=dx*dx+dy*dy;if(d2<180*180&&d2>1){const d=Math.sqrt(d2);f.x+=dx/d*95*dt;f.y+=dy/d*95*dt}}}
   eat(dt);
@@ -751,6 +824,8 @@ function move(o,dt){
   if(o.held>0){o.held-=dt;const h=Math.exp(-9*dt);o.vx*=h;o.vy*=h}
   if(W.Z.current){const f=flow(o.x,o.y),k=2/Math.sqrt(o.s)/(1+.6*(o.st.fins||0));o.vx+=f.x*dt*k;o.vy+=f.y*dt*k}
   o.x+=o.vx*dt;o.y+=o.vy*dt;
+  if(W.obs&&W.obs.length){const rr=o.br0*o.s*.82;for(const b of W.obs){const dx=o.x-b.x,dy=o.y-b.y,dd=Math.hypot(dx,dy),mn=b.r+rr;
+    if(dd<mn&&dd>.01){const nx=dx/dd,ny=dy/dd;o.x=b.x+nx*mn;o.y=b.y+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.3;o.vy-=vn*ny*1.3}}}}
   const d=Math.hypot(o.x,o.y),lim=W.arena-o.br0*o.s;
   if(d>lim){const nx=o.x/d,ny=o.y/d;o.x=nx*lim;o.y=ny*lim;const vn=o.vx*nx+o.vy*ny;if(vn>0){o.vx-=vn*nx*1.6;o.vy-=vn*ny*1.6}}
   o.flash=Math.max(0,o.flash-dt*5);
@@ -857,6 +932,12 @@ function think(o,dt){
     case 'boss':{
       if(P)steer(o,P.x+P.vx*.4,P.y+P.vy*.4,1);else wander(o,dt,.5);
       break}
+    case 'colossus':{
+      if(!P){wander(o,dt,.4);break}
+      o.chT-=dt;
+      if(o.charge>0){o.charge-=dt;steer(o,o.cx2,o.cy2,1);if(o.charge<=0)o.accMul=o.baseAcc}
+      else{steer(o,P.x,P.y,.85);if(o.chT<=0&&d<560&&d>150){o.charge=1.4;o.chT=o.enr?4:6.5;o.cx2=P.x+P.vx*.6;o.cy2=P.y+P.vy*.6;o.accMul=o.baseAcc*2.6;banner(T('The Colossus charges!'),'',.9)}}
+      break}
   }
 }
 function updBoss(dt){
@@ -867,8 +948,14 @@ function updBoss(dt){
       b.parts.forEach((p,i)=>{if(p.type!=='electro')return;const w=b.wp[i];W.rings.push({x:w.x,y:w.y,r:rad,life:.4,ml:.4,c:'#7fe9ff'});
         for(const t of W.orgs){if(t===b||t.dead||hit.has(t)||friendly(b,t))continue;if(Math.hypot(t.x-w.x,t.y-w.y)<rad+t.br0*t.s*.6){hit.add(t);hurt(t,14*b.dmg,b,t.x,t.y,false)}}});
       sfx('zap')}}
+  if(b.boss==='colossus'){b.stT-=dt;
+    if(b.stT<1){b.chg=(b.chg||0)-dt;if(b.chg<=0){b.chg=.2;W.rings.push({x:b.x,y:b.y,r:b.br*b.s*1.1,life:.3,ml:.3,c:'#ffb35c'})}}
+    if(b.stT<=0){b.stT=b.enr?3.4:4.8;const rad=150*b.s;W.rings.push({x:b.x,y:b.y,r:rad,life:.55,ml:.55,c:'#ffb35c'});W.shake=Math.min(14,W.shake+9);
+      for(const t of W.orgs){if(t===b||t.dead||friendly(b,t))continue;if(Math.hypot(t.x-b.x,t.y-b.y)<rad+t.br0*t.s*.6){let dm=18*b.dmg;if(t.kind==='player'&&t.mut.hide)dm*=.6;hurt(t,dm,b,t.x,t.y,false);const a=Math.atan2(t.y-b.y,t.x-b.x);t.vx+=Math.cos(a)*320;t.vy+=Math.sin(a)*320}}
+      for(let i=0;i<24*G.particles;i++){const a=rand(0,TAU);W.fx.push({x:b.x+Math.cos(a)*rad*.8,y:b.y+Math.sin(a)*rad*.8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.7,ml:.7,r:rand(3,6),c:'#b08a62'})}
+      sfx('hurt')}}
   if(b.hp<b.mhp*.5){b.sumT=(b.sumT||3)-dt;if(b.sumT<=0){
-    const k=b.boss==='colony'?['jelly',2,10]:b.boss==='maw'?['stalker',2,12]:['hunter',2,11];
+    const k=b.boss==='colony'?['jelly',2,10]:b.boss==='maw'?['stalker',2,12]:b.boss==='colossus'?['raptor',2,11]:['hunter',2,11];
     b.sumT=k[2];summon(k[0],b,k[1]);
     W.rings.push({x:b.x,y:b.y,r:b.br*b.s*2,life:.7,ml:.7,c:'#ff8fc8'});if(!b.sumMsg){b.sumMsg=1;banner(T('{0} calls for help',nm),'',1.6)}}}
   if(b.hp<b.mhp*.25&&!b.enr){b.enr=1;b.baseAcc*=1.3;b.accMul=b.baseAcc;banner(T('{0} is enraged',nm),'',1.6)}
@@ -899,14 +986,16 @@ function push(A,B){
   }
 }
 function weapons(A,B){
-  for(let i=0;i<A.parts.length;i++){const t=A.parts[i].type;if(t!=='spike'&&t!=='jaw'&&t!=='proboscis'&&t!=='stinger'&&t!=='claw')continue;
-    const w=A.wp[i],hr=R*A.s*(t==='spike'||t==='stinger'?.4:.6);
+  for(let i=0;i<A.parts.length;i++){const t=A.parts[i].type;if(!WPN[t])continue;
+    const w=A.wp[i],hr=R*A.s*WPN[t].r;
     for(const b of B.wc){const rs=hr+R*B.s;if((w.tx-b.x)**2+(w.ty-b.y)**2<rs*rs){strike(A,B,i,t,w);break}}}
 }
+const WPN={spike:{r:.4,cd:.45,d:9},jaw:{r:.6,cd:.55,d:7},proboscis:{r:.6,cd:.35,d:4.5},stinger:{r:.4,cd:.6,d:4},claw:{r:.6,cd:.9,d:14},horn:{r:.45,cd:.5,d:10},tail:{r:.7,cd:.6,d:12},spines:{r:.7,cd:.5,d:5}};
 function strike(A,B,i,t,w){
   const k=i+':'+B.id;if((A.cd[k]||0)>W.t)return;
-  A.cd[k]=W.t+({spike:.45,jaw:.55,proboscis:.35,stinger:.6,claw:.9})[t];
-  let dmg=({spike:9,jaw:7,proboscis:4.5,stinger:4,claw:14})[t]*dmgMul(A,t);
+  A.cd[k]=W.t+WPN[t].cd;
+  let dmg=WPN[t].d*dmgMul(A,t);
+  if(t==='horn')dmg*=.6+Math.min(1.6,Math.hypot(A.vx-B.vx,A.vy-B.vy)/110);
   const bl=shielded(B,w.tx,w.ty);if(bl)dmg*=.25;
   hurt(B,dmg,A,w.tx,w.ty,bl);
   B.vx+=w.dx*90;B.vy+=w.dy*90;
@@ -922,7 +1011,7 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
   if(B.dead)return;
   if(B===W.player&&B.mut.thick)dmg*=.85;
   B.hp-=dmg;B.lastHit=src;
-  if(dmg>=6&&B.st.inks&&B.kind!=='golden')inkBurst(B);
+  if(dmg>=6&&B.st.inks&&B.ai!=='golden')inkBurst(B);
   if(quiet)return;
   B.flash=1;
   const P=W.player;
@@ -944,12 +1033,12 @@ function die(o){
   for(let i=0;i<n;i++){const wc=o.wc[i%o.wc.length];spawnFood('meat',wc.x+rand(-6,6),wc.y+rand(-6,6),2)}
   const src=o.lastHit,byP=src===P||(src&&src.owner===P);
   if(byP&&P){
-    const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:o.kind==='golden'?7:1));
-    RUN.dna+=g;RUN.kills++;ach('first_kill');if(o.kind==='golden')ach('golden');if(RUN.kills>=100)ach('kills100');W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
+    const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:o.ai==='golden'?7:1));
+    RUN.dna+=g;RUN.kills++;ach('first_kill');if(o.ai==='golden')ach('golden');if(RUN.kills>=100)ach('kills100');W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
   }
   if(o===W.boss){W.bossDead=true;const bt=o.boss;banner(T('{0} falls',T(BOSSN[bt])),'',2.4);ach(bt);
     for(const b of W.orgs)if(b.summoned&&!b.dead)b.hp=0;
-    setTimeout(()=>{if(state==='play'&&W.boss===o&&!W.player.dead){if(bt==='leviathan')endRun(true);else if(!W.done){W.done=true;zoneDone()}}},2600)}
+    setTimeout(()=>{if(state==='play'&&W.boss===o&&!W.player.dead){if(bt==='colossus')endRun(true);else if(!W.done){W.done=true;zoneDone()}}},2600)}
 }
 function burst(o,n){if(!inView(o.x,o.y,o.br*o.s+80))return;for(const c of o.wc)for(let i=0;i<(n/o.wc.length+2)*G.particles;i++)W.fx.push({x:c.x,y:c.y,vx:rand(-200,200),vy:rand(-200,200),life:rand(.4,.9),ml:.9,r:rand(2,5),c:o.col})}
 function feed(o,t,v,x,y){
@@ -967,7 +1056,7 @@ function foodNear(x,y,r,cb){const x0=Math.floor((x-r)/FGS),x1=Math.floor((x+r)/F
 function eat(dt){
   const P=W.player;buildFoodGrid();
   for(const o of W.orgs){if(o.dead)continue;const e=o.st.eat;if(!e.plant&&!e.meat)continue;
-    const isP=o===P,pull=isP?(o.mut.magnet?120:55):0;
+    const isP=o===P,pull=isP?(o.mut.magnet?120:55)+(o.st.ant||0)*35:0;
     for(let i=0;i<o.parts.length;i++){const pe=PARTS[o.parts[i].type].eat;if(!pe)continue;
       const w=o.wp[i],er=R*o.s*.95,pr=er+pull;
       foodNear(w.tx,w.ty,pr,f=>{const m=pe[f.t];if(!m)return;
@@ -1010,7 +1099,7 @@ function fire(o,w,tg){
   if(o===W.player)sfx('spit');
 }
 function updProj(dt){
-  for(const p of W.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
+  for(const p of W.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(W.obs.length&&inObs(p.x,p.y,0)){p.life=0;continue}
     for(const b of W.orgs){if(b===p.owner||b.dead||friendly(p.owner,b))continue;
       if(Math.hypot(b.x-p.x,b.y-p.y)>b.br*b.s+10)continue;
       for(const c of b.wc){if((c.x-p.x)**2+(c.y-p.y)**2<(R*b.s+p.r)**2){const bl=shielded(b,p.x,p.y);hurt(b,p.dmg*(bl?.25:1),p.owner,p.x,p.y,bl);p.life=0;break}}
@@ -1027,7 +1116,7 @@ function updClouds(dt){
 function updVents(dt){
   for(const v of W.vents){const ph=(W.t+v.ph)%4.5;v.on=ph<1.3;v.warn=ph>3.6;
     if(v.on){if(Math.random()<.5)W.fx.push({x:v.x+rand(-v.r,v.r)*.7,y:v.y+rand(-v.r,v.r)*.7,vx:rand(-30,30),vy:rand(-90,-20),life:.8,ml:.8,r:rand(2,5),c:'#ffb36b'});
-      for(const b of W.orgs){if(b.dead)continue;if(Math.hypot(b.x-v.x,b.y-v.y)<v.r+b.br0*b.s*.5){hurt(b,18*W.Z.dm*dt,null,0,0,false,true);if(b===W.player)b.flash=Math.max(b.flash,.5)}}}}
+      for(const b of W.orgs){if(b.dead)continue;if(Math.hypot(b.x-v.x,b.y-v.y)<v.r+b.br0*b.s*.5){hurt(b,18*W.Z.dm*dt*(b.kind==='player'&&b.mut.hide?.6:1),null,0,0,false,true);if(b===W.player)b.flash=Math.max(b.flash,.5)}}}}
 }
 function symbiont(dt){
   const P=W.player;if(!P||P.dead||!P.mut.symbiont)return;
@@ -1039,7 +1128,7 @@ function spawnMate(){
   const P=W.player,a=rand(0,TAU);let x=P.x+Math.cos(a)*700,y=P.y+Math.sin(a)*700;
   const d=Math.hypot(x,y);if(d>W.arena*.85){x*=W.arena*.85/d;y*=W.arena*.85/d}
   const m=makeOrg({kind:'mate',col:'#ff8fd0',cells:P.cells.map(c=>({...c})),parts:P.parts.map(p=>({type:p.type,cell:p.cell,dir:p.dir}))});
-  m.fixedHp=true;layout(m);m.x=x;m.y=y;W.mate=m;
+  m.fixedHp=true;m.land=W.land;layout(m);m.x=x;m.y=y;W.mate=m;
   banner(T('A mate is calling'),T('Follow the pink arrow.'),2.2);sfx('mate');
 }
 function updMate(dt){
@@ -1113,6 +1202,21 @@ function drawPart(c,t,o,tm,i,front){
       c.fillStyle='rgba(255,245,154,.35)';c.beginPath();circ(c,R*1.55,sw,R*.42);c.fill();c.fillStyle=col;c.beginPath();circ(c,R*1.55,sw,R*.24);c.fill();c.fillStyle='#fff';c.beginPath();circ(c,R*1.5,sw-R*.06,R*.08);c.fill();break}
     case 'sonar':{if(!front)return;c.fillStyle=col;c.strokeStyle='#3a6f9e';c.lineWidth=1.2;c.beginPath();c.arc(0,0,R*.42,-Math.PI/2,Math.PI/2);c.closePath();c.fill();c.stroke();
       const ph=(tm*.8+i*.3)%1;c.strokeStyle='rgba(154,208,255,'+(1-ph)+')';c.beginPath();c.arc(0,0,R*(.45+ph*.6),-1.1,1.1);c.stroke();break}
+    case 'legs':{if(front)return;const g=(o._gait!==undefined?o._gait:tm*4)+i*1.9,sw=Math.sin(g)*R*.42,lift=Math.max(0,Math.cos(g))*R*.12;
+      c.lineCap='round';c.strokeStyle=PDK.legs;c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(R*.65,sw*.35-R*.18);c.stroke();
+      c.lineWidth=3.6;c.beginPath();c.moveTo(R*.65,sw*.35-R*.18);c.lineTo(R*1.2+lift,sw);c.stroke();
+      c.fillStyle=col;c.beginPath();c.ellipse(R*1.25+lift,sw,R*.2,R*.13,0,0,TAU);c.fill();break}
+    case 'wings':{if(front)return;const fl=Math.sin(tm*(o.dashT>0?24:3)+i)*.18;c.fillStyle='rgba(223,231,255,.7)';c.strokeStyle='#8a95c8';c.lineWidth=1;
+      for(const sg of [-1,1]){c.save();c.rotate(sg*(.45+fl));c.beginPath();c.ellipse(R*.75,0,R*.8,R*.3,0,0,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(0,0);c.lineTo(R*1.45,0);c.stroke();c.restore()}break}
+    case 'horn':{if(front)return;c.fillStyle=col;c.strokeStyle='#8f8164';c.lineWidth=1.3;c.beginPath();c.moveTo(-2,-R*.36);c.quadraticCurveTo(R*.9,-R*.42,R*1.5,-R*.2);c.quadraticCurveTo(R*.95,R*.05,-2,R*.36);c.closePath();c.fill();c.stroke();
+      c.strokeStyle='rgba(143,129,100,.6)';c.beginPath();for(const k of [.35,.7,1.05]){c.moveTo(R*k,-R*(.36-k*.12));c.lineTo(R*k,R*(.3-k*.15))}c.stroke();break}
+    case 'tail':{if(front)return;c.save();c.rotate(Math.sin(tm*3+i)*.25);c.strokeStyle=PDK.tail;c.lineCap='round';c.lineWidth=R*.32;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(R*.6,R*.15,R*1.2,0);c.stroke();
+      c.fillStyle=col;c.strokeStyle='#4e342e';c.lineWidth=1.3;c.beginPath();circ(c,R*1.35,0,R*.4);c.fill();c.stroke();
+      c.fillStyle='#d7ccc8';c.beginPath();for(let k=0;k<5;k++){const a=k*TAU/5;circ(c,R*1.35+Math.cos(a)*R*.38,Math.sin(a)*R*.38,R*.08)}c.fill();c.restore();break}
+    case 'spines':{if(front)return;c.strokeStyle=col;c.lineCap='round';c.lineWidth=1.8;c.beginPath();for(let k=-2;k<=2;k++){const a=k*.28;c.moveTo(0,k*R*.12);c.lineTo(Math.cos(a)*R*.95,k*R*.12+Math.sin(a)*R*.95)}c.stroke();
+      c.strokeStyle='#8f8a7a';c.lineWidth=.8;c.stroke();break}
+    case 'antenna':{if(front)return;const wv=Math.sin(tm*4+i)*R*.12;c.strokeStyle='#8a6d3b';c.lineWidth=1.4;c.lineCap='round';
+      for(const sg of [-1,1]){c.beginPath();c.moveTo(0,sg*R*.1);c.quadraticCurveTo(R*.6,sg*R*.1,R*1.15,sg*R*.45+wv);c.stroke();c.fillStyle=col;c.beginPath();circ(c,R*1.18,sg*R*.47+wv,R*.11);c.fill()}break}
     case 'eye':{if(!front)return;c.fillStyle='#fff';c.strokeStyle='#223';c.lineWidth=1.2;c.beginPath();circ(c,R*.05,0,R*.36);c.fill();c.stroke();
       const bl=(tm*.37+i*.21)%4<.08;
       if(G.detail&&o._look!==undefined&&!bl){const rel=o._look-o.a-o.pl[i].an,ex=R*.05+Math.cos(rel)*R*.13,ey=Math.sin(rel)*R*.13;
@@ -1153,15 +1257,16 @@ function render(){
   if(D3)c.clearRect(0,0,VW,VH);
   else{const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,Z.bg[0]);g.addColorStop(1,Z.bg[1]);c.fillStyle=g;c.fillRect(0,0,VW,VH)}
   if(!D3){
-  if(G.beings)drawBeings(c,tm);
-  if(G.rays&&W.dark<.3){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,255,230,.035)';
+  if(G.beings&&!W.land)drawBeings(c,tm);
+  if(G.rays&&W.dark<.3&&!W.land){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,255,230,.035)';
     for(let k=0;k<7;k++){const x=((Math.sin(tm*.13+k*1.7)*.5+.5)*VW+k*90-cam.x*.3)%(VW+200),y=((Math.cos(tm*.11+k*2.3)*.5+.5)*VH-cam.y*.3)%(VH+200);
       c.beginPath();c.ellipse((x+VW+200)%(VW+200)-100,(y+VH+200)%(VH+200)-100,120+k*14,60+k*8,k,0,TAU);c.fill()}
     c.globalCompositeOperation='source-over'}
+  if(W.land)drawGround(c,tm);else{
   c.fillStyle='#e8fff8';
   for(const m of motes){const x=((m.x-cam.x*m.p)%VW+VW)%VW,y=((m.y-cam.y*m.p+tm*6*m.p)%VH+VH)%VH;c.globalAlpha=m.a;c.beginPath();circ(c,x,y,m.r);c.fill()}
-  c.globalAlpha=1;
-  if(G.life)drawMicrobes(c,tm);
+  c.globalAlpha=1;}
+  if(G.life&&!W.land)drawMicrobes(c,tm);
   }
   // world
   c.save();c.translate(VW/2-SHX*cam.z,VH/2-SHY*cam.z);c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);
@@ -1188,9 +1293,11 @@ function render(){
   c.globalAlpha=1;
   // mate
   if(W.mate){const m=W.mate;const mg=c.createRadialGradient(m.x,m.y,0,m.x,m.y,m.br*m.s*2.4);mg.addColorStop(0,'rgba(255,140,210,.45)');mg.addColorStop(1,'rgba(255,140,210,0)');c.fillStyle=mg;c.beginPath();circ(c,m.x,m.y,m.br*m.s*2.4);c.fill();drawOrg(c,m,tm,0)}
+  if(W.obs.length)drawObs(c,tm);
   // organisms
   const P0=W.player;{const P=P0;
   for(const o of W.orgs){if(o.dead||!inView(o.x,o.y,o.br*o.s*2))continue;
+    o._gait=(o._gait||0)+FDT*(2+Math.min(14,Math.hypot(o.vx,o.vy)/9));
     if(G.detail){if(o===P)o._look=o.thr>0?o.want:o.a;else if(P&&!P.dead&&Math.abs(P.x-o.x)+Math.abs(P.y-o.y)<600)o._look=Math.atan2(P.y-o.y,P.x-o.x);else o._look=o.a}
     if(o.kind==='stalker'){const dd=P?Math.hypot(P.x-o.x,P.y-o.y):999;o._alpha=o.lunge>0||o.flash>.3?1:clamp(1.15-dd/240,.14,1)}
     drawOrg(c,o,tm+o.id,o.flash)}}
@@ -1219,7 +1326,7 @@ function render(){
   for(const t of W.texts){if(!inView(t.x,t.y,40))continue;c.globalAlpha=Math.min(1,t.life*2);c.fillStyle='#0008';c.fillText(t.s,t.x+1,t.y+1);c.fillStyle=t.c;c.fillText(t.s,t.x,t.y)}
   c.globalAlpha=1;
   c.restore();
-  if(G.rays&&W.dark<.3)drawRays(c,tm);
+  if(G.rays&&W.dark<.3&&!W.land)drawRays(c,tm);
   // darkness
   if(W.dark>0){
     const px=P&&!W.attract?(P.x-cam.x)*cam.z+VW/2:VW/2,py=P&&!W.attract?(P.y-cam.y)*cam.z+VH/2:VH/2;
@@ -1451,6 +1558,28 @@ function drawSonar(c,tm,P){
   c.globalAlpha=1;
 }
 
+// ---------- land ground and obstacles (2D) ----------
+const GSPK=Array.from({length:140},()=>({x:rand(0,1600),y:rand(0,1600),r:rand(1.5,5),l:Math.random()<.5,k:Math.random()}));
+function drawGround(c,tm){
+  const span=1600,g=W.Z.ground;
+  for(const m of GSPK){const wx=cam.x-span/2+md(m.x-(cam.x-span/2),span),wy=cam.y-span/2+md(m.y-(cam.y-span/2),span);
+    const x=(wx-cam.x)*cam.z+VW/2,y=(wy-cam.y)*cam.z+VH/2;if(x<-20||y<-20||x>VW+20||y>VH+20)continue;
+    if(g==='moss'&&m.k<.45){c.strokeStyle=m.l?'rgba(170,220,120,.35)':'rgba(20,60,20,.3)';c.lineWidth=1.5;c.beginPath();for(let k=-1;k<=1;k++){c.moveTo(x,y);c.lineTo(x+k*m.r*cam.z,y-m.r*2*cam.z)}c.stroke();continue}
+    c.fillStyle=m.l?'rgba(255,255,255,.10)':'rgba(0,0,0,.12)';if(g==='ash'&&m.k<.15)c.fillStyle='rgba(255,120,40,.18)';
+    c.beginPath();c.ellipse(x,y,m.r*cam.z*1.3,m.r*cam.z*.9,m.k*3,0,TAU);c.fill()}
+}
+function drawObs(c,tm){
+  for(const b of W.obs){if(!inView(b.x,b.y,b.r*1.4))continue;
+    c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(b.x+6,b.y+9,b.r*1.02,b.r*.95,0,0,TAU);c.fill();
+    if(b.tree){const g=W.Z.ground==='moss';
+      c.fillStyle=g?'#1f5a2a':'#4f7a3a';c.beginPath();for(let k=0;k<7;k++){const a=b.rot+k*TAU/7;circ(c,b.x+Math.cos(a)*b.r*.55,b.y+Math.sin(a)*b.r*.55,b.r*.55)}c.fill();
+      c.fillStyle=g?'#2f7a37':'#6a9a4a';c.beginPath();for(let k=0;k<5;k++){const a=b.rot+1+k*TAU/5;circ(c,b.x+Math.cos(a)*b.r*.3-b.r*.1,b.y+Math.sin(a)*b.r*.3-b.r*.12,b.r*.42)}c.fill();
+      c.fillStyle='rgba(255,255,220,.12)';c.beginPath();circ(c,b.x-b.r*.3,b.y-b.r*.32,b.r*.3);c.fill()}
+    else{const ash=W.Z.ground==='ash';c.fillStyle=ash?'#3b3434':'#8d8579';c.strokeStyle=ash?'#1c1818':'#5e574d';c.lineWidth=2;c.beginPath();
+      for(let k=0;k<9;k++){const a=b.rot+k*TAU/9,rr=b.r*(.82+.18*Math.sin(k*2.3+b.sd*9));k?c.lineTo(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr):c.moveTo(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr)}
+      c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.14)';c.beginPath();c.ellipse(b.x-b.r*.25,b.y-b.r*.3,b.r*.35,b.r*.2,-.5,0,TAU);c.fill()}}
+}
+
 // ---------- music (generated live) ----------
 const MUSIC={cur:null,want:'menu',gain:null,fx:null,timer:0,step:0,nextT:0};
 const TRACKS={
@@ -1459,6 +1588,9 @@ const TRACKS={
   kelp:{bpm:92,root:62,prog:[[0,3,7,10],[5,9,12,15],[-2,2,5,9],[3,7,10,14]],arp:.6,bass:2,perc:1,cut:1500,wave:'sine',av:.06},
   vents:{bpm:96,root:52,prog:[[0,3,7],[1,5,8],[-2,1,5],[0,3,7]],arp:.5,bass:2,perc:1,cut:900,wave:'sine',av:.06},
   abyss:{bpm:58,root:45,prog:[[0,7,15],[-4,3,12],[-2,5,14],[0,7,15]],arp:.22,bass:0,perc:0,cut:600,wave:'sine',drone:1,av:.05},
+  land:{bpm:100,root:60,prog:[[0,4,7,12],[5,9,12,16],[7,11,14,19],[-3,0,4,9]],arp:.6,bass:2,perc:1,cut:2200,wave:'triangle',av:.05},
+  jungle:{bpm:94,root:57,prog:[[0,3,7,10],[2,5,9,12],[-2,2,5,10],[5,8,12,15]],arp:.55,bass:2,perc:1,cut:1300,wave:'sine',av:.06},
+  ash:{bpm:84,root:47,prog:[[0,3,7],[1,4,8],[-2,1,5],[0,3,6]],arp:.4,bass:2,perc:1,cut:800,wave:'triangle',av:.05},
   boss:{bpm:132,root:50,prog:[[0,3,7],[-4,0,3],[-2,1,5],[-5,-1,2]],arp:.75,bass:3,perc:2,cut:1100,wave:'square',av:.022},
 };
 function musInit(){
@@ -1635,6 +1767,16 @@ function buildMeshes3D(){
   add('ring',new X.TorusGeometry(1,.035,6,48),new X.MeshBasicMaterial({color:0xffffff,transparent:true,blending:X.AdditiveBlending,depthWrite:false}),120,{col:1,shadow:false,order:5});
   const vr=new X.CylinderGeometry(.32,1,1,18,1,true);vr.rotateX(Math.PI/2);add('vent',vr,std(0x2a1c1e,{roughness:.9,side:X.DoubleSide}),30);
   add('ventGlow',new X.CircleGeometry(1,24),new X.MeshBasicMaterial({color:0xffffff,transparent:true,blending:X.AdditiveBlending,depthWrite:false}),30,{col:1,shadow:false,order:5});
+  const lb=new X.CylinderGeometry(1,1,1,8);lb.rotateZ(-Math.PI/2);lb.translate(.5,0,0);add('limb',lb,std(0xffffff,{roughness:.6}),2400,{col:1});
+  add('foot',sph(R*.2,10,8),std(0xffffff,{roughness:.6}),1200,{col:1});
+  const wg=sph(R,16,8);wg.scale(.8,.3,.04);wg.translate(R*.75,0,0);add('wing',wg,phys(0xdfe7ff,{transparent:true,opacity:.68,side:X.DoubleSide,roughness:.2}),300,{order:3});
+  add('horn',cone(R*.36,R*1.5,12),std(0xefe6d0,{roughness:.4}),400);
+  add('club',new X.IcosahedronGeometry(R*.42,1),std(0x8d6e63,{roughness:.55}),200);
+  add('spine',cone(R*.06,R*.95,5),std(0xe8e2d0,{roughness:.4}),800,{shadow:false});
+  add('antTip',sph(R*.11,8,6),std(0xf2cc8f,{emissive:0x5a4010,emissiveIntensity:.4}),300,{shadow:false});
+  add('rock',new X.DodecahedronGeometry(1,1),std(0xffffff,{roughness:.95,flatShading:true}),60,{col:1});
+  const tk=new X.CylinderGeometry(.22,.32,1,10);tk.rotateX(Math.PI/2);tk.translate(0,0,.5);add('trunk',tk,std(0x5d4037,{roughness:.9}),60);
+  add('canopy',new X.IcosahedronGeometry(1,2),std(0xffffff,{roughness:.8,flatShading:true}),200,{col:1});
   add('sym',sph(8,14,10),phys(0x5ef2c2,{emissive:0x1f9c7a,emissiveIntensity:.5}),4);
   const gm=new X.MeshLambertMaterial({color:0x0b1a26});
   add('gCell',sph(R,14,10),gm,900,{shadow:false});add('gSpike',cone(R*.45,R*2,8),gm,400,{shadow:false});add('gFlag',sph(1,8,6),gm,1500,{shadow:false});
@@ -1647,6 +1789,7 @@ function put(n,base,local,col){const m=R3.M[n];if(m.count>=m.instanceMatrix.coun
   if(base){W2.multiplyMatrices(base,local);m.setMatrixAt(m.count,W2)}else m.setMatrixAt(m.count,local);
   if(col)m.setColorAt(m.count,col);m.count++;return W2}
 const I3=()=>Lm(0,0,0,0,0,0,1);
+function seg3(base,x1,y1,z1,x2,y2,z2,th,col){const v=R3.v2.set(x2-x1,y2-y1,z2-z1),len=v.length()||1;v.multiplyScalar(1/len);R3.q.setFromUnitVectors(R3.ax,v);R3.v.set(x1,y1,z1);R3.s.set(len,th,th);put('limb',base,R3.m4[3].compose(R3.v,R3.q,R3.s),col)}
 function addOrg3(o,tm,colHex,lures){
   const Mo=R3.m4[0],Mp=R3.m4[1],C=R3.c,C2=R3.c2;
   const sq=G.detail&&(o.vx||o.vy)?Math.min(.07,Math.hypot(o.vx,o.vy)/4000):0;
@@ -1684,6 +1827,13 @@ function addOrg3(o,tm,colHex,lures){
       case 'fin':{const wv=Math.sin(tm*5+i)*.3;put('fin',Mp,Lm(0,0,0,wv,0,wv*.4,1));break}
       case 'eye':{put('eye',Mp,Lm(R*.05,0,R*.32,0,0,0,1));const lk=o._look!==undefined?o._look:o.a,rel=lk-o.a-pl.an;
         put('pupil',Mp,Lm(R*.05+Math.cos(rel)*R*.14,-Math.sin(rel)*R*.14,R*.6,0,0,0,1));break}
+      case 'legs':{const g=(o._gait!==undefined?o._gait:tm*4)+i*1.9,sw=Math.sin(g)*R*.42,lift=Math.max(0,Math.cos(g))*R*.35,cc=C2.set(0xc8a165);
+        seg3(Mp,0,0,0,R*.68,-sw*.35,R*.2,R*.13,cc);seg3(Mp,R*.68,-sw*.35,R*.2,R*1.18,-sw,-R*.9+lift,R*.1,cc);put('foot',Mp,Lm(R*1.22,-sw,-R*.92+lift,0,0,0,1,1,.6),cc);break}
+      case 'wings':{const fl=Math.sin(tm*(o.dashT>0?24:3)+i)*.25;for(const sg of [-1,1])put('wing',Mp,Lm(0,0,R*.25,sg*.15,-.25-fl,sg*(.45+fl*.6),1));break}
+      case 'horn':put('horn',Mp,Lm(0,0,R*.08,0,-.18,0,1));break;
+      case 'tail':{const sw=Math.sin(tm*3+i)*.25,ex=Math.cos(sw)*R*1.25,ey=-Math.sin(sw)*R*1.25;seg3(Mp,0,0,0,ex,ey,R*.1,R*.16,C2.set(0x6d4c41));put('club',Mp,Lm(ex+R*.15,ey,R*.1,tm,tm*.7,0,1));break}
+      case 'spines':for(let k=-2;k<=2;k++)put('spine',Mp,Lm(0,k*R*.12,R*.1,0,-.25-Math.abs(k)*.05,-k*.28,1));break;
+      case 'antenna':{const wv=Math.sin(tm*4+i)*R*.12,cc=C2.set(0x8a6d3b);for(const sg of [-1,1]){seg3(Mp,0,sg*R*.1,R*.2,R*1.1,sg*R*.45+wv,R*.7,R*.035,cc);put('antTip',Mp,Lm(R*1.14,sg*R*.47+wv,R*.72,0,0,0,1))}break}
       case 'lure':{const sw=Math.sin(tm*2+i)*R*.2,v2=R3.v2.set(R*1.45,sw,R*.5),len=v2.length();v2.normalize();
         R3.q.setFromUnitVectors(R3.ax,v2);R3.v.set(0,0,0);R3.s.set(len/(R*1.5),1,1);put('lureStalk',Mp,R3.m4[3].compose(R3.v,R3.q,R3.s));
         const Wm=put('lureBulb',Mp,Lm(R*1.45,sw,R*.5,0,0,0,1));if(Wm&&lures)lures.push([Wm.elements[12],Wm.elements[13],Wm.elements[14],o.s]);break}
@@ -1703,7 +1853,12 @@ function zone3D(){
   R3.hemi.color.copy(top).lerp(R3.white,.35);R3.hemi.groundColor.copy(bg).multiplyScalar(.6);R3.hemi.intensity=.06+.9*k;
   R3.amb.intensity=.03+.18*k;R3.sun.intensity=1.9*k;R3.sun.castShadow=k>.2;
   R3.floorMat.color.copy(top).multiplyScalar(.55*(.3+.7*k));
-  R3.causMat.opacity=W.dark<.3?.3*(1-W.dark*3):0;R3.causM.visible=W.dark<.3;
+  R3.causMat.opacity=W.dark<.3?.3*(1-W.dark*3):0;R3.causM.visible=W.dark<.3&&!W.land;
+  R3.deep=!W.land&&W.dark>.35&&!Z.vents;
+  R3.floor.position.z=W.land?-R*1.02:R3.deep?-1700:-260;R3.causM.position.z=R3.floor.position.z+3;
+  const gk=W.land?Z.ground:'sand';if(R3.gkey!==gk){R3.gkey=gk;R3.floorMat.map=groundTex(gk);R3.floorMat.needsUpdate=true}
+  if(W.land){R3.floorMat.color.set(0xffffff).multiplyScalar(.75+.25*k);R3.hemi.color.set(0xcfe8ff);R3.hemi.groundColor.copy(top).multiplyScalar(.6);R3.hemi.intensity=.3+.7*k;R3.sun.intensity=1.7*k+.3;R3.sun.castShadow=true;
+    R3.scene.fog.color.copy(top).lerp(R3.white,.25);R3.snow.material.color.set(0xfff1d0)}else R3.snow.material.color.set(0xe8fff8);
   R3.bloom.strength=G.bloom>1?.7:.5;R3.bloom.threshold=.86;
 }
 function giants3D(tm,hw,hh){
@@ -1725,13 +1880,14 @@ function render3D(){
   R3.el.style.display='block';resize3D();if(R3.lastW!==W)zone3D();
   const dist=(VH/cam.z/2)/Math.tan(16*Math.PI/180),cx=cam.x+SHX,cy=cam.y+SHY;
   R3.camera.position.set(cx,-cy,dist);R3.camera.lookAt(cx,-cy,0);
-  R3.scene.fog.density=(.3+W.dark*.5)/dist;
+  R3.scene.fog.density=(W.land?.12+W.dark*.4:.3+W.dark*.5)/dist;
   for(const m of R3.meshes)m.count=0;
   const lures=[];
   // organisms (only what is on screen)
   for(const o of W.orgs){if(o.dead||!inView(o.x,o.y,o.br*o.s*1.6))continue;
     if(o.kind==='stalker'){const dd=P?Math.hypot(P.x-o.x,P.y-o.y):999;o._alpha=o.lunge>0||o.flash>.3?1:clamp(1.15-dd/240,.14,1)}
     if(o===P)o._look=o.thr>0?o.want:o.a;else if(P&&!P.dead&&Math.abs(P.x-o.x)+Math.abs(P.y-o.y)<600)o._look=Math.atan2(P.y-o.y,P.x-o.x);else o._look=o.a;
+    o._gait=(o._gait||0)+FDT*(2+Math.min(14,Math.hypot(o.vx,o.vy)/9));
     addOrg3(o,tm+o.id,null,lures)}
   if(W.mate&&inView(W.mate.x,W.mate.y,W.mate.br*2))addOrg3(W.mate,tm,'#ff8fd0',lures);
   // world objects
@@ -1742,10 +1898,11 @@ function render3D(){
   const flashes=[];
   for(const r of W.rings){if(!inView(r.x,r.y,r.r))continue;const k=1-r.life/r.ml,rr=r.r*(.3+.7*k);R3.c.set(r.c).multiplyScalar(1.6*(1-k));put('ring',null,Lm(r.x,-r.y,4,0,0,0,rr,rr,rr),R3.c);if(r.c==='#7fe9ff'&&r.r>50)flashes.push(r)}
   const vents=[];
-  for(const v of W.vents){if(!inView(v.x,v.y,v.r*2))continue;put('vent',null,Lm(v.x,-v.y,-45,0,0,0,v.r*.7,v.r*.7,70));
-    const a=v.on?1.6:v.warn?.5+.4*Math.sin(tm*20):.18;R3.c.setRGB(1,.55,.22).multiplyScalar(a);put('ventGlow',null,Lm(v.x,-v.y,-9,0,0,0,v.r*(v.on?1.3:.9)),R3.c);if(v.on||v.warn)vents.push(v)}
+  for(const v of W.vents){if(!inView(v.x,v.y,v.r*2))continue;if(!W.land)put('vent',null,Lm(v.x,-v.y,-45,0,0,0,v.r*.7,v.r*.7,70));
+    const a=v.on?1.6:v.warn?.5+.4*Math.sin(tm*20):.18;R3.c.setRGB(1,.55,.22).multiplyScalar(a);put('ventGlow',null,Lm(v.x,-v.y,W.land?-R+1:-9,0,0,0,v.r*(v.on?1.3:.9)),R3.c);if(v.on||v.warn)vents.push(v)}
   if(live&&P.mut.symbiont&&W.sym.x!==undefined)put('sym',null,Lm(W.sym.x,-W.sym.y,0,0,0,0,1));
-  if(G.beings)giants3D(tm);
+  if(G.beings&&R3.deep)giants3D(tm);
+  if(W.obs.length)obs3D();
   for(const m of R3.meshes){if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   // particles on screen
   const pa=R3.pts.geometry.attributes.position.array,ca=R3.pts.geometry.attributes.color.array;let n=0;
@@ -1755,7 +1912,7 @@ function render3D(){
   // marine snow drifting around the camera
   const sa=R3.snow.geometry.attributes.position.array,sb=R3.snowBase,hw=VW/cam.z*.9,hh=VH/cam.z*.9;
   for(let i=0;i<R3.NS;i++){const x=sb[i*3]*hw+tm*4,y=sb[i*3+1]*hh-tm*7;sa[i*3]=cx-hw+md(x-(cx-hw),2*hw);sa[i*3+1]=-cy-hh+md(y-(-cy-hh),2*hh);sa[i*3+2]=sb[i*3+2]}
-  R3.snow.geometry.attributes.position.needsUpdate=true;R3.snow.material.opacity=.25+W.dark*.25;
+  R3.snow.geometry.attributes.position.needsUpdate=true;R3.snow.material.opacity=W.land?.16:.25+W.dark*.25;
   // lights
   const pl=PL.player;
   if(live){pl.position.set(P.x,-P.y,140);pl.distance=P.st.vision*1.1+140;pl.intensity=W.dark*3.6}else{pl.position.set(cx,-cy,200);pl.distance=700;pl.intensity=W.dark*2.8}
@@ -1771,6 +1928,26 @@ function render3D(){
   if(G.bloom)R3.comp.render();else R3.ren.render(R3.scene,R3.camera);
 }
 function hide3D(){if(R3.el)R3.el.style.display='none'}
+
+const GTEX={};
+function groundTex(k){
+  if(GTEX[k])return GTEX[k];
+  const pal={sand:['#c9b58c',[150,230],[-12,-40],'rgba(90,80,60,.08)'],moss:['#3f6b35',[40,110],[30,-20],'rgba(20,40,10,.12)'],ash:['#4a4242',[50,95],[-4,-6],'rgba(255,110,40,.10)']}[k]||['#c9b58c',[150,230],[-12,-40],'rgba(0,0,0,.1)'];
+  GTEX[k]=canvasTex(256,(c,s)=>{c.fillStyle=pal[0];c.fillRect(0,0,s,s);
+    for(let i=0;i<6000;i++){const v=pal[1][0]+Math.random()*(pal[1][1]-pal[1][0])|0;c.fillStyle='rgba('+v+','+(v+pal[2][0])+','+(v+pal[2][1])+',.35)';c.fillRect(Math.random()*s,Math.random()*s,1.6,1.6)}
+    c.strokeStyle=pal[3];c.lineWidth=k==='ash'?1.5:4;
+    if(k==='ash'){for(let i=0;i<14;i++){let x=Math.random()*s,y=Math.random()*s;c.beginPath();c.moveTo(x,y);for(let j=0;j<6;j++){x+=rand(-25,25);y+=rand(-25,25);c.lineTo(x,y)}c.stroke()}}
+    else for(let y=0;y<s;y+=18){c.beginPath();for(let x=0;x<=s;x+=8)c.lineTo(x,y+Math.sin(x*.05+y)*4);c.stroke()}},22);
+  return GTEX[k];
+}
+function obs3D(){
+  const C=R3.c,ash=W.Z.ground==='ash',moss=W.Z.ground==='moss';
+  for(const b of W.obs){if(!inView(b.x,b.y,b.r*1.6))continue;
+    if(b.tree){put('trunk',null,Lm(b.x,-b.y,-R,0,0,0,b.r*.5,b.r*.5,95));
+      for(let k=0;k<4;k++){const a=b.rot+k*TAU/4,rr=k?b.r*.45:0,sz=b.r*(k?.62:.85);C.set(moss?0x2f7a37:0x5f8f45).offsetHSL((b.sd-.5)*.05,0,(k?.04:-.02));
+        put('canopy',null,Lm(b.x+Math.cos(a)*rr,-(b.y+Math.sin(a)*rr),95+(k?-8:12),b.rot,k,0,sz,sz,sz*.75),C)}}
+    else{C.set(ash?0x3b3434:0x8d8579).offsetHSL(0,0,(b.sd-.5)*.08);put('rock',null,Lm(b.x,-b.y,-R*.3,b.rot,b.sd*2,b.rot*.5,b.r*1.05,b.r*.95,b.r*.75),C)}}
+}
 
 // ---------- screens ----------
 let state='title',linBack='title';
@@ -1810,7 +1987,7 @@ function toTitle(){
   const fl=$('fossils');fl.innerHTML='';
   $('fosL').textContent=save.fossils.length?T('Fossil record · {0} runs · {1} AD',save.runs,save.ad):T('Every run you finish leaves a fossil here.');
   save.fossils.forEach(f=>{const d=document.createElement('div');d.className='fo';const cn=document.createElement('canvas');cn.width=cn.height=152;d.appendChild(cn);
-    const s=document.createElement('div');s.textContent=f.w?T('Reached land'):T('Depth {0}',f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
+    const s=document.createElement('div');s.textContent=f.w?(f.z>=10?T('Ruled the land'):T('Reached land')):T('Depth {0}',f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
 }
 function renderDiet(){
   const D=[
@@ -1843,7 +2020,7 @@ function resumeRun(){
     const org=makeOrg({kind:'player',col:'#5ef2c2',cells:s.c.map(([q,r])=>({q,r})),parts:s.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir}))});
     RUN={zi:s.zi,dna:s.dna,org,mut:s.mut||{},hand:(s.hand||[]).filter(h=>h.k==='cell'||PARTS[h.t]),kills:s.kills||0,diet:s.diet,sel:null};
     org.mut=RUN.mut;org.mitoUsed=s.mito;layout(org);org.hp=Math.min(org.mhp,s.hp||org.mhp);
-    if(s.phase==='zone')startZone(s.zi,s.mod?MODS.find(m=>m.id===s.mod)||null:null,true);
+    if(s.phase==='zone')startZone(s.zi,s.mod?ALLMODS.find(m=>m.id===s.mod)||null:null,true);
     else{newWorld(s.zi,null,true);
       if(s.phase==='current'){RUN.curIds=s.cur;openCurrent(true)}
       else{RUN.draft=s.draft||genDraft();RUN.shop=s.shop||genShop();RUN.drafted=!!s.drafted;RUN.picked=s.picked;openEvolve(true)}}
@@ -1857,15 +2034,17 @@ function startZone(zi,mod,resumed){
     if(mod&&mod.mut){const m=randomMut();if(m){RUN.mut[m]=1;layout(RUN.org);setTimeout(()=>banner(T('Mutation: {0}',T(MUTS[m].n)),T(MUTS[m].d),2.4),3000)}}
   }
   saveRun('zone',{mod:mod?mod.id:null});
-  if(zi>=2)ach('depth3');if(zi===4)ach('abyss');
+  if(zi>=2)ach('depth3');if(zi===4)ach('abyss');if(Z.land)ach('land');
 }
 function zoneDone(){
   RUN.dna+=10;sfx('evolve');const P=RUN.org;P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
+  if(RUN.zi===6){for(let i=0;i<4;i++)RUN.hand.push({k:'part',t:'legs'});banner(T('Landfall!'),T('Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN)openEvolve()},2300);return}
   banner(T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN)openEvolve()},900);
 }
 // ---------- evolve ----------
-function partPool(){return Object.keys(PARTS).filter(t=>{const l=PARTS[t].lock;return !l||lvl(l)})}
+function nextLand(){return !!(RUN&&ZONES[RUN.zi+1]&&ZONES[RUN.zi+1].land)}
+function partPool(){const L=nextLand();return Object.keys(PARTS).filter(t=>{const l=PARTS[t].lock;if(l&&!lvl(l))return false;if(PARTS[t].land&&!L)return false;if(L&&WATERMOVE.includes(t))return false;return true})}
 function owned(t){return RUN.org.parts.some(p=>p.type===t)||RUN.hand.some(h=>h.k==='part'&&h.t===t)}
 function mutList(){return Object.keys(MUTS).filter(m=>!RUN.mut[m]&&!(m==='mitosis'&&RUN.org.mitoUsed)&&(!MUTS[m].req||owned(MUTS[m].req)))}
 function randomMut(){const l=mutList();return l.length?pick(l):null}
@@ -1890,13 +2069,13 @@ function openEvolve(resumed){
   if(!resumed){RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop()}
   RUN.sel=null;RUN.warned=false;RUN.warnedD=false;
   show('evolve');$('evolve').scrollTop=0;
-  $('evSub').textContent=T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,T(ZONES[RUN.zi+1].n));
+  $('evSub').textContent=RUN.zi===6?T('You made it onto land! Flagella, cilia, fins and jets barely work here. Place your four free legs, and sell water parts you no longer need.'):T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,T(ZONES[RUN.zi+1].n));
   renderEvolve();
 }
 function itemName(h){return h.k==='cell'?T('Cell'):T(PARTS[h.t].n)}
 function evoChecks(){const o=RUN.org;if(o.cells.length>=10)ach('cells10');if(o.parts.length>=20)ach('parts20');if(RUN.dna>=250)ach('rich')}
 function renderEvolve(){
-  const o=RUN.org;layout(o);evoChecks();
+  const o=RUN.org;o.land=nextLand();layout(o);evoChecks();
   saveRun('evolve',{draft:RUN.draft,shop:RUN.shop,drafted:RUN.drafted,picked:RUN.picked});
   $('evDna').textContent=Math.floor(RUN.dna)+' DNA';
   const H=RUN.hand;
@@ -1918,9 +2097,12 @@ function renderEvolve(){
     const off=s.sold||RUN.dna<cost||(s.k==='heal'&&o.hp>=o.mhp)||(s.k==='reroll'&&RUN.drafted);
     return '<button class="card'+(off?' lock':'')+'" data-sh="'+i+'"'+(off?' disabled':'')+'><span class="tag dna">'+esc(s.sold?T('Bought'):cost+' DNA')+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
   const sel=RUN.sel!==null?H[RUN.sel]:null;
+  $('recyc').hidden=!sel;if(sel)$('recyc').textContent=T('Sell {0} for {1} DNA',itemName(sel),sellVal(sel));
   $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel)):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
   $('warn').textContent='';
 }
+function sellVal(h){return h.k==='cell'?5:Math.round(PARTS[h.t].cost*.4)}
+$('recyc').addEventListener('click',()=>{if(RUN.sel===null)return;const h=RUN.hand[RUN.sel];RUN.dna+=sellVal(h);RUN.hand.splice(RUN.sel,1);RUN.sel=null;sfx('eat');renderEvolve()});
 $('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;RUN.sel=RUN.sel===i?null:i;renderEvolve()});
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b||RUN.drafted)return;const i=+b.dataset.dr,d=RUN.draft[i];
   if(d.k==='mut'){RUN.mut[d.id]=1}
@@ -1962,7 +2144,7 @@ function drawEditor(dt){
     c.fillStyle='rgba(255,209,102,.15)';c.beginPath();circ(c,x,y,R);c.fill();edSlots.push({x:ox+x*k,y:oy+y*k,r:R*k,hx})}
   if(sel&&sel.k==='part')for(const e of edges){const cp=o.cl[e.cell],an=e.dir*TAU/6,x=cp.x+Math.cos(an)*(R+4),y=cp.y+Math.sin(an)*(R+4);
     c.fillStyle='rgba(255,209,102,'+pu+')';c.beginPath();circ(c,x,y,4.2);c.fill();c.strokeStyle='#2b1d00';c.lineWidth=1;c.stroke();edSlots.push({x:ox+x*k,y:oy+y*k,r:Math.max(14,R*.55*k),e})}
-  o.parts.forEach((p,i)=>{const pl=o.pl[i],L=PEXT[p.type]*R*.6;edParts.push({x:ox+(pl.x+pl.ca*L)*k,y:oy+(pl.y+pl.sa*L)*k,i})});
+  o.parts.forEach((p,i)=>{const pl=o.pl[i];if(!pl)return;const L=PEXT[p.type]*R*.6;edParts.push({x:ox+(pl.x+pl.ca*L)*k,y:oy+(pl.y+pl.sa*L)*k,i})});
   c.restore();
 }
 ed.addEventListener('pointerdown',e=>{
@@ -1981,9 +2163,10 @@ function openCurrent(resumed){
   $('curSub').textContent=T('Next comes {0}. {1}',T(Z.n),T(Z.sub));
   let opts;
   if(Z.boss)opts=[{id:'boss',n:T('Face {0}',bossMid(T(BOSSN[Z.boss]))),d:T('No currents here. Win the fight to go deeper.')}];
-  else if(resumed&&RUN.curIds)opts=RUN.curIds.map(id=>MODS.find(m=>m.id===id)).filter(Boolean);
-  else{const a=pick(MODS);let b;do b=pick(MODS);while(b===a);opts=[a,b]}
-  if(!opts.length)opts=[MODS[0],MODS[1]];
+  else if(resumed&&RUN.curIds)opts=RUN.curIds.map(id=>ALLMODS.find(m=>m.id===id)).filter(Boolean);
+  else{const L=Z.land?LMODS:MODS,a=pick(L);let b;do b=pick(L);while(b===a);opts=[a,b]}
+  if(!opts.length)opts=Z.land?[LMODS[0],LMODS[1]]:[MODS[0],MODS[1]];
+  $('curH').textContent=T(Z.land?'Choose a path':'Choose a current');
   RUN.curOpts=opts;RUN.curIds=opts.map(m=>m.id);
   $('curList').innerHTML=opts.map((m,i)=>'<button class="card" data-c="'+i+'"><span class="tag">'+esc(T(Z.n))+'</span><b>'+esc(m.id==='boss'?m.n:T(m.n))+'</b><small>'+esc(m.id==='boss'?m.d:T(m.d))+'</small></button>').join('');
   saveRun('current',{cur:RUN.curIds});
@@ -1998,8 +2181,8 @@ function endRun(win){
   save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills});
   save.fossils=save.fossils.slice(0,12);persist();
   if(win){ach('leviathan');ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet])}
-  $('ovT').textContent=win?T('Your lineage crawls onto land'):T('Your lineage ends');
-  $('ovS').textContent=win?T('The Leviathan is dead. The shore is yours, and the next stage of life begins.'):T('Lost in {0}. The next generation will remember.',T(ZONES[RUN.zi].n));
+  $('ovT').textContent=win?T('Your lineage rules the land'):T('Your lineage ends');
+  $('ovS').textContent=win?T('The Colossus has fallen. Your kind rules the land, and the next stage of life begins.'):T('Lost in {0}. The next generation will remember.',T(ZONES[RUN.zi].n));
   $('ovStats').innerHTML=[['Depth reached',T('{0} of {1}',win?NZ:RUN.zi+1,NZ)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].map(([a,b],i)=>'<div'+(i===5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
   try{drawThumb($('ovC'),fossilOrg(save.fossils[0]),.9)}catch(e){}
   show('over');
