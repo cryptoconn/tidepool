@@ -82,16 +82,29 @@ button.card:active{transform:scale(.98)}
     <div class="bar"><i id="grF"></i><span id="grT"></span></div>
   </div>
   <div id="dnaL"></div>
-  <div id="bossBar"><div class="bar"><i id="bossF"></i><span>The Leviathan</span></div></div>
+  <div id="bossBar"><div class="bar"><i id="bossF"></i><span id="bossN"></span></div></div>
 </div>
 <button id="bDash">Dash</button>
 <div id="banner"><h2 id="banT"></h2><p id="banS"></p></div>
+<style>
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 122px);transform:translate(-50%,20px);z-index:9;background:#2b1d3a;color:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 8px 24px #0008,inset 0 0 0 2px #ffd166;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{display:block;color:var(--gold);font-size:13px;font-weight:600}
+#toast span{font-weight:600}
+#achList .card{display:flex;gap:12px;align-items:center}
+#achList .card i{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--mute)}
+#achList .card.got i{background:var(--gold);color:#3a2600}
+#achList .card div{flex:1}
+</style>
+<div id="toast"><b id="toastH"></b><span id="toastT"></span></div>
 
 <style>
 #title .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+#bCont2[hidden]{display:none}#bNew.alt2{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 #title h1{font-size:clamp(56px,17vw,96px);letter-spacing:-1px;color:var(--lime);text-shadow:0 4px 0 #0b6b55,0 10px 30px #0008}
 #title .lede{font-size:18px;margin:4px 0 10px;color:#d6fff4;text-shadow:0 2px 6px #000a}
-#title .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#title .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#title .row .btn{font-size:16px;padding:8px 6px}
 #fossils{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
 #fossils .fo{flex:none;width:76px;text-align:center;font-size:12px;color:var(--mute)}
 #fossils canvas{width:76px;height:76px;border-radius:14px;background:rgba(0,0,0,.35);display:block}
@@ -115,8 +128,9 @@ button.card:active{transform:scale(.98)}
 <div id="title" class="scr"><button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#e8fff8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="wrap">
   <h1>Tidepool</h1>
   <p class="lede">Eat. Grow. Stick cells together. Survive the descent to the Leviathan.</p>
+  <button class="btn" id="bCont2" hidden></button>
   <button class="btn" id="bNew">New run</button>
-  <div class="row"><button class="btn alt" id="bLin">Lineage</button><button class="btn alt" id="bHow">How to play</button></div>
+  <div class="row"><button class="btn alt" id="bLin">Lineage</button><button class="btn alt" id="bAch">Trophies</button><button class="btn alt" id="bHow">How to play</button></div>
   <p class="lbl" id="fosL"></p>
   <div id="fossils"></div>
 </div></div>
@@ -192,12 +206,20 @@ button.card:active{transform:scale(.98)}
 
 <div id="how" class="scr dim"><div class="wrap stack">
   <div class="hd"><h2>How to play</h2></div>
-  <div class="card"><b>Swim</b><small>Drag anywhere on the screen to steer: the farther you drag, the faster you swim. On a keyboard, use WASD or the arrow keys. Space dashes once you have a Jet vacuole.</small></div>
+  <div class="card"><b>Swim</b><small>On a phone, drag anywhere: the farther you drag, the faster you swim. With a mouse, hold the left button and your cell swims toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.</small></div>
   <div class="card"><b>Eat to grow</b><small>Food only goes in through a mouth. Filter mouths eat green plants, jaws eat red meat, and a proboscis eats both. Fill the growth bar, then find your mate. The arrow points the way.</small></div>
-  <div class="card"><b>Evolve the clump</b><small>Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.</small></div>
-  <div class="card"><b>Read the water</b><small>Small grazers run from you, and hunters chase anything smaller than them. If something is far bigger than you, keep away. Shells block hits on their side, and eyes let you see farther in the dark.</small></div>
-  <div class="card"><b>Roguelite</b><small>Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits that make every future run stronger.</small></div>
+  <div class="card"><b>Evolve the clump</b><small>Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.</small></div>
+  <div class="card"><b>Read the water</b><small>Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.</small></div>
+  <div class="card"><b>Seven depths, three bosses</b><small>The Drifting Colony waits at depth 3, the Lantern Maw at depth 6 and the Leviathan at the bottom. Your run is saved at the start of every depth, so you can continue it later.</small></div>
+  <div class="card"><b>Roguelite</b><small>Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.</small></div>
   <button class="btn alt" id="bHowBack">Back</button>
+</div></div>
+
+<div id="ach" class="scr dim"><div class="wrap">
+  <div class="hd"><h2>Trophies</h2><div class="dna" id="achN"></div></div>
+  <p class="sub">Each trophy also pays out ancestral DNA.</p>
+  <div id="achList" class="stack"></div>
+  <div style="margin-top:14px"><button class="btn alt" id="bAchBack">Back</button></div>
 </div></div>
 
 <div id="settings" class="scr"><div class="wrap">
@@ -238,15 +260,21 @@ const PARTS={
   proboscis:{n:'Proboscis',c:'Mouth',d:'Eats plants and meat at 70%. Drains HP from anything it pierces.',cost:22,col:'#f7a8ff',eat:{plant:.7,meat:.7},lock:'omni'},
   flagellum:{n:'Flagellum',c:'Movement',d:'Big thrust. Strongest when pointing backward.',cost:14,col:'#7fe7ff'},
   cilia:{n:'Cilia',c:'Movement',d:'Much sharper turning, plus a little thrust.',cost:10,col:'#c6f7ff'},
+  fin:{n:'Fin',c:'Movement',d:'Steady thrust and turning. Currents push you less.',cost:12,col:'#9fe0d0'},
   jet:{n:'Jet vacuole',c:'Movement',d:'Unlocks Dash. Extra jets recharge it faster.',cost:20,col:'#8ab4ff',lock:'jet'},
   spike:{n:'Spike',c:'Weapon',d:'Deals ram damage at its tip.',cost:14,col:'#f4f1de'},
+  stinger:{n:'Stinger',c:'Weapon',d:'Injects venom on contact: damage over four seconds.',cost:18,col:'#d98bff',lock:'stinger'},
+  claw:{n:'Pincer claw',c:'Weapon',d:'Heavy pinch that deals big damage and holds prey still.',cost:22,col:'#ff9f5a',lock:'claw'},
   poison:{n:'Poison gland',c:'Weapon',d:'Leaves a toxic trail while you swim.',cost:18,col:'#c3f73a',lock:'poison'},
   electro:{n:'Electro organ',c:'Weapon',d:'Shocks everything close by every few seconds.',cost:24,col:'#5ce1ff',lock:'electro'},
   spitter:{n:'Spitter',c:'Weapon',d:'Fires acid at targets in front of it.',cost:22,col:'#ffd23f',lock:'spitter'},
   shell:{n:'Shell plate',c:'Defense',d:'+12 HP. Blocks 75% of any hit on its side.',cost:12,col:'#e2d1ad'},
+  ink:{n:'Ink sac',c:'Defense',d:'When you take a big hit, it squirts ink that blinds nearby predators.',cost:16,col:'#4a3f6e',lock:'ink'},
   eye:{n:'Eye',c:'Sense',d:'+110 vision. Lets you see farther in dark water.',cost:10,col:'#ffffff'},
+  lure:{n:'Lure',c:'Sense',d:'Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.',cost:16,col:'#fff59a'},
+  sonar:{n:'Sonar organ',c:'Sense',d:'Marks nearby predators, golden cells and your mate around you.',cost:14,col:'#9ad0ff'},
 };
-const PEXT={filter:.55,jaw:.85,proboscis:1.45,spike:1.55,flagellum:2,cilia:.4,jet:.7,poison:.75,electro:.75,spitter:1.1,shell:.3,eye:.5};
+const PEXT={filter:.55,jaw:.85,proboscis:1.45,spike:1.55,flagellum:2,cilia:.4,jet:.7,poison:.75,electro:.75,spitter:1.1,shell:.3,eye:.5,stinger:1.35,claw:1.15,ink:.7,fin:.9,lure:1.7,sonar:.6};
 const MUTS={
   membrane:{n:'Thick membrane',d:'+30% max HP.'},
   chloro:{n:'Chloroplasts',d:'Regenerate 3 HP/s while drifting slowly.'},
@@ -265,14 +293,19 @@ const MUTS={
   lumin:{n:'Bioluminescence',d:'+130 vision in dark water.'},
   metab:{n:'Hyper metabolism',d:'Dash recharges 40% faster.',req:'jet'},
   thick:{n:'Dense cytoplasm',d:'Take 15% less damage from everything.'},
+  venom:{n:'Neurotoxin',d:'Stinger venom is twice as strong.',req:'stinger'},
+  grip:{n:'Crushing grip',d:'Claws deal +50% damage and hold longer.',req:'claw'},
 };
 const ZONES=[
-  {n:'Sunlit Shallows',sub:'Warm, bright, and full of algae.',goal:26,arena:1300,plants:150,dark:0,cb:0,hp:1,dm:1,bg:['#22b3c4','#0b6f8c'],en:{grazer:9,hunter:2,spiker:2}},
-  {n:'Kelp Drift',sub:'Strong currents push everything around.',goal:40,arena:1450,plants:135,dark:.15,cb:0,hp:1.25,dm:1.2,current:1,bg:['#159a8e','#09505e'],en:{grazer:8,hunter:4,spiker:3,poisoner:2}},
-  {n:'Vent Fields',sub:'Hot vents erupt. Stay out of the orange glow.',goal:54,arena:1550,plants:125,dark:.42,cb:1,hp:1.5,dm:1.4,vents:1,bg:['#3d3f70','#171936'],en:{grazer:7,hunter:5,zapper:3,poisoner:2,giant:1}},
-  {n:'The Abyss',sub:'Pitch dark. Eyes help. Listen for teeth.',goal:68,arena:1650,plants:115,dark:.88,cb:1,hp:1.8,dm:1.65,bg:['#0f2a40','#040b14'],en:{grazer:7,hunter:6,zapper:2,spitter:3,giant:2}},
-  {n:'Leviathan Trench',sub:'Something enormous lives here.',goal:0,arena:1200,plants:110,dark:.4,cb:1,hp:2,dm:1.9,boss:1,bg:['#4a1538','#14040f'],en:{grazer:5}},
+  {n:'Sunlit Shallows',sub:'Warm, bright, and full of algae.',goal:26,arena:1300,plants:150,dark:0,cb:0,hp:1,dm:1,bg:['#22b3c4','#0b6f8c'],mus:'shallows',en:{grazer:9,hunter:2,spiker:2,leech:1}},
+  {n:'Kelp Drift',sub:'Strong currents push everything around.',goal:40,arena:1450,plants:135,dark:.15,cb:0,hp:1.25,dm:1.2,current:1,bg:['#159a8e','#09505e'],mus:'kelp',en:{grazer:8,hunter:3,spiker:2,poisoner:2,jelly:3,leech:2}},
+  {n:'Siphon Reef',sub:'A colony of many bodies drifts here as one.',goal:0,arena:1150,plants:115,dark:.2,cb:0,hp:1.35,dm:1.25,boss:'colony',bg:['#1b8c8a','#0a3d50'],mus:'boss',en:{grazer:5,jelly:2}},
+  {n:'Vent Fields',sub:'Hot vents erupt. Stay out of the orange glow.',goal:54,arena:1550,plants:125,dark:.42,cb:1,hp:1.5,dm:1.4,vents:1,bg:['#3d3f70','#171936'],mus:'vents',en:{grazer:7,hunter:4,zapper:3,poisoner:2,tank:2,brood:1,giant:1}},
+  {n:'The Abyss',sub:'Pitch dark. Eyes help. Listen for teeth.',goal:68,arena:1650,plants:115,dark:.88,cb:1,hp:1.8,dm:1.65,bg:['#0f2a40','#040b14'],mus:'abyss',en:{grazer:7,hunter:4,stalker:4,spitter:2,giant:2,brood:1,tank:1}},
+  {n:'Lantern Deep',sub:'Something with a light is hunting in the black.',goal:0,arena:1250,plants:115,dark:.9,cb:1,hp:1.9,dm:1.75,boss:'maw',bg:['#101a33','#02060d'],mus:'boss',en:{grazer:6}},
+  {n:'Leviathan Trench',sub:'Something enormous lives here.',goal:0,arena:1200,plants:110,dark:.4,cb:1,hp:2,dm:1.9,boss:'leviathan',bg:['#4a1538','#14040f'],mus:'boss',en:{grazer:5}},
 ];
+const BOSSN={colony:'The Drifting Colony',maw:'The Lantern Maw',leviathan:'The Leviathan'};
 const MODS=[
   {id:'calm',n:'Calm water',d:'Fewer predators. 15% less DNA.',pred:.55,dna:.85},
   {id:'bloom',n:'Algal bloom',d:'Twice the plants. 10% less DNA.',plant:2,dna:.9},
@@ -281,9 +314,10 @@ const MODS=[
   {id:'murky',n:'Murky water',d:'Much darker. 30% more DNA.',dark:.4,dna:1.3},
   {id:'mutagen',n:'Mutagenic vent',d:'Every cell here is tougher. You get a free mutation when you arrive.',hp:1.35,mut:1},
   {id:'swarm',n:'Swarm',d:'Packs of tiny biters roam. 25% more DNA.',swarm:1,dna:1.25},
+  {id:'gold',n:'Gold rush',d:'Golden cells show up more often. More predators too.',gold:1,pred:1.25},
 ];
 const KINDS={
-  grazer:{col:'#79d98c',cells:[1,3],hp:.8,acc:.75,parts:[['filter',0],['flagellum',180]],opt:[['cilia',90,.5],['shell',180,.25],['eye',0,.3]],ai:'graze'},
+  grazer:{col:'#79d98c',cells:[1,3],hp:.8,acc:.75,parts:[['filter',0],['flagellum',180]],opt:[['cilia',90,.5],['shell',180,.25],['eye',0,.3],['fin',120,.2]],ai:'graze'},
   hunter:{col:'#ff6b6b',cells:[1,3],hp:1,acc:.72,parts:[['jaw',0],['flagellum',180],['flagellum',160]],opt:[['spike',0,.45],['cilia',90,.5],['eye',0,.4]],ai:'hunt'},
   spiker:{col:'#b38cff',cells:[2,4],hp:1.4,acc:.55,parts:[['filter',0],['spike',0],['spike',120],['spike',240],['flagellum',180]],opt:[['spike',60,.6],['shell',180,.4]],ai:'spike'},
   poisoner:{col:'#d6f25c',cells:[1,2],hp:.8,acc:.85,parts:[['filter',0],['poison',180],['flagellum',180],['flagellum',150]],opt:[],ai:'poison'},
@@ -291,12 +325,21 @@ const KINDS={
   spitter:{col:'#ffb347',cells:[2,3],hp:1,acc:.75,parts:[['spitter',0],['jaw',0],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'snipe'},
   giant:{col:'#c43b52',cells:[4,6],hp:3.2,acc:.7,s:[1.7,2.1],parts:[['jaw',0],['jaw',20],['spike',60],['spike',300],['flagellum',180],['flagellum',150],['flagellum',210]],opt:[['shell',120,.5],['shell',240,.5]],ai:'giant'},
   minnow:{col:'#ff8fa3',cells:[1,1],hp:.35,acc:1.05,s:[.55,.65],parts:[['jaw',0],['flagellum',180]],opt:[],ai:'hunt'},
+  leech:{col:'#b0414f',cells:[1,1],hp:.6,acc:1,s:[.7,.8],parts:[['proboscis',0],['flagellum',180],['flagellum',150]],opt:[],ai:'hunt'},
+  jelly:{col:'#8fd3ff',cells:[1,2],hp:1,acc:.3,parts:[['electro',90],['electro',270],['stinger',180],['stinger',150],['stinger',210]],opt:[],ai:'drift',alpha:.72},
+  tank:{col:'#8d9b6a',cells:[2,3],hp:1.6,acc:.5,parts:[['jaw',0],['shell',60],['shell',300],['shell',90],['shell',270],['shell',120],['shell',240],['flagellum',180]],opt:[],ai:'hunt'},
+  stalker:{col:'#4b4f7a',cells:[2,3],hp:1.1,acc:.85,parts:[['jaw',0],['stinger',25],['jet',150],['flagellum',180],['flagellum',180]],opt:[['eye',0,.5]],ai:'stalk'},
+  brood:{col:'#c98bd8',cells:[4,5],hp:1.8,acc:.45,parts:[['filter',0],['flagellum',180],['shell',90],['shell',270]],opt:[],ai:'brood'},
+  golden:{col:'#ffd54a',cells:[1,2],hp:1.2,acc:1,parts:[['filter',0],['flagellum',180],['flagellum',180],['ink',120]],opt:[],ai:'golden'},
 };
-const PRED=['hunter','spiker','poisoner','zapper','spitter','giant'];
+const PRED=['hunter','spiker','poisoner','zapper','spitter','giant','leech','jelly','tank','stalker','brood'];
 const META=[
   {id:'omni',n:'Omnivore lineage',d:'Unlocks the omnivore start and adds Proboscis to the gene pool.',cost:[50]},
   {id:'poison',n:'Poison gland',d:'Adds Poison gland to the gene pool.',cost:[30]},
+  {id:'ink',n:'Ink sac',d:'Adds Ink sac to the gene pool.',cost:[30]},
+  {id:'stinger',n:'Stinger',d:'Adds Stinger to the gene pool.',cost:[35]},
   {id:'jet',n:'Jet vacuole',d:'Adds Jet vacuole (Dash) to the gene pool.',cost:[40]},
+  {id:'claw',n:'Pincer claw',d:'Adds Pincer claw to the gene pool.',cost:[45]},
   {id:'spitter',n:'Spitter',d:'Adds Spitter to the gene pool.',cost:[50]},
   {id:'electro',n:'Electro organ',d:'Adds Electro organ to the gene pool.',cost:[60]},
   {id:'hardy',n:'Hardy genes',d:'+10 max HP per level.',cost:[25,50,90]},
@@ -305,9 +348,29 @@ const META=[
   {id:'draft4',n:'Wide gene pool',d:'Mutation drafts offer 4 choices.',cost:[110]},
   {id:'mito',n:'Ancestral mitosis',d:'Start every run with Mitosis.',cost:[140]},
 ];
+const ACH=[
+  {id:'first_kill',n:'First bite',d:'Kill another cell.',ad:10},
+  {id:'depth3',n:'Going down',d:'Reach depth 3.',ad:10},
+  {id:'abyss',n:'Into the dark',d:'Reach the Abyss.',ad:15},
+  {id:'colony',n:'Colony collapse',d:'Defeat the Drifting Colony.',ad:20},
+  {id:'maw',n:'Lights out',d:'Defeat the Lantern Maw.',ad:25},
+  {id:'leviathan',n:'Landfall',d:'Defeat the Leviathan.',ad:40},
+  {id:'herb_win',n:'Gentle giant',d:'Win a run that started as a herbivore.',ad:25},
+  {id:'carn_win',n:'Apex predator',d:'Win a run that started as a carnivore.',ad:25},
+  {id:'omni_win',n:'Eats everything',d:'Win a run that started as an omnivore.',ad:25},
+  {id:'cells10',n:'Colony of one',d:'Grow to 10 cells.',ad:15},
+  {id:'parts20',n:'Fully loaded',d:'Have 20 parts on your body at once.',ad:15},
+  {id:'golden',n:'Fool’s gold',d:'Catch a golden cell.',ad:10},
+  {id:'mitosis',n:'Second life',d:'Survive death with Mitosis.',ad:10},
+  {id:'pacifist',n:'Pacifist',d:'Clear a depth without killing anything.',ad:15},
+  {id:'rich',n:'Gene bank',d:'Hold 250 DNA at once.',ad:15},
+  {id:'kills100',n:'Food chain',d:'Get 100 kills in one run.',ad:20},
+  {id:'speedy',n:'Quick study',d:'Clear the Sunlit Shallows in under 75 seconds.',ad:15},
+  {id:'lineage',n:'Ancestral',d:'Buy every Lineage trait.',ad:30},
+];
 
 // ---------- save ----------
-let save={ad:0,up:{},fossils:[],runs:0,best:0,mute:false};
+let save={ad:0,up:{},fossils:[],runs:0,best:0,mute:false,music:1,ach:{},run:null,lang:null};
 try{const s=JSON.parse(localStorage.getItem('tidepool.v1')||'null');if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
 const persist=()=>{try{localStorage.setItem('tidepool.v1',JSON.stringify(save))}catch(e){}};
 const lvl=id=>save.up[id]||0;
@@ -363,14 +426,16 @@ function stats(o){
   let thr=260,turn=0;
   o.parts.forEach((p,i)=>{const pl=o.pl[i];
     if(p.type==='flagellum')thr+=300*(.45+.55*Math.max(0,-pl.ca));
-    if(p.type==='cilia'){thr+=70;turn+=1.3}});
+    if(p.type==='cilia'){thr+=70;turn+=1.3}
+    if(p.type==='fin'){thr+=150;turn+=.7}});
   st.acc=thr/Math.pow(st.mass,.6);
   st.turn=3.3/Math.pow(st.mass,.35)+turn;
-  st.vision=300+110*count(o,'eye')+(M.lumin?130:0);
+  st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+(M.lumin?130:0);
+  st.fins=count(o,'fin');st.lure=count(o,'lure');st.sonar=count(o,'sonar');st.inks=count(o,'ink');
   st.eat={plant:0,meat:0};
   for(const p of o.parts){const e=PARTS[p.type].eat;if(e){st.eat.plant=Math.max(st.eat.plant,e.plant||0);st.eat.meat=Math.max(st.eat.meat,e.meat||0)}}
   st.jets=count(o,'jet');
-  st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter'].includes(p.type));
+  st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter','stinger','claw'].includes(p.type));
   o.st=st;
   if(!o.fixedHp){
     let mh;
@@ -401,13 +466,126 @@ function attach(o,type,deg){
   o.parts.push({type,cell:best.cell,dir:best.dir});return true;
 }
 
+// ---------- language ----------
+let LANG=save.lang||((navigator.language||'').toLowerCase().startsWith('de')?'de':'en');
+const DE={
+// static UI
+'Dash':'Spurt','Eat. Grow. Stick cells together. Survive the descent to the Leviathan.':'Fressen. Wachsen. Zellen verbinden. Überlebe den Abstieg bis zum Leviathan.',
+'New run':'Neuer Lauf','Lineage':'Ahnenreihe','Trophies':'Trophäen','How to play':'Anleitung','Evolve':'Entwickeln','Mutation draft':'Mutationswahl','Gene market':'Genmarkt','Swim on':'Weiterschwimmen',
+'Choose a current':'Wähle eine Strömung','Choose your first mouth':'Wähle deinen ersten Mund','Your diet decides what you can eat. You can add more mouths later.':'Deine Ernährung bestimmt, was du fressen kannst. Weitere Münder kannst du später hinzufügen.',
+'Back':'Zurück','Spend ancestral DNA':'Ahnen-DNA ausgeben','Back to the surface':'Zurück an die Oberfläche',
+'Ancestral DNA carries over between runs. Spend it on traits every future cell is born with.':'Ahnen-DNA bleibt über alle Läufe erhalten. Gib sie für Merkmale aus, mit denen jede künftige Zelle geboren wird.',
+'Swim':'Schwimmen','On a phone, drag anywhere: the farther you drag, the faster you swim. With a mouse, hold the left button and your cell swims toward the cursor; right-click dashes. On a keyboard, use WASD or the arrow keys, and Space to dash once you have a Jet vacuole.':'Auf dem Handy ziehst du irgendwo über den Bildschirm: Je weiter du ziehst, desto schneller schwimmst du. Mit der Maus hältst du die linke Taste gedrückt, und deine Zelle schwimmt zum Mauszeiger; Rechtsklick ist ein Spurt. Auf der Tastatur steuerst du mit WASD oder den Pfeiltasten, und mit der Leertaste spurtest du, sobald du eine Düsenvakuole hast.',
+'Eat to grow':'Fressen und wachsen','Food only goes in through a mouth. Filter mouths eat green plants, jaws eat red meat, and a proboscis eats both. Fill the growth bar, then find your mate. The arrow points the way.':'Nahrung kommt nur durch einen Mund hinein. Filtermünder fressen grüne Pflanzen, Kiefer fressen rotes Fleisch, und ein Rüssel frisst beides. Füll die Wachstumsleiste, dann such deinen Partner. Der Pfeil zeigt den Weg.',
+'Evolve the clump':'Den Klumpen entwickeln','Between depths you draft mutations and buy cells and parts with DNA. Parts sit on open cell edges and point outward. Spikes and stingers up front hit when you ram, and flagella push hardest when they point backward. More cells means more HP but also more weight.':'Zwischen den Tiefen wählst du Mutationen und kaufst Zellen und Teile mit DNA. Teile sitzen an freien Zellrändern und zeigen nach außen. Stacheln vorne treffen, wenn du rammst, und Geißeln schieben am stärksten, wenn sie nach hinten zeigen. Mehr Zellen bedeuten mehr LP, aber auch mehr Gewicht.',
+'Read the water':'Das Wasser lesen','Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.':'Kleine Weidegänger fliehen vor dir, und Jäger verfolgen alles, was kleiner ist als sie. Lauerer sind fast unsichtbar, bis sie zuschlagen, und goldene Zellen fliehen, sind aber ein Vermögen wert. Panzer blocken Treffer auf ihrer Seite, und Augen, Köder und Sonar helfen im Dunkeln.',
+'Seven depths, three bosses':'Sieben Tiefen, drei Bosse','The Drifting Colony waits at depth 3, the Lantern Maw at depth 6 and the Leviathan at the bottom. Your run is saved at the start of every depth, so you can continue it later.':'Die Treibende Kolonie wartet in Tiefe 3, der Laternenschlund in Tiefe 6 und der Leviathan ganz unten. Dein Lauf wird zu Beginn jeder Tiefe gespeichert, damit du ihn später fortsetzen kannst.',
+'Roguelite':'Roguelite','Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.':'Der Tod beendet den Lauf, aber du behältst die verdiente Ahnen-DNA. Gib sie für Merkmale der Ahnenreihe aus und verdiene mehr mit Trophäen.',
+'Each trophy also pays out ancestral DNA.':'Jede Trophäe bringt auch Ahnen-DNA.','Paused':'Pause','Resume':'Weiter','Settings':'Einstellungen','End this run':'Lauf beenden','Done':'Fertig',
+// dynamic UI
+'Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
+'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
+'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
+'Graze on the plants that are everywhere. Safer, but you must run from hunters.':'Weide die Pflanzen ab, die überall wachsen. Sicherer, aber du musst vor Jägern fliehen.',
+'Bite other cells and eat the meat they drop. More DNA and more danger.':'Beiße andere Zellen und friss das Fleisch, das sie fallen lassen. Mehr DNA und mehr Gefahr.',
+'Eat anything at 70% and drain HP from what you pierce.':'Frisst alles zu 70 % und saugt LP aus allem, was du durchbohrst.','Lineage unlock':'Freischaltung (Ahnenreihe)',
+'Current: {0}.':'Strömung: {0}.','Mutation: {0}':'Mutation: {0}','Depth {0} cleared':'Tiefe {0} geschafft','Depth {0} cleared. Next comes {1}. Front is on the right.':'Tiefe {0} geschafft. Als Nächstes: {1}. Vorne ist rechts.',
+'Cell':'Zelle','Nothing to place. Draft or buy parts below.':'Nichts zu platzieren. Wähle oder kaufe unten Teile.',
+'HP':'LP','Speed':'Tempo','Turning':'Wendigkeit','Vision':'Sicht','Cells':'Zellen','Diet':'Ernährung',
+'· picked':'· gewählt','· free, pick one':'· gratis, wähle eins','Mutation':'Mutation','Mouth':'Mund','Movement':'Bewegung','Weapon':'Waffe','Defense':'Abwehr','Sense':'Sinn','Body':'Körper',
+'Cell cluster ×2':'Zellhaufen ×2','New cell':'Neue Zelle','More HP and more room for parts, but heavier.':'Mehr LP und mehr Platz für Teile, aber schwerer.',
+'Grow a cell':'Zelle wachsen lassen','+18 HP and new edges for parts.':'+18 LP und neue Ränder für Teile.','Mend':'Heilen','Restore full HP.':'Stellt alle LP wieder her.',
+'Reroll draft':'Neu würfeln','Three new draft choices.':'Drei neue Mutationen zur Wahl.','Bought':'Gekauft',
+'Tap a glowing slot to place: {0}.':'Tippe auf einen leuchtenden Platz für: {0}.','Pick something from your hand, then tap a slot. Tap a placed part to move it.':'Wähle etwas aus deiner Hand und tippe dann auf einen Platz. Tippe auf ein platziertes Teil, um es zu versetzen.',
+'Tap a placed part to pick it up and move it.':'Tippe auf ein platziertes Teil, um es aufzuheben und zu versetzen.',
+'Your organism has no mouth, so it can’t eat. Tap again to swim on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzuschwimmen.',
+'You haven’t picked your free mutation draft. Tap again to skip it.':'Du hast deine Gratis-Mutation noch nicht gewählt. Tippe noch einmal, um sie auszulassen.',
+'front ›':'vorne ›','Next comes {0}. {1}':'Als Nächstes: {0}. {1}','Face {0}':'Stelle dich: {0}','No currents here. Win the fight to go deeper.':'Hier gibt es keine Strömungen. Gewinne den Kampf, um tiefer zu kommen.',
+'Your lineage crawls onto land':'Deine Linie kriecht an Land','Your lineage ends':'Deine Linie endet','The Leviathan is dead. The shore is yours, and the next stage of life begins.':'Der Leviathan ist tot. Das Ufer gehört dir, und die nächste Stufe des Lebens beginnt.',
+'Lost in {0}. The next generation will remember.':'Verloren in: {0}. Die nächste Generation wird sich erinnern.','Depth reached':'Erreichte Tiefe','{0} of {1}':'{0} von {1}',
+'Kills':'Beute','Parts':'Teile','Mutations':'Mutationen','Ancestral DNA':'Ahnen-DNA','(level {0} of {1})':'(Stufe {0} von {1})','Owned':'Gekauft',
+'Low':'Niedrig','Standard':'Standard','High':'Hoch','Ultra':'Ultra','Language':'Sprache','tap to switch':'zum Wechseln tippen',
+'Flat and fast, for older phones. No glow, no giants, lower resolution.':'Schlicht und schnell, für ältere Handys. Kein Leuchten, keine Riesen, geringere Auflösung.',
+'Light rays, a layer of giant beings and a vignette.':'Lichtstrahlen, eine Schicht Riesenwesen und eine Vignette.',
+'Adds bloom, detailed bodies, bubble wakes and a second layer of giants.':'Dazu Bloom, detaillierte Körper, Blasenspuren und eine zweite Schicht Riesen.',
+'Everything: strong bloom, three layers of giants, microbes and extra particles.':'Alles: starker Bloom, drei Schichten Riesen, Mikroben und mehr Partikel.',
+'Custom mix. Pick a preset to reset.':'Eigene Mischung. Wähle eine Voreinstellung zum Zurücksetzen.',
+'Bloom and glow':'Bloom und Leuchten','Food, sparks, eyes and vents glow, and bright light blooms. Bioluminescence shows through dark water.':'Nahrung, Funken, Augen und Schlote leuchten, und helles Licht strahlt. Biolumineszenz scheint durch dunkles Wasser.',
+'Giant beings':'Riesenwesen','Enormous creatures drift through the deep behind the action.':'Gewaltige Kreaturen treiben hinter dem Geschehen durch die Tiefe.',
+'Detailed bodies':'Detaillierte Körper','Shaded cells, organelles, moving cytoplasm, shadows, squash and stretch, and eyes that track.':'Schattierte Zellen, Organellen, wogendes Zytoplasma, Schatten, Stauchen und Strecken und Augen, die folgen.',
+'Light rays':'Lichtstrahlen','Sunbeams and caustics in bright water.':'Sonnenstrahlen und Lichtmuster in hellem Wasser.','Ambient microbes':'Mikroben im Hintergrund','Tiny harmless life swims in the background.':'Winziges, harmloses Leben schwimmt im Hintergrund.',
+'Wakes and bubbles':'Spuren und Blasen','Flagella leave trails of bubbles.':'Geißeln hinterlassen Blasenspuren.','Vignette':'Vignette','Darkens the edges of the screen.':'Dunkelt die Bildschirmränder ab.',
+'Full resolution':'Volle Auflösung','Sharper on high-density screens. Turn it off if the game stutters.':'Schärfer auf hochauflösenden Bildschirmen. Schalte es aus, wenn das Spiel ruckelt.',
+'Screen shake':'Bildschirmwackeln','The screen shakes when you get hit.':'Der Bildschirm wackelt, wenn du getroffen wirst.','Music':'Musik','Music that changes with each depth.':'Musik, die sich mit jeder Tiefe ändert.',
+'Sound effects':'Soundeffekte','Little blips for eating, hits and evolving.':'Kleine Töne beim Fressen, bei Treffern und beim Entwickeln.','Show FPS':'FPS anzeigen','A frame rate counter in the corner.':'Eine Bildratenanzeige in der Ecke.',
+'Defeat {0}':'Besiege: {0}','Find your mate!':'Finde deinen Partner!','Growth {0} / {1}':'Wachstum {0} / {1}','depth {0} of {1}':'Tiefe {0} von {1}','{0} kills':'{0} Beute','{0} kill':'{0} Beute',
+'The Lantern Maw lunges!':'Der Laternenschlund schnellt vor!','Mitosis!':'Mitose!','You split and survive.':'Du teilst dich und überlebst.','{0} falls':'Besiegt: {0}',
+'{0} calls for help':'{0} ruft Verstärkung','{0} is enraged':'{0} ist rasend','A mate is calling':'Ein Partner ruft','Follow the pink arrow.':'Folge dem rosa Pfeil.',
+// parts
+'Filter mouth':'Filtermund','Eats plants. Herbivore mouth.':'Frisst Pflanzen. Mund für Pflanzenfresser.','Jaw':'Kiefer','Eats meat and bites anything it touches.':'Frisst Fleisch und beißt alles, was er berührt.',
+'Proboscis':'Rüssel','Eats plants and meat at 70%. Drains HP from anything it pierces.':'Frisst Pflanzen und Fleisch zu 70 %. Saugt LP aus allem, was er durchbohrt.',
+'Flagellum':'Geißel','Big thrust. Strongest when pointing backward.':'Starker Schub. Am stärksten, wenn sie nach hinten zeigt.','Cilia':'Wimpern','Much sharper turning, plus a little thrust.':'Viel engere Kurven und etwas Schub.',
+'Fin':'Flosse','Steady thrust and turning. Currents push you less.':'Gleichmäßiger Schub und Wendigkeit. Strömungen schieben dich weniger.','Jet vacuole':'Düsenvakuole','Unlocks Dash. Extra jets recharge it faster.':'Schaltet den Spurt frei. Weitere Düsen laden ihn schneller auf.',
+'Spike':'Stachel','Deals ram damage at its tip.':'Verursacht Rammschaden an der Spitze.','Stinger':'Giftstachel','Injects venom on contact: damage over four seconds.':'Spritzt bei Berührung Gift: Schaden über vier Sekunden.',
+'Pincer claw':'Zangenschere','Heavy pinch that deals big damage and holds prey still.':'Kräftiger Kniff mit hohem Schaden, der Beute festhält.','Poison gland':'Giftdrüse','Leaves a toxic trail while you swim.':'Hinterlässt beim Schwimmen eine giftige Spur.',
+'Electro organ':'Elektroorgan','Shocks everything close by every few seconds.':'Schockt alle paar Sekunden alles in der Nähe.','Spitter':'Spucker','Fires acid at targets in front of it.':'Schießt Säure auf Ziele vor ihm.',
+'Shell plate':'Panzerplatte','+12 HP. Blocks 75% of any hit on its side.':'+12 LP. Blockt 75 % jedes Treffers auf ihrer Seite.','Ink sac':'Tintenbeutel','When you take a big hit, it squirts ink that blinds nearby predators.':'Bei einem harten Treffer spritzt er Tinte, die Räuber in der Nähe blendet.',
+'Eye':'Auge','+110 vision. Lets you see farther in dark water.':'+110 Sicht. Du siehst in dunklem Wasser weiter.','Lure':'Köder','Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.':'Leuchtender Köder, der Nahrung von weit her anzieht, das Dunkel erhellt und Weidegänger anlockt.',
+'Sonar organ':'Sonarorgan','Marks nearby predators, golden cells and your mate around you.':'Markiert Räuber, goldene Zellen und deinen Partner in deiner Nähe.',
+// mutations
+'Thick membrane':'Dicke Membran','+30% max HP.':'+30 % max. LP.','Chloroplasts':'Chloroplasten','Regenerate 3 HP/s while drifting slowly.':'Regeneriert 3 LP/s, während du langsam treibst.',
+'Mitosis':'Mitose','Once: split off a new body instead of dying.':'Einmalig: Teile dich, statt zu sterben.','Acid blood':'Säureblut','Anything that bites or spikes you takes 6 damage.':'Alles, was dich beißt oder sticht, erleidet 6 Schaden.',
+'Symbiont':'Symbiont','A little helper cell orbits you and bites enemies.':'Eine kleine Helferzelle umkreist dich und beißt Feinde.','Fast digestion':'Schnelle Verdauung','+30% growth from food.':'+30 % Wachstum durch Nahrung.',
+'Gene hoarder':'Genhamster','+35% DNA from everything.':'+35 % DNA aus allem.','Sticky cilia':'Klebrige Wimpern','Mouths pull in food from twice as far.':'Münder ziehen Nahrung aus doppelter Entfernung an.',
+'Adrenaline':'Adrenalin','+40% speed while below 40% HP.':'+40 % Tempo unter 40 % LP.','Barbed spikes':'Widerhaken','Spikes deal +50% damage.':'Stacheln verursachen +50 % Schaden.',
+'Potent toxin':'Starkes Gift','Poison deals +60% damage in bigger clouds.':'Gift verursacht +60 % Schaden in größeren Wolken.','Capacitor':'Kondensator','Electro organs pulse twice as often.':'Elektroorgane pulsieren doppelt so oft.',
+'Regeneration':'Regeneration','Regenerate 1.2 HP/s at all times.':'Regeneriert ständig 1,2 LP/s.','Camouflage':'Tarnung','Predators notice you 35% later.':'Räuber bemerken dich 35 % später.',
+'Bioluminescence':'Biolumineszenz','+130 vision in dark water.':'+130 Sicht in dunklem Wasser.','Hyper metabolism':'Hyperstoffwechsel','Dash recharges 40% faster.':'Spurt lädt 40 % schneller auf.',
+'Dense cytoplasm':'Dichtes Zytoplasma','Take 15% less damage from everything.':'Du erleidest 15 % weniger Schaden.','Neurotoxin':'Nervengift','Stinger venom is twice as strong.':'Stachelgift ist doppelt so stark.',
+'Crushing grip':'Zermalmender Griff','Claws deal +50% damage and hold longer.':'Scheren verursachen +50 % Schaden und halten länger fest.',
+// zones and bosses
+'Sunlit Shallows':'Sonnige Untiefen','Warm, bright, and full of algae.':'Warm, hell und voller Algen.','Kelp Drift':'Tangströmung','Strong currents push everything around.':'Starke Strömungen schieben alles herum.',
+'Siphon Reef':'Siphonriff','A colony of many bodies drifts here as one.':'Eine Kolonie aus vielen Körpern treibt hier als eins.','Vent Fields':'Schlotfelder','Hot vents erupt. Stay out of the orange glow.':'Heiße Schlote brechen aus. Bleib dem orangen Leuchten fern.',
+'The Abyss':'Der Abgrund','Pitch dark. Eyes help. Listen for teeth.':'Stockdunkel. Augen helfen. Achte auf Zähne.','Lantern Deep':'Laternentiefe','Something with a light is hunting in the black.':'Etwas mit einem Licht jagt in der Schwärze.',
+'Leviathan Trench':'Leviathangraben','Something enormous lives here.':'Hier lebt etwas Gewaltiges.','The Drifting Colony':'Die Treibende Kolonie','The Lantern Maw':'Der Laternenschlund','The Leviathan':'Der Leviathan',
+// currents
+'Calm water':'Ruhiges Wasser','Fewer predators. 15% less DNA.':'Weniger Räuber. 15 % weniger DNA.','Algal bloom':'Algenblüte','Twice the plants. 10% less DNA.':'Doppelt so viele Pflanzen. 10 % weniger DNA.',
+'Red tide':'Rote Flut','Few plants but lots of grazers to hunt. 15% more DNA.':'Wenig Pflanzen, aber viele Weidegänger zum Jagen. 15 % mehr DNA.','Feeding frenzy':'Fressrausch','More hunters, and faster. 50% more DNA.':'Mehr und schnellere Jäger. 50 % mehr DNA.',
+'Murky water':'Trübes Wasser','Much darker. 30% more DNA.':'Viel dunkler. 30 % mehr DNA.','Mutagenic vent':'Mutagener Schlot','Every cell here is tougher. You get a free mutation when you arrive.':'Jede Zelle hier ist zäher. Bei der Ankunft bekommst du eine Gratis-Mutation.',
+'Swarm':'Schwarm','Packs of tiny biters roam. 25% more DNA.':'Rudel winziger Beißer streifen umher. 25 % mehr DNA.','Gold rush':'Goldrausch','Golden cells show up more often. More predators too.':'Goldene Zellen tauchen öfter auf. Aber auch mehr Räuber.',
+// lineage
+'Omnivore lineage':'Allesfresser-Linie','Unlocks the omnivore start and adds Proboscis to the gene pool.':'Schaltet den Allesfresser-Start frei und fügt den Rüssel zum Genpool hinzu.',
+'Adds Poison gland to the gene pool.':'Fügt die Giftdrüse zum Genpool hinzu.','Adds Ink sac to the gene pool.':'Fügt den Tintenbeutel zum Genpool hinzu.','Adds Stinger to the gene pool.':'Fügt den Giftstachel zum Genpool hinzu.',
+'Adds Jet vacuole (Dash) to the gene pool.':'Fügt die Düsenvakuole (Spurt) zum Genpool hinzu.','Adds Pincer claw to the gene pool.':'Fügt die Zangenschere zum Genpool hinzu.','Adds Spitter to the gene pool.':'Fügt den Spucker zum Genpool hinzu.',
+'Adds Electro organ to the gene pool.':'Fügt das Elektroorgan zum Genpool hinzu.','Hardy genes':'Robuste Gene','+10 max HP per level.':'+10 max. LP pro Stufe.','Rich yolk':'Reicher Dotter','Start each run with +15 DNA per level.':'Starte jeden Lauf mit +15 DNA pro Stufe.',
+'Twin cell':'Zwillingszelle','Start each run with a second cell.':'Starte jeden Lauf mit einer zweiten Zelle.','Wide gene pool':'Breiter Genpool','Mutation drafts offer 4 choices.':'Mutationswahlen bieten 4 Optionen.',
+'Ancestral mitosis':'Ahnen-Mitose','Start every run with Mitosis.':'Starte jeden Lauf mit Mitose.',
+// trophies
+'First bite':'Erster Biss','Kill another cell.':'Töte eine andere Zelle.','Going down':'Abwärts','Reach depth 3.':'Erreiche Tiefe 3.','Into the dark':'Ins Dunkel','Reach the Abyss.':'Erreiche den Abgrund.',
+'Colony collapse':'Koloniekollaps','Defeat the Drifting Colony.':'Besiege die Treibende Kolonie.','Lights out':'Licht aus','Defeat the Lantern Maw.':'Besiege den Laternenschlund.','Landfall':'Landgang','Defeat the Leviathan.':'Besiege den Leviathan.',
+'Gentle giant':'Sanfter Riese','Win a run that started as a herbivore.':'Gewinne einen Lauf, den du als Pflanzenfresser begonnen hast.','Apex predator':'Spitzenräuber','Win a run that started as a carnivore.':'Gewinne einen Lauf, den du als Fleischfresser begonnen hast.',
+'Eats everything':'Frisst alles','Win a run that started as an omnivore.':'Gewinne einen Lauf, den du als Allesfresser begonnen hast.','Colony of one':'Kolonie aus einem','Grow to 10 cells.':'Wachse auf 10 Zellen.',
+'Fully loaded':'Voll bestückt','Have 20 parts on your body at once.':'Trage 20 Teile gleichzeitig am Körper.','Fool’s gold':'Katzengold','Catch a golden cell.':'Erwische eine goldene Zelle.',
+'Second life':'Zweites Leben','Survive death with Mitosis.':'Überlebe den Tod durch Mitose.','Pacifist':'Pazifist','Clear a depth without killing anything.':'Schaffe eine Tiefe, ohne etwas zu töten.',
+'Gene bank':'Genbank','Hold 250 DNA at once.':'Besitze 250 DNA auf einmal.','Food chain':'Nahrungskette','Get 100 kills in one run.':'Erbeute 100 Zellen in einem Lauf.',
+'Quick study':'Schnell gelernt','Clear the Sunlit Shallows in under 75 seconds.':'Schaffe die Sonnigen Untiefen in unter 75 Sekunden.','Ancestral':'Uralt','Buy every Lineage trait.':'Kaufe jedes Merkmal der Ahnenreihe.',
+};
+function T(s,...a){let r=(LANG==='de'&&DE[s]!==undefined)?DE[s]:s;for(let i=0;i<a.length;i++)r=r.split('{'+i+'}').join(a[i]);return r}
+const ORIG=new WeakMap();
+function translateStatic(){
+  document.documentElement.lang=LANG;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode&&n.parentNode.nodeName;return p==='SCRIPT'||p==='STYLE'?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  let n;while((n=w.nextNode())){let o=ORIG.get(n);if(o===undefined){o=n.nodeValue;const k=o.trim();if(!k||DE[k]===undefined)continue;ORIG.set(n,o)}
+    const k=o.trim();n.nodeValue=LANG==='de'?o.replace(k,DE[k]):o}
+}
+
 // ---------- world ----------
 let W=null,RUN=null;
 function randInArena(r){const a=rand(0,TAU),d=Math.sqrt(Math.random())*r;return {x:Math.cos(a)*d,y:Math.sin(a)*d}}
 function newWorld(zi,mod,attract){
   const Z=ZONES[zi],M=mod||{};
   W={zi,Z,M,t:0,orgs:[],food:[],proj:[],clouds:[],fx:[],texts:[],rings:[],vents:[],arena:Z.arena,player:null,mate:null,boss:null,
-    biomass:0,goal:Z.goal,attract:!!attract,spawnT:0,plantT:0,deadT:0,done:false,sym:{a:0,cd:{}},shake:0,
+    biomass:0,goal:Z.goal,attract:!!attract,spawnT:0,plantT:0,deadT:0,done:false,sym:{a:0,cd:{}},shake:0,inks:[],goldT:rand(15,45),goldN:M.gold?3:1,k0:RUN?RUN.kills:0,
     plantTarget:Math.round(Z.plants*(M.plant||1)),dark:Math.min(.94,Z.dark+(M.dark||0)),dnaMul:M.dna||1};
   if(Z.vents)for(let i=0;i<10;i++){const p=randInArena(W.arena*.85);if(Math.hypot(p.x,p.y)<300){i--;continue}W.vents.push({x:p.x,y:p.y,r:rand(55,90),ph:rand(0,4.5)})}
   for(let i=0;i<W.plantTarget;i++)spawnFood('plant');
@@ -420,7 +598,7 @@ function newWorld(zi,mod,attract){
     P.mut=RUN.mut;layout(P);W.player=P;W.orgs.push(P);
   }
   for(const k in tg)for(let i=0;i<tg[k];i++)spawnEnemy(k);
-  if(Z.boss&&!attract){const b=buildBoss();b.x=0;b.y=-450;W.orgs.push(b);W.boss=b}
+  if(Z.boss&&!attract){const b=buildBoss(Z.boss);b.x=0;b.y=-450;xform(b);W.orgs.push(b);W.boss=b}
 }
 function farPoint(min){
   const P=W.player;
@@ -441,6 +619,7 @@ function buildEnemy(kind){
   o.s=K.s?rand(K.s[0],K.s[1]):rand(.88,1.1);
   o.hpMul=K.hp*Z.hp*(M.hp||1);o.dmg=Z.dm;
   o.accMul=K.acc*((kind==='hunter'||kind==='minnow')?(M.fast||1):1);
+  if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(kind==='golden')o.life=55;
   layout(o);o.hp=o.mhp;o.a=rand(0,TAU);
   return o;
 }
@@ -448,18 +627,35 @@ function spawnEnemy(kind){
   const o=buildEnemy(kind);const p=W.attract?randInArena(W.arena*.9):farPoint(650);
   o.x=p.x;o.y=p.y;xform(o);W.orgs.push(o);return o;
 }
-function buildBoss(){
-  const o=makeOrg({kind:'boss',col:'#e0457b',ai:'boss',team:'boss'});
-  o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:1},{q:-2,r:0}];
-  [['jaw',0],['jaw',30],['jaw',-30],['spike',60],['spike',300],['spike',90],['spike',270],['spitter',45],['spitter',315],['electro',120],['electro',240],['shell',150],['shell',210],['flagellum',180],['flagellum',180],['flagellum',180],['eye',20],['eye',340]].forEach(([t,d])=>attach(o,t,d));
-  o.s=1.45;o.fixedHp=true;o.dmg=1.7;o.accMul=1.25;
-  layout(o);o.mhp=o.hp=900;
-  return o;
+function buildBoss(type){
+  let o;
+  if(type==='colony'){
+    o=makeOrg({kind:'boss',col:'#6fd6c8',ai:'colony',team:'boss',boss:type,cells:[]});
+    for(let i=0;i<11;i++)o.cells.push({q:5-i,r:0});
+    o.parts.push({type:'jaw',cell:0,dir:0},{type:'eye',cell:0,dir:1},{type:'eye',cell:0,dir:5});
+    for(let i=1;i<11;i++){if(i%2)o.parts.push({type:'stinger',cell:i,dir:1},{type:'stinger',cell:i,dir:5});else o.parts.push({type:'electro',cell:i,dir:i%4?2:4})}
+    o.parts.push({type:'flagellum',cell:10,dir:3},{type:'flagellum',cell:10,dir:2},{type:'flagellum',cell:10,dir:4});
+    o.s=1.25;o.fixedHp=true;o.dmg=1.35;o.accMul=1.5;layout(o);o.mhp=o.hp=650;o._alpha=.92;
+  }else if(type==='maw'){
+    o=makeOrg({kind:'boss',col:'#3b2f5c',ai:'maw',team:'boss',boss:type});
+    o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1}];
+    [['jaw',0],['jaw',25],['jaw',-25],['lure',330],['spike',90],['spike',270],['jet',150],['jet',210],['flagellum',180],['flagellum',165],['flagellum',195],['eye',40],['shell',120],['shell',240]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.55;o.fixedHp=true;o.dmg=1.6;o.accMul=1.2;layout(o);o.mhp=o.hp=850;o.mstate='lurk';o.lungeT=4;o.orbit=rand(0,TAU);
+  }else{
+    o=makeOrg({kind:'boss',col:'#e0457b',ai:'boss',team:'boss',boss:'leviathan'});
+    o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:1},{q:-2,r:0}];
+    [['jaw',0],['jaw',30],['jaw',-30],['spike',60],['spike',300],['spike',90],['spike',270],['spitter',45],['spitter',315],['electro',120],['electro',240],['shell',150],['shell',210],['flagellum',180],['flagellum',180],['flagellum',180],['eye',20],['eye',340]].forEach(([t,d])=>attach(o,t,d));
+    o.s=1.45;o.fixedHp=true;o.dmg=1.7;o.accMul=1.25;layout(o);o.mhp=o.hp=1000;
+  }
+  o.baseAcc=o.accMul;return o;
+}
+function summon(kind,near,n){
+  for(let i=0;i<n;i++){const h=buildEnemy(kind);h.team=near.team;h.summoned=true;const a=rand(0,TAU),r=near.br*near.s*1.3;h.x=near.x+Math.cos(a)*r;h.y=near.y+Math.sin(a)*r;xform(h);W.orgs.push(h)}
 }
 function flow(x,y){return {x:Math.cos(y*.0024+W.t*.18)*95,y:Math.sin(x*.0024-W.t*.12)*70}}
 function friendly(A,B){return (A.kind===B.kind&&A.kind!=='player')||(A.team&&A.team===B.team)}
 function dmgMul(o,t){
-  if(o.kind==='player'){let m=1+.15*(o.cells.length-1);if(t==='spike'&&o.mut.barbs)m*=1.5;if(t==='poison'&&o.mut.toxin)m*=1.6;return m}
+  if(o.kind==='player'){let m=1+.15*(o.cells.length-1);if(t==='spike'&&o.mut.barbs)m*=1.5;if(t==='claw'&&o.mut.grip)m*=1.5;if(t==='poison'&&o.mut.toxin)m*=1.6;return m}
   return o.dmg;
 }
 function shielded(B,x,y){
@@ -479,6 +675,12 @@ function update(dt){
     for(let i=0;i<o.parts.length;i++){if(o.parts[i].type!=='flagellum'||Math.random()>.3*G.particles)continue;const w=o.wp[i];
       W.fx.push({x:w.tx+rand(-3,3),y:w.ty+rand(-3,3),vx:-o.vx*.15+rand(-15,15),vy:-o.vy*.15+rand(-15,15)-10,life:.9,ml:.9,r:rand(1,2.3)*Math.sqrt(o.s),c:'#e4fbff'})}}
   interact();
+  for(const o of W.orgs){if(o.venom&&!o.dead){o.venom.t-=dt;hurt(o,o.venom.dps*dt,o.venom.src,0,0,false,true);if(Math.random()<.15)W.fx.push({x:o.x+rand(-10,10)*o.s,y:o.y+rand(-10,10)*o.s,vx:0,vy:-25,life:.5,ml:.5,r:2,c:'#d98bff'});if(o.venom.t<=0)o.venom=null}}
+  for(const k of W.inks)k.life-=dt;W.inks=W.inks.filter(k=>k.life>0);
+  if(!W.attract&&!W.Z.boss){W.goldT-=dt;if(W.goldT<=0&&W.goldN>0){W.goldT=rand(25,50);W.goldN--;if(Math.random()<.7){const g=spawnEnemy('golden');g.summoned=true}}}
+  for(const o of W.orgs)if(o.kind==='golden'&&!o.dead){o.life-=dt;if(o.life<=0&&(!P||Math.hypot(P.x-o.x,P.y-o.y)>700))o.dead=true}
+  if(P&&!P.dead&&P.st.lure)for(let i=0;i<P.parts.length;i++){if(P.parts[i].type!=='lure')continue;const w=P.wp[i];
+    for(const f of W.food){const dx=w.tx-f.x,dy=w.ty-f.y,d2=dx*dx+dy*dy;if(d2<180*180&&d2>1){const d=Math.sqrt(d2);f.x+=dx/d*95*dt;f.y+=dy/d*95*dt}}}
   eat(dt);
   organs(dt);
   updProj(dt);updClouds(dt);updVents(dt);symbiont(dt);
@@ -497,7 +699,7 @@ function update(dt){
   if(W.plantT<=0&&plants<W.plantTarget){W.plantT=.12;spawnFood('plant')}
   W.spawnT-=dt;
   if(W.spawnT<=0){W.spawnT=1.4;
-    for(const k in W.enTarget){let n=0;for(const o of W.orgs)if(o.kind===k&&!o.team)n++;if(n<W.enTarget[k]){spawnEnemy(k);break}}}
+    for(const k in W.enTarget){let n=0;for(const o of W.orgs)if(o.kind===k&&!o.summoned)n++;if(n<W.enTarget[k]){spawnEnemy(k);break}}}
   // effects
   for(const p of W.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.93;p.vy*=.93;p.life-=dt}
   W.fx=W.fx.filter(p=>p.life>0);const cap=500*G.particles;if(W.fx.length>cap)W.fx.splice(0,W.fx.length-cap);
@@ -541,7 +743,8 @@ function move(o,dt){
     o.vx+=Math.cos(o.a)*acc*dt;o.vy+=Math.sin(o.a)*acc*dt;
   }
   const dr=Math.exp(-3*dt);o.vx*=dr;o.vy*=dr;
-  if(W.Z.current){const f=flow(o.x,o.y);o.vx+=f.x*dt*2/Math.sqrt(o.s);o.vy+=f.y*dt*2/Math.sqrt(o.s)}
+  if(o.held>0){o.held-=dt;const h=Math.exp(-9*dt);o.vx*=h;o.vy*=h}
+  if(W.Z.current){const f=flow(o.x,o.y),k=2/Math.sqrt(o.s)/(1+.6*(o.st.fins||0));o.vx+=f.x*dt*k;o.vy+=f.y*dt*k}
   o.x+=o.vx*dt;o.y+=o.vy*dt;
   const d=Math.hypot(o.x,o.y),lim=W.arena-o.br0*o.s;
   if(d>lim){const nx=o.x/d,ny=o.y/d;o.x=nx*lim;o.y=ny*lim;const vn=o.vx*nx+o.vy*ny;if(vn>0){o.vx-=vn*nx*1.6;o.vy-=vn*ny*1.6}}
@@ -569,7 +772,8 @@ function nearFood(o,t,maxD){
   return best;
 }
 function think(o,dt){
-  const P=W.player&&!W.player.dead?W.player:null;
+  if(o.blind>0)o.blind-=dt;
+  const P=W.player&&!W.player.dead&&!(o.blind>0)?W.player:null;
   let d=1e9,dx=0,dy=0;
   if(P){dx=P.x-o.x;dy=P.y-o.y;d=Math.hypot(dx,dy)}
   const pm=P?massOf(P):0,mm=massOf(o);
@@ -579,8 +783,40 @@ function think(o,dt){
   switch(o.ai){
     case 'graze':{
       if(scared){flee(o,P.x,P.y,1);break}
+      if(P&&P.st.lure&&d<520&&d>110){steer(o,P.x,P.y,.5);break}
       if(o.aiT<=0){o.aiT=.6;o.tgt=nearFood(o,'plant',380)}
       if(o.tgt&&!o.tgt.dead)steer(o,o.tgt.x,o.tgt.y,.55);else wander(o,dt,.45);
+      break}
+    case 'golden':{
+      if(P&&d<400){flee(o,P.x,P.y,1);if(d<170)inkBurst(o)}
+      else{if(o.aiT<=0){o.aiT=.6;o.tgt=nearFood(o,'plant',380)}if(o.tgt&&!o.tgt.dead)steer(o,o.tgt.x,o.tgt.y,.5);else wander(o,dt,.5)}
+      break}
+    case 'drift':{
+      if(P&&d<260)steer(o,P.x,P.y,.22);else wander(o,dt,.15);
+      break}
+    case 'stalk':{
+      o.lunge=(o.lunge||0)-dt;o.lcd=(o.lcd||0)-dt;
+      if(P&&d<430*camo&&pm<mm*3){
+        if(o.lunge>0){steer(o,P.x+P.vx*.2,P.y+P.vy*.2,1)}
+        else if(d<230&&o.lcd<=0){o.lunge=1.3;o.lcd=4.5;steer(o,P.x,P.y,1);tryDash(o)}
+        else steer(o,P.x,P.y,.4);
+      }else wander(o,dt,.35);
+      break}
+    case 'brood':{
+      o.sp=(o.sp||4)-dt;
+      if(P&&d<650&&o.sp<=0){o.sp=7;let kids=0;for(const b of W.orgs)if(b.team===o.team&&b!==o&&!b.dead)kids++;if(kids<4)summon('minnow',o,2)}
+      if(P&&d<260)flee(o,P.x,P.y,.6);else wander(o,dt,.25);
+      break}
+    case 'colony':{
+      if(P)steer(o,P.x,P.y,.75);else wander(o,dt,.4);
+      break}
+    case 'maw':{
+      if(!P){wander(o,dt,.4);break}
+      o.st2=(o.st2||0)-dt;o.lungeT-=dt;
+      if(o.mstate==='lunge'){steer(o,P.x+P.vx*.25,P.y+P.vy*.25,1);if(o.st2<=0){o.mstate='retreat';o.st2=1.4;o.accMul=o.baseAcc*(o.enr?1.3:1)}}
+      else if(o.mstate==='retreat'){flee(o,P.x,P.y,.85);if(o.st2<=0)o.mstate='lurk'}
+      else{o.orbit+=dt*.45;const tx=P.x+Math.cos(o.orbit)*390,ty=P.y+Math.sin(o.orbit)*390;steer(o,tx,ty,.8);
+        if(o.lungeT<=0&&d<560){o.mstate='lunge';o.st2=1.4;o.lungeT=o.enr?2.8:4.6;o.accMul=o.baseAcc*2.1;tryDash(o);banner(T('The Lantern Maw lunges!'),'',.9)}}
       break}
     case 'hunt':{
       const range=(o.kind==='minnow'?300:400)*camo;
@@ -619,13 +855,21 @@ function think(o,dt){
   }
 }
 function updBoss(dt){
-  const b=W.boss;if(b.dead)return;
-  if(b.hp<b.mhp*.5){b.sumT=(b.sumT||3)-dt;if(b.sumT<=0){b.sumT=11;
-    for(let i=0;i<2;i++){const h=buildEnemy('hunter');h.team='boss';const a=rand(0,TAU);h.x=b.x+Math.cos(a)*b.br*b.s*1.4;h.y=b.y+Math.sin(a)*b.br*b.s*1.4;xform(h);W.orgs.push(h)}
-    W.rings.push({x:b.x,y:b.y,r:b.br*b.s*2,life:.7,ml:.7,c:'#ff8fc8'});banner('The Leviathan sheds its young','',1.6)}}
-  if(b.hp<b.mhp*.25&&!b.enr){b.enr=1;b.accMul*=1.3;banner('It is enraged','',1.6)}
+  const b=W.boss;if(b.dead)return;const nm=T(BOSSN[b.boss]);
+  if(b.hp<b.mhp*.5){b.sumT=(b.sumT||3)-dt;if(b.sumT<=0){
+    const k=b.boss==='colony'?['jelly',2,10]:b.boss==='maw'?['stalker',2,12]:['hunter',2,11];
+    b.sumT=k[2];summon(k[0],b,k[1]);
+    W.rings.push({x:b.x,y:b.y,r:b.br*b.s*2,life:.7,ml:.7,c:'#ff8fc8'});if(!b.sumMsg){b.sumMsg=1;banner(T('{0} calls for help',nm),'',1.6)}}}
+  if(b.hp<b.mhp*.25&&!b.enr){b.enr=1;b.baseAcc*=1.3;b.accMul=b.baseAcc;banner(T('{0} is enraged',nm),'',1.6)}
 }
-
+function inkBurst(o){
+  if((o.inkT||0)>W.t)return;o.inkT=W.t+(o.kind==='player'?Math.max(4,9-2*(o.st.inks-1)):6);
+  let x=o.x,y=o.y;const i=o.parts.findIndex(p=>p.type==='ink');if(i>=0&&o.wp[i]){x=o.wp[i].tx;y=o.wp[i].ty}
+  W.inks.push({x,y,r:85*Math.sqrt(o.s),life:3.2,ml:3.2});
+  for(let k=0;k<14*G.particles;k++)W.fx.push({x,y,vx:rand(-120,120),vy:rand(-120,120),life:.9,ml:.9,r:rand(3,7),c:'#2b2440'});
+  if(o.kind==='player'){for(const b of W.orgs)if(b!==o&&Math.hypot(b.x-x,b.y-y)<260)b.blind=2.6;sfx('dash')}
+  o.vx+=Math.cos(o.a)*220;o.vy+=Math.sin(o.a)*220;
+}
 // ---------- combat ----------
 function interact(){
   const O=W.orgs,n=O.length;
@@ -644,17 +888,19 @@ function push(A,B){
   }
 }
 function weapons(A,B){
-  for(let i=0;i<A.parts.length;i++){const t=A.parts[i].type;if(t!=='spike'&&t!=='jaw'&&t!=='proboscis')continue;
-    const w=A.wp[i],hr=R*A.s*(t==='spike'?.4:.6);
+  for(let i=0;i<A.parts.length;i++){const t=A.parts[i].type;if(t!=='spike'&&t!=='jaw'&&t!=='proboscis'&&t!=='stinger'&&t!=='claw')continue;
+    const w=A.wp[i],hr=R*A.s*(t==='spike'||t==='stinger'?.4:.6);
     for(const b of B.wc){const rs=hr+R*B.s;if((w.tx-b.x)**2+(w.ty-b.y)**2<rs*rs){strike(A,B,i,t,w);break}}}
 }
 function strike(A,B,i,t,w){
   const k=i+':'+B.id;if((A.cd[k]||0)>W.t)return;
-  A.cd[k]=W.t+(t==='spike'?.45:t==='jaw'?.55:.35);
-  let dmg=(t==='spike'?9:t==='jaw'?7:4.5)*dmgMul(A,t);
+  A.cd[k]=W.t+({spike:.45,jaw:.55,proboscis:.35,stinger:.6,claw:.9})[t];
+  let dmg=({spike:9,jaw:7,proboscis:4.5,stinger:4,claw:14})[t]*dmgMul(A,t);
   const bl=shielded(B,w.tx,w.ty);if(bl)dmg*=.25;
   hurt(B,dmg,A,w.tx,w.ty,bl);
   B.vx+=w.dx*90;B.vy+=w.dy*90;
+  if(!bl&&t==='stinger'){const v=5*dmgMul(A,'stinger')*(A.mut&&A.mut.venom?2:1);if(!B.venom||B.venom.t<1||B.venom.dps<v)B.venom={t:4,dps:v,src:A};else B.venom.t=4}
+  if(!bl&&t==='claw')B.held=A.mut&&A.mut.grip?1.1:.7;
   if(!bl&&A===W.player){
     if(t==='jaw')feed(A,'meat',.5,w.tx,w.ty);
     if(t==='proboscis'){A.hp=Math.min(A.mhp,A.hp+dmg*.8);feed(A,'meat',.3,w.tx,w.ty)}
@@ -665,6 +911,7 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
   if(B.dead)return;
   if(B===W.player&&B.mut.thick)dmg*=.85;
   B.hp-=dmg;B.lastHit=src;
+  if(dmg>=6&&B.st.inks&&B.kind!=='golden')inkBurst(B);
   if(quiet)return;
   B.flash=1;
   const P=W.player;
@@ -675,7 +922,7 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
 function die(o){
   const P=W.player;
   if(o===P){
-    if(P.mut.mitosis&&!P.mitoUsed){P.mitoUsed=true;P.hp=P.mhp*.5;delete P.mut.mitosis;banner('Mitosis!','You split and survive.',1.6);
+    if(P.mut.mitosis&&!P.mitoUsed){P.mitoUsed=true;P.hp=P.mhp*.5;delete P.mut.mitosis;banner(T('Mitosis!'),T('You split and survive.'),1.6);ach('mitosis');
       W.rings.push({x:P.x,y:P.y,r:160,life:.8,ml:.8,c:'#5ef2c2'});
       for(const b of W.orgs)if(b!==P){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy)||1;if(d<260){b.vx+=dx/d*400;b.vy+=dy/d*400}}
       sfx('evolve');return}
@@ -686,10 +933,12 @@ function die(o){
   for(let i=0;i<n;i++){const wc=o.wc[i%o.wc.length];spawnFood('meat',wc.x+rand(-6,6),wc.y+rand(-6,6),2)}
   const src=o.lastHit,byP=src===P||(src&&src.owner===P);
   if(byP&&P){
-    const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:1));
-    RUN.dna+=g;RUN.kills++;W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
+    const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:o.kind==='golden'?7:1));
+    RUN.dna+=g;RUN.kills++;ach('first_kill');if(o.kind==='golden')ach('golden');if(RUN.kills>=100)ach('kills100');W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
   }
-  if(o===W.boss){W.bossDead=true;banner('The Leviathan falls','',2.4);setTimeout(()=>{if(state==='play'&&W.boss===o)endRun(true)},2600)}
+  if(o===W.boss){W.bossDead=true;const bt=o.boss;banner(T('{0} falls',T(BOSSN[bt])),'',2.4);ach(bt);
+    for(const b of W.orgs)if(b.summoned&&!b.dead)b.hp=0;
+    setTimeout(()=>{if(state==='play'&&W.boss===o&&!W.player.dead){if(bt==='leviathan')endRun(true);else if(!W.done){W.done=true;zoneDone()}}},2600)}
 }
 function burst(o,n){for(const c of o.wc)for(let i=0;i<(n/o.wc.length+2)*G.particles;i++)W.fx.push({x:c.x,y:c.y,vx:rand(-200,200),vy:rand(-200,200),life:rand(.4,.9),ml:.9,r:rand(2,5),c:o.col})}
 function feed(o,t,v,x,y){
@@ -776,7 +1025,7 @@ function spawnMate(){
   const d=Math.hypot(x,y);if(d>W.arena*.85){x*=W.arena*.85/d;y*=W.arena*.85/d}
   const m=makeOrg({kind:'mate',col:'#ff8fd0',cells:P.cells.map(c=>({...c})),parts:P.parts.map(p=>({type:p.type,cell:p.cell,dir:p.dir}))});
   m.fixedHp=true;layout(m);m.x=x;m.y=y;W.mate=m;
-  banner('A mate is calling','Follow the pink arrow.',2.2);sfx('mate');
+  banner(T('A mate is calling'),T('Follow the pink arrow.'),2.2);sfx('mate');
 }
 function updMate(dt){
   const m=W.mate,P=W.player;
@@ -834,6 +1083,21 @@ function drawPart(c,t,o,tm,i,front){
       c.fillStyle=col;c.strokeStyle='#7a5508';c.lineWidth=1.3;c.beginPath();circ(c,R*.25,0,R*.36);c.fill();c.stroke();break}
     case 'shell':{if(!front)return;c.strokeStyle='#8f7d58';c.lineWidth=7;c.lineCap='round';c.beginPath();c.arc(-R,0,R+3,-.8,.8);c.stroke();
       c.strokeStyle=col;c.lineWidth=4.5;c.stroke();break}
+    case 'stinger':{if(front)return;c.fillStyle=col;c.strokeStyle='#5d2a78';c.lineWidth=1.3;c.beginPath();c.moveTo(-2,-R*.3);c.quadraticCurveTo(R*.8,-R*.38,R*1.38,R*.06);c.lineTo(R*.62,R*.13);c.quadraticCurveTo(R*.3,R*.3,-2,R*.3);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#f6d9ff';c.beginPath();circ(c,R*1.3,R*.1+Math.sin(tm*4+i)*.6,R*.08);c.fill();break}
+    case 'claw':{if(front)return;const op=.15+Math.abs(Math.sin(tm*3+i))*.3;c.fillStyle=PDK.claw;c.beginPath();c.rect(-2,-R*.22,R*.45,R*.44);c.fill();
+      c.fillStyle=col;c.strokeStyle='#7a3d12';c.lineWidth=1.3;
+      for(const sg of [-1,1]){c.beginPath();c.moveTo(R*.3,sg*R*.12);c.quadraticCurveTo(R*.8,sg*R*(.7+op),R*1.2,sg*R*op*.25);c.lineTo(R*.95,sg*R*op*.2);c.quadraticCurveTo(R*.7,sg*R*.35,R*.35,sg*R*.02);c.closePath();c.fill();c.stroke()}
+      break}
+    case 'ink':{if(front)return;c.fillStyle=col;c.strokeStyle='#1d1830';c.lineWidth=1.3;c.beginPath();c.ellipse(R*.36,0,R*.42,R*.34,0,0,TAU);c.fill();c.stroke();
+      c.fillStyle='#8f86b8';c.beginPath();circ(c,R*.25,-R*.1,R*.07);circ(c,R*.48,R*.08,R*.05);c.fill();break}
+    case 'fin':{if(front)return;const wv=Math.sin(tm*5+i)*R*.12;c.fillStyle='rgba(159,224,208,.75)';c.strokeStyle='#4f9e8c';c.lineWidth=1.1;
+      c.beginPath();c.moveTo(-2,-R*.42);c.quadraticCurveTo(R*1.1,-R*.62+wv,R*.95,wv*.4);c.quadraticCurveTo(R*1.1,R*.62+wv,-2,R*.42);c.closePath();c.fill();c.stroke();
+      c.beginPath();for(const k of [-.3,0,.3]){c.moveTo(0,k*R);c.lineTo(R*.85,k*R*1.2+wv*.5)}c.stroke();break}
+    case 'lure':{if(front)return;const sw=Math.sin(tm*2+i)*R*.15;c.strokeStyle='#8a8460';c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(R*.9,-R*.5+sw,R*1.5,sw);c.stroke();
+      c.fillStyle='rgba(255,245,154,.35)';c.beginPath();circ(c,R*1.55,sw,R*.42);c.fill();c.fillStyle=col;c.beginPath();circ(c,R*1.55,sw,R*.24);c.fill();c.fillStyle='#fff';c.beginPath();circ(c,R*1.5,sw-R*.06,R*.08);c.fill();break}
+    case 'sonar':{if(!front)return;c.fillStyle=col;c.strokeStyle='#3a6f9e';c.lineWidth=1.2;c.beginPath();c.arc(0,0,R*.42,-Math.PI/2,Math.PI/2);c.closePath();c.fill();c.stroke();
+      const ph=(tm*.8+i*.3)%1;c.strokeStyle='rgba(154,208,255,'+(1-ph)+')';c.beginPath();c.arc(0,0,R*(.45+ph*.6),-1.1,1.1);c.stroke();break}
     case 'eye':{if(!front)return;c.fillStyle='#fff';c.strokeStyle='#223';c.lineWidth=1.2;c.beginPath();circ(c,R*.05,0,R*.36);c.fill();c.stroke();
       const bl=(tm*.37+i*.21)%4<.08;
       if(G.detail&&o._look!==undefined&&!bl){const rel=o._look-o.a-o.pl[i].an,ex=R*.05+Math.cos(rel)*R*.13,ey=Math.sin(rel)*R*.13;
@@ -844,9 +1108,9 @@ function drawPart(c,t,o,tm,i,front){
 }
 const PDK={};for(const t in PARTS)PDK[t]=shade(PARTS[t].col,-.25);
 function drawOrg(c,o,tm,flash){
-  const D=G.detail;
-  if(D){c.save();c.translate(o.x+5*o.s,o.y+8*o.s);c.rotate(o.a);c.scale(o.s,o.s);c.fillStyle='rgba(0,8,18,.17)';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+3.5));c.fill();c.restore()}
-  c.save();c.translate(o.x,o.y);c.rotate(o.a);c.scale(o.s,o.s);
+  const D=G.detail,BA=o._alpha===undefined?1:o._alpha;
+  if(D&&!o._noShadow){c.save();c.globalAlpha=BA;c.translate(o.x+5*o.s,o.y+8*o.s);c.rotate(o.a);c.scale(o.s,o.s);c.fillStyle='rgba(0,8,18,.17)';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+3.5));c.fill();c.restore()}
+  c.save();c.globalAlpha=BA;c.translate(o.x,o.y);c.rotate(o.a);c.scale(o.s,o.s);
   if(D&&(o.vx||o.vy)){const st=Math.min(.07,Math.hypot(o.vx,o.vy)/4000);c.scale(1+st,1-st)}
   for(const front of [false,true]){
     if(front&&D){
@@ -857,7 +1121,7 @@ function drawOrg(c,o,tm,flash){
       c.fillStyle=o.dk;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+2.4+Math.sin(tm*3+k)*.5));c.fill();
       c.fillStyle=o.col;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+Math.sin(tm*3+k)*.5));c.fill();
       c.fillStyle='rgba(255,255,255,.22)';c.beginPath();o.cl.forEach(p=>circ(c,p.x-R*.32,p.y-R*.32,R*.38));c.fill();
-      c.fillStyle=o.dk;c.globalAlpha=.55;c.beginPath();o.cl.forEach((p,k)=>{circ(c,p.x+R*.35*Math.cos(k*2.1),p.y+R*.35*Math.sin(k*2.1),R*.12)});c.fill();c.globalAlpha=1;
+      c.fillStyle=o.dk;c.globalAlpha=.55*BA;c.beginPath();o.cl.forEach((p,k)=>{circ(c,p.x+R*.35*Math.cos(k*2.1),p.y+R*.35*Math.sin(k*2.1),R*.12)});c.fill();c.globalAlpha=BA;
       const core=o.cl[0];c.fillStyle=o.dk;c.beginPath();circ(c,core.x+1,core.y+1,R*.36);c.fill();c.fillStyle=o.lt;c.beginPath();circ(c,core.x,core.y,R*.18);c.fill();
       if(flash>0){c.fillStyle='rgba(255,255,255,'+(flash*.6)+')';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+2));c.fill()}
     }
@@ -892,6 +1156,7 @@ function render(){
     c.fillStyle='#1b0f12';c.beginPath();c.ellipse(v.x,v.y,v.r*.35,v.r*.2,.4,0,TAU);c.fill()}
   // clouds
   for(const cl of W.clouds){if(!inView(cl.x,cl.y,cl.r))continue;c.fillStyle='rgba(180,240,60,'+(.28*cl.life/cl.ml)+')';c.beginPath();circ(c,cl.x,cl.y,cl.r*(1.4-.4*cl.life/cl.ml));c.fill()}
+  for(const k of W.inks){if(!inView(k.x,k.y,k.r*1.4))continue;const f=k.life/k.ml;c.fillStyle='rgba(30,24,50,'+(.5*Math.min(1,f*1.6))+')';c.beginPath();circ(c,k.x,k.y,k.r*(1.25-.25*f));circ(c,k.x+k.r*.4,k.y-k.r*.3,k.r*(.8-.2*f));circ(c,k.x-k.r*.45,k.y+k.r*.25,k.r*(.75-.2*f));c.fill()}
   // food
   c.fillStyle='#69d14f';c.beginPath();
   for(const f of W.food)if(f.t==='plant'&&inView(f.x,f.y,10))circ(c,f.x,f.y+Math.sin(f.ph*2)*1.2,f.r);
@@ -906,6 +1171,7 @@ function render(){
   const P0=W.player;{const P=P0;
   for(const o of W.orgs){if(o.dead||!inView(o.x,o.y,o.br*o.s*2))continue;
     if(G.detail){if(o===P)o._look=o.thr>0?o.want:o.a;else if(P&&!P.dead&&Math.abs(P.x-o.x)+Math.abs(P.y-o.y)<600)o._look=Math.atan2(P.y-o.y,P.x-o.x);else o._look=o.a}
+    if(o.kind==='stalker'){const dd=P?Math.hypot(P.x-o.x,P.y-o.y):999;o._alpha=o.lunge>0||o.flash>.3?1:clamp(1.15-dd/240,.14,1)}
     drawOrg(c,o,tm+o.id,o.flash)}}
   // enemy hp
   const P=W.player;
@@ -943,6 +1209,8 @@ function render(){
       c.globalAlpha=1}
   }
   if(G.beings&&W.dark>.3)drawBeingEyes(c,tm);
+  if(W.dark>.2)drawLures(c,tm);
+  if(P&&!P.dead&&!W.attract&&P.st.sonar)drawSonar(c,tm,P);
   if(G.bloom){glowPass(c,tm);bloomPass()}
   if(G.vignette)vignette(c);
   // mate arrow
@@ -960,15 +1228,20 @@ function render(){
 }
 
 // ---------- input ----------
-const input={keys:{},joy:null,dash:false};
+const input={keys:{},joy:null,mouse:null,dash:false};
 function inputVec(){
+  const P=W&&W.player;
+  if(input.mouse&&P){const p=toScr(P.x,P.y),dx=input.mouse.x-p.x,dy=input.mouse.y-p.y;return {x:dx,y:dy,m:Math.min(1,Math.hypot(dx,dy)/(150+P.br*P.s*cam.z))}}
   if(input.joy){const j=input.joy,dx=j.x-j.x0,dy=j.y-j.y0;return {x:dx,y:dy,m:Math.min(1,Math.hypot(dx,dy)/55)}}
   const k=input.keys;const x=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),y=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0);
   return {x,y,m:x||y?1:0};
 }
-cv.addEventListener('pointerdown',e=>{unlockAudio();if(state!=='play'||input.joy)return;input.joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{const j=input.joy;if(j&&j.id===e.pointerId){j.x=e.clientX;j.y=e.clientY;const d=Math.hypot(j.x-j.x0,j.y-j.y0);if(d>110){j.x0=j.x-(j.x-j.x0)*110/d;j.y0=j.y-(j.y-j.y0)*110/d}}});
-const endJoy=e=>{if(input.joy&&input.joy.id===e.pointerId)input.joy=null};
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{unlockAudio();if(state!=='play')return;
+  if(e.pointerType==='mouse'){if(e.button===2){input.dash=true;return}input.mouse={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(input.joy)return;input.joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(input.mouse&&input.mouse.id===e.pointerId){input.mouse.x=e.clientX;input.mouse.y=e.clientY;return}const j=input.joy;if(j&&j.id===e.pointerId){j.x=e.clientX;j.y=e.clientY;const d=Math.hypot(j.x-j.x0,j.y-j.y0);if(d>110){j.x0=j.x-(j.x-j.x0)*110/d;j.y0=j.y-(j.y-j.y0)*110/d}}});
+const endJoy=e=>{if(input.joy&&input.joy.id===e.pointerId)input.joy=null;if(input.mouse&&input.mouse.id===e.pointerId)input.mouse=null};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
 addEventListener('keydown',e=>{input.keys[e.code]=true;unlockAudio();
   if(e.code==='Space'&&state==='play'){input.dash=true;e.preventDefault()}
@@ -979,7 +1252,7 @@ $('bDash').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();i
 
 // ---------- audio ----------
 let AC=null,lastEat=0;
-function unlockAudio(){if(save.mute)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function unlockAudio(){if(save.mute&&!save.music)return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();musInit()}catch(e){}}
 function tone(type,f1,f2,dur,vol,delay){
   const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);
@@ -1027,25 +1300,26 @@ function glowSprite(rgb){
   x.fillStyle=g;x.fillRect(0,0,64,64);GLW[rgb]=s;return s;
 }
 function detailCells(c,o,tm){
+  const BA=o._alpha===undefined?1:o._alpha;
   c.fillStyle=o.col;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+Math.sin(tm*3+k)*.5));c.fill();
   const spr=cellSprite(o.col),m=R+4;
   for(let k=0;k<o.cl.length;k++){const p=o.cl[k],w=1+Math.sin(tm*3+k)*.035;c.save();c.translate(p.x,p.y);c.rotate(-o.a);c.scale(w,w);c.drawImage(spr,-m,-m,2*m,2*m);c.restore()}
   if(o.adj){c.fillStyle=o.col;for(const [a,b] of o.adj){const A=o.cl[a],B=o.cl[b];c.beginPath();c.ellipse((A.x+B.x)/2,(A.y+B.y)/2,R*.24,R*.58,Math.atan2(B.y-A.y,B.x-A.x),0,TAU);c.fill()}}
   const mito=shade(o.col,-.42);
   for(let k=0;k<o.cl.length;k++){const p=o.cl[k],sd=(o.id*7+k*13)%97;
-    c.fillStyle=o.dk;c.globalAlpha=.5;c.beginPath();
+    c.fillStyle=o.dk;c.globalAlpha=.5*BA;c.beginPath();
     for(let j=0;j<5;j++){const an=sd+j*1.9+tm*(.35+j*.07)*(j%2?1:-1),rr=R*(.3+.11*((sd+j*3)%5));circ(c,p.x+Math.cos(an)*rr,p.y+Math.sin(an)*rr,.8+(j%3)*.35)}
     c.fill();
     if(k%2===0||o.cl.length===1){const an=sd*.7+tm*.25,mx=p.x+Math.cos(an)*R*.5,my=p.y+Math.sin(an)*R*.5,ca=Math.cos(an+1.6)*3.2,sa=Math.sin(an+1.6)*3.2;
-      c.globalAlpha=.75;c.strokeStyle=mito;c.lineCap='round';c.lineWidth=2.8;c.beginPath();c.moveTo(mx-ca,my-sa);c.lineTo(mx+ca,my+sa);c.stroke();
+      c.globalAlpha=.75*BA;c.strokeStyle=mito;c.lineCap='round';c.lineWidth=2.8;c.beginPath();c.moveTo(mx-ca,my-sa);c.lineTo(mx+ca,my+sa);c.stroke();
       c.strokeStyle=o.lt;c.lineWidth=.7;c.stroke()}
-    if(k%3===1){c.globalAlpha=.32;c.fillStyle=o.lt;c.beginPath();circ(c,p.x-R*.3,p.y+R*.35,R*.24);c.fill()}
-    c.globalAlpha=1}
+    if(k%3===1){c.globalAlpha=.32*BA;c.fillStyle=o.lt;c.beginPath();circ(c,p.x-R*.3,p.y+R*.35,R*.24);c.fill()}
+    c.globalAlpha=BA}
   const n=o.cl[0];
   c.fillStyle=shade(o.col,-.32);c.beginPath();circ(c,n.x+1,n.y+1,R*.4);c.fill();
   c.strokeStyle=o.dk;c.lineWidth=1.1;c.stroke();
   c.fillStyle=o.lt;c.beginPath();circ(c,n.x-1,n.y,R*.15);c.fill();
-  c.fillStyle=o.dk;c.globalAlpha=.6;c.beginPath();circ(c,n.x+R*.2,n.y+R*.12,1);circ(c,n.x+R*.06,n.y-R*.22,.8);circ(c,n.x-R*.15,n.y+R*.2,.7);c.fill();c.globalAlpha=1;
+  c.fillStyle=o.dk;c.globalAlpha=.6*BA;c.beginPath();circ(c,n.x+R*.2,n.y+R*.12,1);circ(c,n.x+R*.06,n.y-R*.22,.8);circ(c,n.x-R*.15,n.y+R*.2,.7);c.fill();c.globalAlpha=BA;
 }
 // giant beings in the background
 const LAYERS=[{p:.03,k:7.5,a:.13,sp:6},{p:.1,k:3.8,a:.17,sp:10},{p:.22,k:2.1,a:.21,sp:16}];
@@ -1134,40 +1408,142 @@ function drawBeingEyes(c,tm){
   if(!BEYES.length)return;const g=glowSprite('255,170,90');c.save();c.globalCompositeOperation='lighter';
   for(const e of BEYES){const r=e.r*4,f=e.a*(.7+.3*Math.sin(tm*2+e.x*.01));c.globalAlpha=.35*f;c.drawImage(g,e.x-r,e.y-r,2*r,2*r);c.globalAlpha=.8*f;c.fillStyle='#ffd2a0';c.beginPath();circ(c,e.x,e.y,Math.max(1,e.r*.5));c.fill()}
   c.restore();c.globalAlpha=1}
+function toScr(x,y){return {x:(x-cam.x)*cam.z+VW/2,y:(y-cam.y)*cam.z+VH/2}}
+function drawLures(c,tm){
+  const g=glowSprite('255,240,140');c.save();c.globalCompositeOperation='lighter';
+  for(const o of W.orgs){if(o.dead||!o.st.lure||!inView(o.x,o.y,o.br*o.s*3))continue;
+    for(let i=0;i<o.parts.length;i++){if(o.parts[i].type!=='lure'||!o.wp[i])continue;const w=o.wp[i],p=toScr(w.tx,w.ty),f=.75+.25*Math.sin(tm*5+o.id),r=R*o.s*cam.z*3.4;
+      c.globalAlpha=.6*f;c.drawImage(g,p.x-r,p.y-r,2*r,2*r);c.globalAlpha=.95;c.fillStyle='#fff8c8';c.beginPath();circ(c,p.x,p.y,Math.max(1.5,R*o.s*cam.z*.22));c.fill()}}
+  c.restore();c.globalAlpha=1;
+}
+function drawSonar(c,tm,P){
+  const p=toScr(P.x,P.y),rr=Math.min(VW,VH)*.42,vis=P.st.vision*.75;
+  for(const o of W.orgs){if(o===P||o.dead)continue;const gold=o.kind==='golden',pred=['hunt','giant','stalk','boss','maw','colony','snipe','zap','brood'].includes(o.ai);
+    if(!gold&&!pred)continue;const d=Math.hypot(o.x-P.x,o.y-P.y);if(d>1100||d<vis*.9&&inView(o.x,o.y,0))continue;
+    const a=Math.atan2(o.y-P.y,o.x-P.x),x=p.x+Math.cos(a)*rr,y=p.y+Math.sin(a)*rr,al=clamp(1.3-d/1100,.25,.9)*(.75+.25*Math.sin(tm*6));
+    c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=al;c.fillStyle=gold?'#ffd54a':o.kind==='boss'?'#ff5d9e':'#ff5d73';
+    const k=o.kind==='boss'?1.5:1;c.beginPath();c.moveTo(9*k,0);c.lineTo(-5*k,-7*k);c.lineTo(-2*k,0);c.lineTo(-5*k,7*k);c.closePath();c.fill();c.restore()}
+  c.globalAlpha=1;
+}
+
+// ---------- music (generated live) ----------
+const MUSIC={cur:null,want:'menu',gain:null,fx:null,timer:0,step:0,nextT:0};
+const TRACKS={
+  menu:{bpm:70,root:57,prog:[[0,4,7,11],[5,9,12,16],[-3,0,4,7],[2,5,9,12]],arp:.45,bass:1,perc:0,cut:1400,wave:'triangle',av:.05},
+  shallows:{bpm:84,root:60,prog:[[0,4,7,11],[2,6,9,14],[-3,0,4,7],[-5,-1,2,7]],arp:.6,bass:1,perc:0,cut:1800,wave:'triangle',av:.05},
+  kelp:{bpm:92,root:62,prog:[[0,3,7,10],[5,9,12,15],[-2,2,5,9],[3,7,10,14]],arp:.6,bass:2,perc:1,cut:1500,wave:'sine',av:.06},
+  vents:{bpm:96,root:52,prog:[[0,3,7],[1,5,8],[-2,1,5],[0,3,7]],arp:.5,bass:2,perc:1,cut:900,wave:'sine',av:.06},
+  abyss:{bpm:58,root:45,prog:[[0,7,15],[-4,3,12],[-2,5,14],[0,7,15]],arp:.22,bass:0,perc:0,cut:600,wave:'sine',drone:1,av:.05},
+  boss:{bpm:132,root:50,prog:[[0,3,7],[-4,0,3],[-2,1,5],[-5,-1,2]],arp:.75,bass:3,perc:2,cut:1100,wave:'square',av:.022},
+};
+function musInit(){
+  if(MUSIC.gain||!AC)return;
+  try{
+    MUSIC.gain=AC.createGain();MUSIC.gain.gain.value=0;
+    const comp=AC.createDynamicsCompressor();MUSIC.gain.connect(comp);comp.connect(AC.destination);
+    const dl=AC.createDelay(1);dl.delayTime.value=.42;const fb=AC.createGain();fb.gain.value=.36;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;
+    dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(MUSIC.gain);MUSIC.fx=dl;
+    const nb=AC.createBuffer(1,Math.floor(AC.sampleRate*.4),AC.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;MUSIC.noise=nb;
+    MUSIC.timer=setInterval(musTick,60);
+  }catch(e){}
+}
+function setMusic(n){MUSIC.want=n}
+function musTick(){
+  if(!AC||AC.state!=='running'||!MUSIC.gain)return;
+  const now=AC.currentTime,g=MUSIC.gain.gain,target=save.music?.32:0;
+  if(MUSIC.cur!==MUSIC.want){
+    if(g.value>.015&&MUSIC.cur){g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.2);return}
+    MUSIC.cur=MUSIC.want;MUSIC.step=0;MUSIC.nextT=now+.08;
+  }
+  g.cancelScheduledValues(now);g.setTargetAtTime(target,now,.5);
+  if(!target||!MUSIC.cur){MUSIC.nextT=now+.1;return}
+  const tr=TRACKS[MUSIC.cur],sp=60/tr.bpm/4;
+  if(MUSIC.nextT<now)MUSIC.nextT=now+.05;
+  while(MUSIC.nextT<now+.25){musStep(tr,MUSIC.step,MUSIC.nextT,sp);MUSIC.step++;MUSIC.nextT+=sp}
+}
+const mf=(tr,n)=>440*Math.pow(2,(tr.root+n-69)/12);
+function musStep(tr,step,t,sp){
+  const bar=Math.floor(step/16),s=step%16,ch=tr.prog[Math.floor(bar/2)%tr.prog.length];
+  if(s===0&&bar%2===0)for(const n of ch)padNote(mf(tr,n),t,sp*32,tr,.035);
+  if(tr.drone&&s===0&&bar%4===0)padNote(mf(tr,-12),t,sp*64,tr,.05);
+  if(s%2===0&&Math.random()<tr.arp){const n=ch[(s/2+bar)%ch.length]+(Math.random()<.35?24:12);pluck(mf(tr,n),t,tr)}
+  if(tr.bass===1&&(s===0||s===8))bass(mf(tr,ch[0]-12),t,sp*7);
+  if(tr.bass===2&&s%4===0)bass(mf(tr,ch[0]-12),t,sp*3);
+  if(tr.bass===3&&s%2===0)bass(mf(tr,ch[0]-12+(s%8===6?7:0)),t,sp*1.6);
+  if(tr.perc===1&&s%4===2)hat(t,.018);
+  if(tr.perc===2){if(s%4===0)kick(t);if(s%2===1)hat(t,.022);if(s===12)hat(t,.05,1800)}
+}
+function padNote(fr,t,dur,tr,vol){
+  for(const det of [-7,7]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.detune.value=det;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=tr.cut;const g=AC.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(1.6,dur*.3));g.gain.setValueAtTime(vol,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(lp);lp.connect(g);g.connect(MUSIC.gain);o.start(t);o.stop(t+dur+.05)}
+}
+function pluck(fr,t,tr){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=tr.wave;o.frequency.value=fr;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(tr.av,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+  o.connect(g);g.connect(MUSIC.gain);g.connect(MUSIC.fx);o.start(t);o.stop(t+.6);
+}
+function bass(fr,t,dur){
+  const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='triangle';o.frequency.value=fr;lp.type='lowpass';lp.frequency.value=420;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(lp);lp.connect(g);g.connect(MUSIC.gain);o.start(t);o.stop(t+dur+.05);
+}
+function kick(t){
+  const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+  g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MUSIC.gain);o.start(t);o.stop(t+.25);
+}
+function hat(t,v,f){
+  const s=AC.createBufferSource(),h=AC.createBiquadFilter(),g=AC.createGain();s.buffer=MUSIC.noise;h.type='highpass';h.frequency.value=f||7000;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+(f?.12:.05));s.connect(h);h.connect(g);g.connect(MUSIC.gain);s.start(t);s.stop(t+.15);
+}
 
 // ---------- screens ----------
 let state='title',linBack='title';
-const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings'];
+const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings','ach'];
 function show(n){
   state=n;for(const s of SCR)$(s).classList.toggle('on',s===n);
   $('hud').classList.toggle('on',n==='play'||n==='pause');
   $('bDash').classList.toggle('on',n==='play'&&!!W&&!!W.player&&W.player.st.jets>0);
-  if(n!=='play')input.joy=null;
+  if(n!=='play'){input.joy=null;input.mouse=null}
+  if(n==='play'&&W)setMusic(W.Z.mus);else if(n!=='pause'&&n!=='settings')setMusic('menu');
 }
 let banTm=0;
 function banner(t,s,d){$('banT').textContent=t;$('banS').textContent=s||'';$('banner').classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>$('banner').classList.remove('on'),(d||2)*1000)}
-function viewOf(o){return Object.assign({},o,{x:0,y:0,a:0,s:1})}
+const toastQ=[];let toastOn=false;
+function toast(h,t){toastQ.push([h,t]);if(!toastOn)nextToast()}
+function nextToast(){const x=toastQ.shift();if(!x){toastOn=false;return}toastOn=true;$('toastH').textContent=x[0];$('toastT').textContent=x[1];$('toast').classList.add('on');
+  setTimeout(()=>{$('toast').classList.remove('on');setTimeout(nextToast,350)},2600)}
+function ach(id){
+  if(!save.ach)save.ach={};if(save.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;
+  save.ach[id]=Date.now();save.ad+=a.ad;persist();toast(T('Trophy unlocked · +{0} AD',a.ad),T(a.n));sfx('mate');
+}
+function viewOf(o){return Object.assign({},o,{x:0,y:0,a:0,s:1,_look:undefined,vx:0,vy:0,_noShadow:true})}
+function bossMid(n){return LANG==='en'?n.replace(/^The /,'the '):n}
 function drawThumb(canvas,o,pad){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
   let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));
   const k=Math.min(w,h)/2/ext*(pad||1);c.translate(w/2,h/2);c.scale(k,k);c.rotate(-Math.PI/2);drawOrg(c,viewOf(o),1.3,0);
 }
-function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':'#5ef2c2',cells:f.c.map(([q,r])=>({q,r})),parts:f.p.map(([type,cell,dir])=>({type,cell,dir})),fixedHp:true});layout(o);return o}
+function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':'#5ef2c2',cells:f.c.map(([q,r])=>({q,r})),parts:f.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir})),fixedHp:true});layout(o);return o}
 
 function toTitle(){
-  RUN=null;newWorld(0,null,true);show('title');
-  $('bLin').textContent='Lineage · '+save.ad+' AD';
+  RUN=null;newWorld(0,null,true);show('title');translateStatic();
+  $('bLin').textContent=T('Lineage');
+  const sr=save.run;
+  $('bCont2').hidden=!sr;$('bNew').classList.toggle('alt2',!!sr);
+  if(sr)$('bCont2').textContent=T('Continue run · depth {0}',sr.zi+1);
   const fl=$('fossils');fl.innerHTML='';
-  $('fosL').textContent=save.fossils.length?'Fossil record · '+save.runs+' runs':'Every run you finish leaves a fossil here.';
+  $('fosL').textContent=save.fossils.length?T('Fossil record · {0} runs · {1} AD',save.runs,save.ad):T('Every run you finish leaves a fossil here.');
   save.fossils.forEach(f=>{const d=document.createElement('div');d.className='fo';const cn=document.createElement('canvas');cn.width=cn.height=152;d.appendChild(cn);
-    const s=document.createElement('div');s.textContent=f.w?'Reached land':'Depth '+(f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
+    const s=document.createElement('div');s.textContent=f.w?T('Reached land'):T('Depth {0}',f.z+1);d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
 }
 function renderDiet(){
   const D=[
     {id:'herb',n:'Herbivore',m:'Filter mouth',d:'Graze on the plants that are everywhere. Safer, but you must run from hunters.'},
     {id:'carn',n:'Carnivore',m:'Jaw',d:'Bite other cells and eat the meat they drop. More DNA and more danger.'},
     {id:'omni',n:'Omnivore',m:'Proboscis',d:'Eat anything at 70% and drain HP from what you pierce.',lock:!lvl('omni')}];
-  $('dietList').innerHTML=D.map(x=>'<button class="card'+(x.lock?' lock':'')+'" data-d="'+x.id+'"'+(x.lock?' disabled':'')+'><span class="tag">'+(x.lock?'Lineage unlock':x.m)+'</span><b>'+x.n+'</b><small>'+x.d+'</small></button>').join('');
+  $('dietList').innerHTML=D.map(x=>'<button class="card'+(x.lock?' lock':'')+'" data-d="'+x.id+'"'+(x.lock?' disabled':'')+'><span class="tag">'+esc(x.lock?T('Lineage unlock'):T(x.m))+'</span><b>'+esc(T(x.n))+'</b><small>'+esc(T(x.d))+'</small></button>').join('');
 }
 $('dietList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)startRun(b.dataset.d)});
 
@@ -1181,14 +1557,38 @@ function startRun(diet){
   org.mut=RUN.mut;layout(org);org.hp=org.mhp;
   startZone(0,null);
 }
-function startZone(zi,mod){
+// ---------- run checkpoint ----------
+function saveRun(phase,extra){
+  if(!RUN)return;const o=RUN.org;
+  save.run=Object.assign({v:1,phase,zi:RUN.zi,dna:RUN.dna,kills:RUN.kills,diet:RUN.diet,mut:Object.assign({},RUN.mut),hand:RUN.hand.slice(),
+    c:o.cells.map(c=>[c.q,c.r]),p:o.parts.map(p=>[p.type,p.cell,p.dir]),hp:o.hp,mito:!!o.mitoUsed},extra||{});persist();
+}
+function resumeRun(){
+  const s=save.run;if(!s)return;
+  try{
+    const org=makeOrg({kind:'player',col:'#5ef2c2',cells:s.c.map(([q,r])=>({q,r})),parts:s.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir}))});
+    RUN={zi:s.zi,dna:s.dna,org,mut:s.mut||{},hand:(s.hand||[]).filter(h=>h.k==='cell'||PARTS[h.t]),kills:s.kills||0,diet:s.diet,sel:null};
+    org.mut=RUN.mut;org.mitoUsed=s.mito;layout(org);org.hp=Math.min(org.mhp,s.hp||org.mhp);
+    if(s.phase==='zone')startZone(s.zi,s.mod?MODS.find(m=>m.id===s.mod)||null:null,true);
+    else{newWorld(s.zi,null,true);
+      if(s.phase==='current'){RUN.curIds=s.cur;openCurrent(true)}
+      else{RUN.draft=s.draft||genDraft();RUN.shop=s.shop||genShop();RUN.drafted=!!s.drafted;RUN.picked=s.picked;openEvolve(true)}}
+  }catch(e){console.error(e);save.run=null;persist();toTitle()}
+}
+function startZone(zi,mod,resumed){
   RUN.zi=zi;newWorld(zi,mod,false);cam.x=W.player.x;cam.y=W.player.y;
-  show('play');banner(ZONES[zi].n,ZONES[zi].sub+(mod?' Current: '+mod.n.toLowerCase()+'.':''),2.8);
-  if(mod&&mod.mut){const m=randomMut();if(m){RUN.mut[m]=1;layout(RUN.org);setTimeout(()=>banner('Mutation: '+MUTS[m].n,MUTS[m].d,2.4),3000)}}
+  show('play');
+  const Z=ZONES[zi];banner(T(Z.n),T(Z.sub)+(mod?' '+T('Current: {0}.',T(mod.n)):''),2.8);
+  if(!resumed){
+    if(mod&&mod.mut){const m=randomMut();if(m){RUN.mut[m]=1;layout(RUN.org);setTimeout(()=>banner(T('Mutation: {0}',T(MUTS[m].n)),T(MUTS[m].d),2.4),3000)}}
+  }
+  saveRun('zone',{mod:mod?mod.id:null});
+  if(zi>=2)ach('depth3');if(zi===4)ach('abyss');
 }
 function zoneDone(){
   RUN.dna+=10;sfx('evolve');const P=RUN.org;P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
-  banner('Depth '+(RUN.zi+1)+' cleared','+10 DNA',1.2);setTimeout(openEvolve,900);
+  if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
+  banner(T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN)openEvolve()},900);
 }
 // ---------- evolve ----------
 function partPool(){return Object.keys(PARTS).filter(t=>{const l=PARTS[t].lock;return !l||lvl(l)})}
@@ -1209,40 +1609,42 @@ function genDraft(){
 function cellCost(){return 10+6*(RUN.org.cells.length+RUN.hand.filter(h=>h.k==='cell').length-1)}
 function genShop(){
   const pool=partPool(),items=[{k:'cell'}];const s=new Set();
-  while(items.length<4&&s.size<pool.length){const t=pick(pool);if(s.has(t))continue;s.add(t);items.push({k:'part',t,cost:PARTS[t].cost})}
+  while(items.length<5&&s.size<pool.length){const t=pick(pool);if(s.has(t))continue;s.add(t);items.push({k:'part',t,cost:PARTS[t].cost})}
   items.push({k:'heal',cost:8},{k:'reroll',cost:6});return items;
 }
-function openEvolve(){
-  RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop();RUN.sel=null;RUN.warned=false;
+function openEvolve(resumed){
+  if(!resumed){RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop()}
+  RUN.sel=null;RUN.warned=false;RUN.warnedD=false;
   show('evolve');$('evolve').scrollTop=0;
-  const nz=ZONES[RUN.zi+1];
-  $('evSub').textContent='Depth '+(RUN.zi+1)+' cleared. Next comes '+nz.n+'. Front is on the right.';
+  $('evSub').textContent=T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,T(ZONES[RUN.zi+1].n));
   renderEvolve();
 }
-function itemName(h){return h.k==='cell'?'Cell':PARTS[h.t].n}
+function itemName(h){return h.k==='cell'?T('Cell'):T(PARTS[h.t].n)}
+function evoChecks(){const o=RUN.org;if(o.cells.length>=10)ach('cells10');if(o.parts.length>=20)ach('parts20');if(RUN.dna>=250)ach('rich')}
 function renderEvolve(){
-  const o=RUN.org;layout(o);
+  const o=RUN.org;layout(o);evoChecks();
+  saveRun('evolve',{draft:RUN.draft,shop:RUN.shop,drafted:RUN.drafted,picked:RUN.picked});
   $('evDna').textContent=Math.floor(RUN.dna)+' DNA';
   const H=RUN.hand;
-  $('hand').innerHTML=H.length?H.map((h,i)=>'<button data-h="'+i+'" class="'+(RUN.sel===i?'sel':'')+'">'+esc(itemName(h))+'</button>').join(''):'<span class="none">Nothing to place. Draft or buy parts below.</span>';
+  $('hand').innerHTML=H.length?H.map((h,i)=>'<button data-h="'+i+'" class="'+(RUN.sel===i?'sel':'')+'">'+esc(itemName(h))+'</button>').join(''):'<span class="none">'+esc(T('Nothing to place. Draft or buy parts below.'))+'</span>';
   const st=o.st;
   const S=[['HP',Math.ceil(o.hp)+'/'+o.mhp],['Speed',Math.round(st.acc/3*Math.sqrt(o.s))],['Turning',st.turn.toFixed(1)],['Vision',Math.round(st.vision)],['Cells',o.cells.length],['Diet',dietName(o)]];
-  $('stats').innerHTML=S.map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('');
-  $('drL').textContent=RUN.drafted?'· picked':'· free, pick one';
+  $('stats').innerHTML=S.map(([a,b])=>'<div>'+esc(T(a))+'<b>'+esc(a==='Diet'?T(b):b)+'</b></div>').join('');
+  $('drL').textContent=RUN.drafted?T('· picked'):T('· free, pick one');
   $('draft').innerHTML=RUN.draft.map((d,i)=>{let tag,n,ds;
-    if(d.k==='mut'){tag='Mutation';n=MUTS[d.id].n;ds=MUTS[d.id].d}
-    else if(d.k==='part'){tag=PARTS[d.id].c;n=PARTS[d.id].n+(d.n>1?' ×2':'');ds=PARTS[d.id].d}
-    else{tag='Body';n=d.n>1?'Cell cluster ×2':'New cell';ds='More HP and more room for parts, but heavier.'}
-    const dis=RUN.drafted;return '<button class="card'+(dis&&RUN.picked!==i?' lock':'')+(dis&&RUN.picked===i?' sel':'')+'" data-dr="'+i+'"'+(dis?' disabled':'')+'><span class="tag">'+tag+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
+    if(d.k==='mut'){tag=T('Mutation');n=T(MUTS[d.id].n);ds=T(MUTS[d.id].d)}
+    else if(d.k==='part'){tag=T(PARTS[d.id].c);n=T(PARTS[d.id].n)+(d.n>1?' ×2':'');ds=T(PARTS[d.id].d)}
+    else{tag=T('Body');n=d.n>1?T('Cell cluster ×2'):T('New cell');ds=T('More HP and more room for parts, but heavier.')}
+    const dis=RUN.drafted;return '<button class="card'+(dis&&RUN.picked!==i?' lock':'')+(dis&&RUN.picked===i?' sel':'')+'" data-dr="'+i+'"'+(dis?' disabled':'')+'><span class="tag">'+esc(tag)+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
   $('shop').innerHTML=RUN.shop.map((s,i)=>{let n,ds,cost;
-    if(s.k==='cell'){n='Grow a cell';ds='+18 HP and new edges for parts.';cost=cellCost()}
-    else if(s.k==='part'){n=PARTS[s.t].n;ds=PARTS[s.t].d;cost=s.cost}
-    else if(s.k==='heal'){n='Mend';ds='Restore full HP.';cost=s.cost}
-    else{n='Reroll draft';ds='Three new draft choices.';cost=s.cost}
+    if(s.k==='cell'){n=T('Grow a cell');ds=T('+18 HP and new edges for parts.');cost=cellCost()}
+    else if(s.k==='part'){n=T(PARTS[s.t].n);ds=T(PARTS[s.t].d);cost=s.cost}
+    else if(s.k==='heal'){n=T('Mend');ds=T('Restore full HP.');cost=s.cost}
+    else{n=T('Reroll draft');ds=T('Three new draft choices.');cost=s.cost}
     const off=s.sold||RUN.dna<cost||(s.k==='heal'&&o.hp>=o.mhp)||(s.k==='reroll'&&RUN.drafted);
-    return '<button class="card'+(off?' lock':'')+'" data-sh="'+i+'"'+(off?' disabled':'')+'><span class="tag dna">'+(s.sold?'Bought':cost+' DNA')+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
+    return '<button class="card'+(off?' lock':'')+'" data-sh="'+i+'"'+(off?' disabled':'')+'><span class="tag dna">'+esc(s.sold?T('Bought'):cost+' DNA')+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
   const sel=RUN.sel!==null?H[RUN.sel]:null;
-  $('edHint').textContent=sel?'Tap a glowing slot to place: '+itemName(sel)+'.':H.length?'Pick something from your hand, then tap a slot. Tap a placed part to move it.':'Tap a placed part to pick it up and move it.';
+  $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel)):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
   $('warn').textContent='';
 }
 $('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;RUN.sel=RUN.sel===i?null:i;renderEvolve()});
@@ -1260,9 +1662,9 @@ $('shop').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(
   sfx('eat');renderEvolve()});
 $('bCont').addEventListener('click',()=>{
   const o=RUN.org;
-  if(!o.st.eat.plant&&!o.st.eat.meat&&!RUN.warned){RUN.warned=true;$('warn').textContent='Your organism has no mouth, so it can’t eat. Tap again to swim on anyway.';return}
-  if(!RUN.drafted&&!RUN.warnedD){RUN.warnedD=true;$('warn').textContent='You haven’t picked your free mutation draft. Tap again to skip it.';return}
-  RUN.warnedD=false;openCurrent()});
+  if(!o.st.eat.plant&&!o.st.eat.meat&&!RUN.warned){RUN.warned=true;$('warn').textContent=T('Your organism has no mouth, so it can’t eat. Tap again to swim on anyway.');return}
+  if(!RUN.drafted&&!RUN.warnedD){RUN.warnedD=true;$('warn').textContent=T('You haven’t picked your free mutation draft. Tap again to skip it.');return}
+  openCurrent()});
 // editor canvas
 const ed=$('ed'),ectx=ed.getContext('2d');let edSlots=[],edParts=[],edT=0;
 function drawEditor(dt){
@@ -1276,8 +1678,7 @@ function drawEditor(dt){
   hexes.forEach(hx=>{const p=hexPos(hx.q,hx.r);ext=Math.max(ext,Math.hypot(p.x-o.cx,p.y-o.cy)+R*1.4)});
   const k=Math.min(w*.5,h*.5-14)/ext,ox=w/2,oy=h/2-8;
   c.save();c.translate(ox,oy);c.scale(k,k);
-  // front marker
-  c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText('front ›',ext-R*.3,-ext*.82);
+  c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText(T('front ›'),ext-R*.3,-ext*.82);
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1/k*1.5;c.setLineDash([4/k,6/k]);c.beginPath();c.moveTo(-ext,0);c.lineTo(ext,0);c.stroke();c.setLineDash([]);
   drawOrg(c,viewOf(o),edT,0);
   edSlots=[];edParts=[];
@@ -1301,43 +1702,54 @@ ed.addEventListener('pointerdown',e=>{
   if(best){const p=o.parts.splice(best.i,1)[0];RUN.hand.push({k:'part',t:p.type});RUN.sel=RUN.hand.length-1;renderEvolve()}
 });
 // ---------- currents ----------
-function openCurrent(){
+function openCurrent(resumed){
   const nz=RUN.zi+1,Z=ZONES[nz];
-  $('curSub').textContent='Next comes '+Z.n+'. '+Z.sub;
+  $('curSub').textContent=T('Next comes {0}. {1}',T(Z.n),T(Z.sub));
   let opts;
-  if(Z.boss)opts=[{id:'trench',n:'Into the trench',d:'No more currents. Face the Leviathan.'}];
+  if(Z.boss)opts=[{id:'boss',n:T('Face {0}',bossMid(T(BOSSN[Z.boss]))),d:T('No currents here. Win the fight to go deeper.')}];
+  else if(resumed&&RUN.curIds)opts=RUN.curIds.map(id=>MODS.find(m=>m.id===id)).filter(Boolean);
   else{const a=pick(MODS);let b;do b=pick(MODS);while(b===a);opts=[a,b]}
-  RUN.curOpts=opts;
-  $('curList').innerHTML=opts.map((m,i)=>'<button class="card" data-c="'+i+'"><span class="tag">'+esc(Z.n)+'</span><b>'+esc(m.n)+'</b><small>'+esc(m.d)+'</small></button>').join('');
+  if(!opts.length)opts=[MODS[0],MODS[1]];
+  RUN.curOpts=opts;RUN.curIds=opts.map(m=>m.id);
+  $('curList').innerHTML=opts.map((m,i)=>'<button class="card" data-c="'+i+'"><span class="tag">'+esc(T(Z.n))+'</span><b>'+esc(m.id==='boss'?m.n:T(m.n))+'</b><small>'+esc(m.id==='boss'?m.d:T(m.d))+'</small></button>').join('');
+  saveRun('current',{cur:RUN.curIds});
   show('current');
 }
-$('curList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const m=RUN.curOpts[+b.dataset.c];startZone(RUN.zi+1,m.id==='trench'?null:m)});
+$('curList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const m=RUN.curOpts[+b.dataset.c];startZone(RUN.zi+1,m.id==='boss'?null:m)});
 // ---------- end ----------
 function endRun(win){
   if(!RUN||state==='over')return;
-  const zc=win?5:RUN.zi,ad=Math.max(3,Math.round(zc*12+RUN.kills+RUN.dna*.25+(win?80:0)));
-  save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?6:RUN.zi+1);
+  const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(3,Math.round(zc*12+RUN.kills+RUN.dna*.25+(win?80:0)));
+  save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save.run=null;
   save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills});
   save.fossils=save.fossils.slice(0,12);persist();
-  $('ovT').textContent=win?'Your lineage crawls onto land':'Your lineage ends';
-  $('ovS').textContent=win?'The Leviathan is dead. The shore is yours, and the next stage of life begins.':'Lost in '+ZONES[RUN.zi].n+'. The next generation will remember.';
-  $('ovStats').innerHTML=[['Depth reached',win?'5 of 5':(RUN.zi+1)+' of 5'],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].map(([a,b],i)=>'<div'+(i===5?' class="ad"':'')+'>'+a+'<b>'+b+'</b></div>').join('');
+  if(win){ach('leviathan');ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet])}
+  $('ovT').textContent=win?T('Your lineage crawls onto land'):T('Your lineage ends');
+  $('ovS').textContent=win?T('The Leviathan is dead. The shore is yours, and the next stage of life begins.'):T('Lost in {0}. The next generation will remember.',T(ZONES[RUN.zi].n));
+  $('ovStats').innerHTML=[['Depth reached',T('{0} of {1}',win?NZ:RUN.zi+1,NZ)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].map(([a,b],i)=>'<div'+(i===5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
   try{drawThumb($('ovC'),fossilOrg(save.fossils[0]),.9)}catch(e){}
   show('over');
 }
 function renderLineage(){
   $('linAd').textContent=save.ad+' AD';
   $('linList').innerHTML=META.map(m=>{const l=lvl(m.id),max=m.cost.length,done=l>=max,cost=done?0:m.cost[l],can=!done&&save.ad>=cost;
-    const lv=max>1?' (level '+l+' of '+max+')':'';
-    return '<button class="card'+(done?' sel':can?'':' lock')+'" data-m="'+m.id+'"'+(can?'':' disabled')+'><span class="tag dna">'+(done?'Owned':cost+' AD')+'</span><b>'+esc(m.n+lv)+'</b><small>'+esc(m.d)+'</small></button>'}).join('');
+    const lv=max>1?' '+T('(level {0} of {1})',l,max):'';
+    return '<button class="card'+(done?' sel':can?'':' lock')+'" data-m="'+m.id+'"'+(can?'':' disabled')+'><span class="tag dna">'+esc(done?T('Owned'):cost+' AD')+'</span><b>'+esc(T(m.n)+lv)+'</b><small>'+esc(T(m.d))+'</small></button>'}).join('');
 }
 $('linList').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=META.find(x=>x.id===b.dataset.m),l=lvl(m.id);
-  if(l>=m.cost.length||save.ad<m.cost[l])return;save.ad-=m.cost[l];save.up[m.id]=l+1;persist();sfx('evolve');renderLineage()});
+  if(l>=m.cost.length||save.ad<m.cost[l])return;save.ad-=m.cost[l];save.up[m.id]=l+1;persist();sfx('evolve');
+  if(META.every(x=>lvl(x.id)>=x.cost.length))ach('lineage');renderLineage()});
+function renderAch(){
+  const got=ACH.filter(a=>save.ach&&save.ach[a.id]).length;$('achN').textContent=got+' / '+ACH.length;
+  $('achList').innerHTML=ACH.map(a=>{const g=save.ach&&save.ach[a.id];return '<div class="card'+(g?' got':'')+'"><i>'+(g?'✓':'?')+'</i><div><b>'+esc(T(a.n))+'</b><small>'+esc(T(a.d))+'</small></div><span class="tag dna">+'+a.ad+' AD</span></div>'}).join('');
+}
 // ---------- buttons ----------
 $('bNew').onclick=()=>{unlockAudio();renderDiet();show('diet')};
-$('bDietBack').onclick=()=>show('title');
+$('bCont2').onclick=()=>{unlockAudio();resumeRun()};
+$('bDietBack').onclick=()=>toTitle();
 $('bLin').onclick=()=>{linBack='title';renderLineage();show('lineage')};
 $('bLinBack').onclick=()=>{if(linBack==='over')show('over');else toTitle()};
+$('bAch').onclick=()=>{renderAch();show('ach')};$('bAchBack').onclick=()=>show('title');
 $('bHow').onclick=()=>show('how');$('bHowBack').onclick=()=>show('title');
 $('bOvNew').onclick=()=>{renderDiet();show('diet')};
 $('bOvLin').onclick=()=>{linBack='over';renderLineage();show('lineage')};
@@ -1345,6 +1757,7 @@ $('bOvHome').onclick=toTitle;
 function pauseGame(){show('pause')}
 function resume(){show('play')}
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
+$('bAbandon').onclick=()=>endRun(false);
 // ---------- settings ----------
 const TGL=[
   ['bloom','Bloom and glow','Food, sparks, eyes and vents glow, and bright light blooms. Bioluminescence shows through dark water.'],
@@ -1356,41 +1769,45 @@ const TGL=[
   ['vignette','Vignette','Darkens the edges of the screen.'],
   ['hires','Full resolution','Sharper on high-density screens. Turn it off if the game stutters.'],
   ['shake','Screen shake','The screen shakes when you get hit.'],
-  ['sound','Sound','Little blips for eating, hits and evolving.'],
+  ['music','Music','Music that changes with each depth.'],
+  ['sound','Sound effects','Little blips for eating, hits and evolving.'],
   ['fps','Show FPS','A frame rate counter in the corner.']];
 const PDESC={low:'Flat and fast, for older phones. No glow, no giants, lower resolution.',standard:'Light rays, a layer of giant beings and a vignette.',high:'Adds bloom, detailed bodies, bubble wakes and a second layer of giants.',ultra:'Everything: strong bloom, three layers of giants, microbes and extra particles.',custom:'Custom mix. Pick a preset to reset.'};
 let setBack='title';
 function renderSettings(){
-  $('presets').innerHTML=['low','standard','high','ultra'].map(p=>'<button data-p="'+p+'" class="'+(G.preset===p?'on':'')+'">'+p[0].toUpperCase()+p.slice(1)+'</button>').join('');
-  $('presetD').textContent=PDESC[G.preset]||PDESC.custom;
-  $('toggles').innerHTML=TGL.map(([k,n,d])=>{const on=k==='sound'?!save.mute:!!G[k];
-    return '<button class="tg" role="switch" aria-checked="'+on+'" data-k="'+k+'"><span><b>'+n+'</b><small>'+d+'</small></span><i></i></button>'}).join('');
+  $('presets').innerHTML=['low','standard','high','ultra'].map(p=>'<button data-p="'+p+'" class="'+(G.preset===p?'on':'')+'">'+esc(T(p[0].toUpperCase()+p.slice(1)))+'</button>').join('');
+  $('presetD').textContent=T(PDESC[G.preset]||PDESC.custom);
+  $('toggles').innerHTML='<button class="tg" data-k="lang"><span><b>'+esc(T('Language'))+'</b><small>'+(LANG==='de'?'Deutsch':'English')+' · '+esc(T('tap to switch'))+'</small></span><i style="background:none;width:auto;height:auto;font-style:normal;font-weight:700" aria-hidden="true">'+(LANG==='de'?'DE':'EN')+'</i></button>'+
+    TGL.map(([k,n,d])=>{const on=k==='sound'?!save.mute:k==='music'?!!save.music:!!G[k];
+    return '<button class="tg" role="switch" aria-checked="'+on+'" data-k="'+k+'"><span><b>'+esc(T(n))+'</b><small>'+esc(T(d))+'</small></span><i></i></button>'}).join('');
 }
 function openSettings(from){setBack=from;renderSettings();show('settings');$('settings').scrollTop=0}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;Object.assign(G,GFX[b.dataset.p]);G.preset=b.dataset.p;persist();resize();renderSettings()});
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
-  if(k==='sound'){save.mute=!save.mute;if(!save.mute)unlockAudio()}
+  if(k==='lang'){LANG=LANG==='de'?'en':'de';save.lang=LANG;translateStatic()}
+  else if(k==='sound'){save.mute=!save.mute;if(!save.mute)unlockAudio()}
+  else if(k==='music'){save.music=save.music?0:1;if(save.music)unlockAudio()}
   else if(k==='shake'||k==='fps')G[k]=G[k]?0:1;
   else{G[k]=G[k]?0:(k==='beings'?2:1);G.preset='custom';if(k==='hires')resize()}
   persist();renderSettings()});
 $('bSet').onclick=()=>openSettings('title');
 $('bSetP').onclick=()=>openSettings('pause');
-$('bSetBack').onclick=()=>{if(setBack==='pause')show('pause');else show('title')};
-$('bAbandon').onclick=()=>endRun(false);
+$('bSetBack').onclick=()=>{if(setBack==='pause')show('pause');else toTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame()});
 // ---------- HUD ----------
 let hudT=0;
 function hud(){
   const P=W.player;if(!P)return;
-  $('hpF').style.width=Math.max(0,P.hp/P.mhp*100)+'%';$('hpT').textContent='HP '+Math.max(0,Math.ceil(P.hp))+' / '+P.mhp;
+  $('hpF').style.width=Math.max(0,P.hp/P.mhp*100)+'%';$('hpT').textContent=T('HP')+' '+Math.max(0,Math.ceil(P.hp))+' / '+P.mhp;
   const gf=$('grF');
-  if(W.Z.boss){gf.style.width='100%';gf.classList.add('full');$('grT').textContent='Slay the Leviathan';
-    $('bossBar').classList.add('on');$('bossF').style.width=Math.max(0,W.boss.hp/W.boss.mhp*100)+'%'}
+  if(W.Z.boss&&W.boss){gf.style.width='100%';gf.classList.add('full');const bn=T(BOSSN[W.boss.boss]);$('grT').textContent=T('Defeat {0}',bossMid(bn));
+    $('bossBar').classList.add('on');$('bossN').textContent=bn;$('bossF').style.width=Math.max(0,W.boss.hp/W.boss.mhp*100)+'%'}
   else{$('bossBar').classList.remove('on');const f=Math.min(1,W.biomass/W.goal);gf.style.width=f*100+'%';gf.classList.toggle('full',f>=1);
-    $('grT').textContent=f>=1?'Find your mate!':'Growth '+Math.floor(W.biomass)+' / '+W.goal}
-  $('zoneL').innerHTML=esc(W.Z.n)+' <span>· depth '+(W.zi+1)+' of 5</span>';
-  $('dnaL').innerHTML='<span class="dna">'+Math.floor(RUN.dna)+' DNA</span> · '+dietName(P)+' · '+RUN.kills+' kills';
+    $('grT').textContent=f>=1?T('Find your mate!'):T('Growth {0} / {1}',Math.floor(W.biomass),W.goal)}
+  $('zoneL').innerHTML=esc(T(W.Z.n))+' <span>· '+esc(T('depth {0} of {1}',W.zi+1,ZONES.length))+'</span>';
+  $('dnaL').innerHTML='<span class="dna">'+Math.floor(RUN.dna)+' DNA</span> · '+esc(T(dietName(P)))+' · '+esc(T(RUN.kills===1?'{0} kill':'{0} kills',RUN.kills));
   $('bDash').classList.toggle('cool',(P.dashT||0)>0);
+  if(RUN.dna>=250)ach('rich');
 }
 // ---------- loop ----------
 let last=0;
@@ -1405,7 +1822,7 @@ function frame(ts){
 }
 toTitle();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{jump:z=>startZone(z,null),get W(){return W},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone};
+window.__tp=location.protocol==='file:'&&{jump:z=>startZone(z,null),get W(){return W},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
