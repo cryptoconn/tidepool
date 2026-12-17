@@ -633,9 +633,9 @@ function buildBoss(type){
     o=makeOrg({kind:'boss',col:'#6fd6c8',ai:'colony',team:'boss',boss:type,cells:[]});
     for(let i=0;i<11;i++)o.cells.push({q:5-i,r:0});
     o.parts.push({type:'jaw',cell:0,dir:0},{type:'eye',cell:0,dir:1},{type:'eye',cell:0,dir:5});
-    for(let i=1;i<11;i++){if(i%2)o.parts.push({type:'stinger',cell:i,dir:1},{type:'stinger',cell:i,dir:5});else o.parts.push({type:'electro',cell:i,dir:i%4?2:4})}
+    for(let i=1;i<11;i++){if(i%2)o.parts.push({type:'stinger',cell:i,dir:1},{type:'stinger',cell:i,dir:5});else if(i<10)o.parts.push({type:'electro',cell:i,dir:i%4?2:4})}
     o.parts.push({type:'flagellum',cell:10,dir:3},{type:'flagellum',cell:10,dir:2},{type:'flagellum',cell:10,dir:4});
-    o.s=1.25;o.fixedHp=true;o.dmg=1.35;o.accMul=1.5;layout(o);o.mhp=o.hp=650;o._alpha=.92;
+    o.s=1.25;o.fixedHp=true;o.dmg=1.35;o.accMul=1.5;o.turnMul=.2;o.zapT=3.5;layout(o);o.mhp=o.hp=600;o._alpha=.92;
   }else if(type==='maw'){
     o=makeOrg({kind:'boss',col:'#3b2f5c',ai:'maw',team:'boss',boss:type});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1}];
@@ -645,7 +645,7 @@ function buildBoss(type){
     o=makeOrg({kind:'boss',col:'#e0457b',ai:'boss',team:'boss',boss:'leviathan'});
     o.cells=[{q:0,r:0},{q:1,r:0},{q:-1,r:0},{q:0,r:1},{q:0,r:-1},{q:1,r:-1},{q:-1,r:1},{q:-2,r:1},{q:-2,r:0}];
     [['jaw',0],['jaw',30],['jaw',-30],['spike',60],['spike',300],['spike',90],['spike',270],['spitter',45],['spitter',315],['electro',120],['electro',240],['shell',150],['shell',210],['flagellum',180],['flagellum',180],['flagellum',180],['eye',20],['eye',340]].forEach(([t,d])=>attach(o,t,d));
-    o.s=1.45;o.fixedHp=true;o.dmg=1.7;o.accMul=1.25;layout(o);o.mhp=o.hp=1000;
+    o.s=1.45;o.fixedHp=true;o.dmg=1.7;o.accMul=1.25;o.turnMul=.55;layout(o);o.mhp=o.hp=1000;
   }
   o.baseAcc=o.accMul;return o;
 }
@@ -738,7 +738,7 @@ function regenP(P,dt){
 function move(o,dt){
   const st=o.st;
   if(o.thr>0){
-    const d=angDiff(o.a,o.want),tr=st.turn*dt;o.a+=clamp(d,-tr,tr);
+    const d=angDiff(o.a,o.want),tr=st.turn*dt*(o.turnMul||1);o.a+=clamp(d,-tr,tr);
     const al=Math.max(.25,Math.cos(d));const acc=st.acc*o.thr*al*o.accMul*Math.sqrt(o.s);
     o.vx+=Math.cos(o.a)*acc*dt;o.vy+=Math.sin(o.a)*acc*dt;
   }
@@ -856,6 +856,12 @@ function think(o,dt){
 }
 function updBoss(dt){
   const b=W.boss;if(b.dead)return;const nm=T(BOSSN[b.boss]);
+  if(b.boss==='colony'){b.zapT-=dt;
+    if(b.zapT<.9){b.chg=(b.chg||0)-dt;if(b.chg<=0){b.chg=.15;b.parts.forEach((p,i)=>{if(p.type==='electro'){const w=b.wp[i];W.rings.push({x:w.tx,y:w.ty,r:45,life:.25,ml:.25,c:'#7fe9ff'})}})}}
+    if(b.zapT<=0){b.zapT=b.enr?2.4:3.2;const rad=75*b.s,hit=new Set();
+      b.parts.forEach((p,i)=>{if(p.type!=='electro')return;const w=b.wp[i];W.rings.push({x:w.x,y:w.y,r:rad,life:.4,ml:.4,c:'#7fe9ff'});
+        for(const t of W.orgs){if(t===b||t.dead||hit.has(t)||friendly(b,t))continue;if(Math.hypot(t.x-w.x,t.y-w.y)<rad+t.br0*t.s*.6){hit.add(t);hurt(t,14*b.dmg,b,t.x,t.y,false)}}});
+      sfx('zap')}}
   if(b.hp<b.mhp*.5){b.sumT=(b.sumT||3)-dt;if(b.sumT<=0){
     const k=b.boss==='colony'?['jelly',2,10]:b.boss==='maw'?['stalker',2,12]:['hunter',2,11];
     b.sumT=k[2];summon(k[0],b,k[1]);
@@ -969,7 +975,7 @@ function organs(dt){
       const w=o.wp[i];if(p.tm===undefined)p.tm=rand(0,1.5);p.tm-=dt;
       if(t==='poison'){if(p.tm<=0&&Math.hypot(o.vx,o.vy)>35){p.tm=.28;const big=o.mut.toxin?1.6:1;
           W.clouds.push({x:w.tx,y:w.ty,r:R*o.s*1.2*big,life:2.6,ml:2.6,owner:o,dps:8*dmgMul(o,'poison')})}}
-      else if(t==='electro'){if(p.tm<=0){p.tm=o.mut.capac?1.2:2.4;if(o===P||nearP)pulse(o,w)}}
+      else if(t==='electro'){if(o.boss==='colony')continue;if(p.tm<=0){p.tm=o.mut.capac?1.2:2.4;if(o===P||nearP)pulse(o,w)}}
       else if(t==='spitter'){if(p.tm<=0){const tg=aim(o,w);if(tg){p.tm=o.kind==='boss'?.8:1.1;fire(o,w,tg)}else p.tm=.2}}
     }}
 }
