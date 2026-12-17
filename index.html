@@ -101,7 +101,7 @@ button.card:active{transform:scale(.98)}
 
 <style>
 #title .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-#bCont2[hidden],#recyc[hidden]{display:none}#bNew.alt2{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+#bCont2[hidden],#recyc[hidden],#bReset[hidden]{display:none}#bReset.warn{background:#7a1f2b;color:#fff}#bNew.alt2{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 #title h1{font-size:clamp(56px,17vw,96px);letter-spacing:-1px;color:var(--lime);text-shadow:0 4px 0 #0b6b55,0 10px 30px #0008}
 #title .lede{font-size:18px;margin:4px 0 10px;color:#d6fff4;text-shadow:0 2px 6px #000a}
 #title .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -229,7 +229,7 @@ button.card:active{transform:scale(.98)}
   <div class="seg" id="presets"></div>
   <p id="presetD"></p>
   <div id="toggles"></div>
-  <div style="margin-top:14px"><button class="btn" id="bSetBack">Done</button></div>
+  <div style="margin-top:14px" class="stack"><button class="btn" id="bSetBack">Done</button><button class="btn alt" id="bReset">Reset progress</button></div>
 </div></div>
 
 <div id="pause" class="scr" style="background:rgba(2,16,24,.75)"><div class="wrap stack" style="margin-top:18vh">
@@ -369,41 +369,41 @@ const KINDS={
 };
 const PRED=['hunter','spiker','poisoner','zapper','spitter','giant','leech','jelly','tank','stalker','brood','crab','raptor','beetle','scorp','frog','stomper'];
 const META=[
-  {id:'omni',n:'Omnivore lineage',d:'Unlocks the omnivore start and adds Proboscis to the gene pool.',cost:[50]},
-  {id:'poison',n:'Poison gland',d:'Adds Poison gland to the gene pool.',cost:[30]},
-  {id:'ink',n:'Ink sac',d:'Adds Ink sac to the gene pool.',cost:[30]},
-  {id:'stinger',n:'Stinger',d:'Adds Stinger to the gene pool.',cost:[35]},
-  {id:'jet',n:'Jet vacuole',d:'Adds Jet vacuole (Dash) to the gene pool.',cost:[40]},
-  {id:'claw',n:'Pincer claw',d:'Adds Pincer claw to the gene pool.',cost:[45]},
-  {id:'spitter',n:'Spitter',d:'Adds Spitter to the gene pool.',cost:[50]},
-  {id:'electro',n:'Electro organ',d:'Adds Electro organ to the gene pool.',cost:[60]},
-  {id:'hardy',n:'Hardy genes',d:'+10 max HP per level.',cost:[25,50,90]},
-  {id:'rich',n:'Rich yolk',d:'Start each run with +15 DNA per level.',cost:[20,45]},
-  {id:'twin',n:'Twin cell',d:'Start each run with a second cell.',cost:[70]},
-  {id:'draft4',n:'Wide gene pool',d:'Mutation drafts offer 4 choices.',cost:[110]},
-  {id:'mito',n:'Ancestral mitosis',d:'Start every run with Mitosis.',cost:[140]},
+  {id:'omni',n:'Omnivore lineage',d:'Unlocks the omnivore start and adds Proboscis to the gene pool.',cost:[80]},
+  {id:'poison',n:'Poison gland',d:'Adds Poison gland to the gene pool.',cost:[50]},
+  {id:'ink',n:'Ink sac',d:'Adds Ink sac to the gene pool.',cost:[50]},
+  {id:'stinger',n:'Stinger',d:'Adds Stinger to the gene pool.',cost:[55]},
+  {id:'jet',n:'Jet vacuole',d:'Adds Jet vacuole (Dash) to the gene pool.',cost:[65]},
+  {id:'claw',n:'Pincer claw',d:'Adds Pincer claw to the gene pool.',cost:[70]},
+  {id:'spitter',n:'Spitter',d:'Adds Spitter to the gene pool.',cost:[80]},
+  {id:'electro',n:'Electro organ',d:'Adds Electro organ to the gene pool.',cost:[95]},
+  {id:'hardy',n:'Hardy genes',d:'+10 max HP per level.',cost:[40,80,145]},
+  {id:'rich',n:'Rich yolk',d:'Start each run with +15 DNA per level.',cost:[30,70]},
+  {id:'twin',n:'Twin cell',d:'Start each run with a second cell.',cost:[110]},
+  {id:'draft4',n:'Wide gene pool',d:'Mutation drafts offer 4 choices.',cost:[175]},
+  {id:'mito',n:'Ancestral mitosis',d:'Start every run with Mitosis.',cost:[225]},
 ];
 const ACH=[
-  {id:'first_kill',n:'First bite',d:'Kill another cell.',ad:10},
-  {id:'depth3',n:'Going down',d:'Reach depth 3.',ad:10},
-  {id:'abyss',n:'Into the dark',d:'Reach the Abyss.',ad:15},
-  {id:'colony',n:'Colony collapse',d:'Defeat the Drifting Colony.',ad:20},
-  {id:'maw',n:'Lights out',d:'Defeat the Lantern Maw.',ad:25},
-  {id:'leviathan',n:'Landfall',d:'Defeat the Leviathan.',ad:40},
-  {id:'herb_win',n:'Gentle giant',d:'Win a run that started as a herbivore.',ad:25},
-  {id:'carn_win',n:'Apex predator',d:'Win a run that started as a carnivore.',ad:25},
-  {id:'omni_win',n:'Eats everything',d:'Win a run that started as an omnivore.',ad:25},
-  {id:'cells10',n:'Colony of one',d:'Grow to 10 cells.',ad:15},
-  {id:'parts20',n:'Fully loaded',d:'Have 20 parts on your body at once.',ad:15},
-  {id:'golden',n:'Fool’s gold',d:'Catch a golden cell.',ad:10},
-  {id:'mitosis',n:'Second life',d:'Survive death with Mitosis.',ad:10},
-  {id:'pacifist',n:'Pacifist',d:'Clear a depth without killing anything.',ad:15},
-  {id:'rich',n:'Gene bank',d:'Hold 250 DNA at once.',ad:15},
-  {id:'kills100',n:'Food chain',d:'Get 100 kills in one run.',ad:20},
-  {id:'speedy',n:'Quick study',d:'Clear the Sunlit Shallows in under 75 seconds.',ad:15},
-  {id:'lineage',n:'Ancestral',d:'Buy every Lineage trait.',ad:30},
-  {id:'land',n:'First steps',d:'Walk on land.',ad:20},
-  {id:'colossus',n:'King of the hill',d:'Defeat the Colossus.',ad:50},
+  {id:'first_kill',n:'First bite',d:'Kill another cell.',ad:5},
+  {id:'depth3',n:'Going down',d:'Reach depth 3.',ad:5},
+  {id:'abyss',n:'Into the dark',d:'Reach the Abyss.',ad:10},
+  {id:'colony',n:'Colony collapse',d:'Defeat the Drifting Colony.',ad:10},
+  {id:'maw',n:'Lights out',d:'Defeat the Lantern Maw.',ad:10},
+  {id:'leviathan',n:'Landfall',d:'Defeat the Leviathan.',ad:20},
+  {id:'herb_win',n:'Gentle giant',d:'Win a run that started as a herbivore.',ad:10},
+  {id:'carn_win',n:'Apex predator',d:'Win a run that started as a carnivore.',ad:10},
+  {id:'omni_win',n:'Eats everything',d:'Win a run that started as an omnivore.',ad:10},
+  {id:'cells10',n:'Colony of one',d:'Grow to 10 cells.',ad:10},
+  {id:'parts20',n:'Fully loaded',d:'Have 20 parts on your body at once.',ad:10},
+  {id:'golden',n:'Fool’s gold',d:'Catch a golden cell.',ad:5},
+  {id:'mitosis',n:'Second life',d:'Survive death with Mitosis.',ad:5},
+  {id:'pacifist',n:'Pacifist',d:'Clear a depth without killing anything.',ad:10},
+  {id:'rich',n:'Gene bank',d:'Hold 250 DNA at once.',ad:10},
+  {id:'kills100',n:'Food chain',d:'Get 100 kills in one run.',ad:10},
+  {id:'speedy',n:'Quick study',d:'Clear the Sunlit Shallows in under 75 seconds.',ad:10},
+  {id:'lineage',n:'Ancestral',d:'Buy every Lineage trait.',ad:15},
+  {id:'land',n:'First steps',d:'Walk on land.',ad:10},
+  {id:'colossus',n:'King of the hill',d:'Defeat the Colossus.',ad:25},
 ];
 
 // ---------- save ----------
@@ -523,7 +523,7 @@ const DE={
 'Roguelite':'Roguelite','Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.':'Der Tod beendet den Lauf, aber du behältst die verdiente Ahnen-DNA. Gib sie für Merkmale der Ahnenreihe aus und verdiene mehr mit Trophäen.',
 'Each trophy also pays out ancestral DNA.':'Jede Trophäe bringt auch Ahnen-DNA.','Paused':'Pause','Resume':'Weiter','Settings':'Einstellungen','End this run':'Lauf beenden','Done':'Fertig',
 // dynamic UI
-'Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
+'Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
 'Graze on the plants that are everywhere. Safer, but you must run from hunters.':'Weide die Pflanzen ab, die überall wachsen. Sicherer, aber du musst vor Jägern fliehen.',
@@ -2186,7 +2186,7 @@ $('curList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');i
 // ---------- end ----------
 function endRun(win){
   if(!RUN||state==='over')return;
-  const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(3,Math.round(zc*12+RUN.kills+RUN.dna*.25+(win?80:0)));
+  const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(2,Math.round(zc*5+Math.min(RUN.kills,150)*.2+(win?50:0)));
   save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save.run=null;
   save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills});
   save.fossils=save.fossils.slice(0,12);persist();
@@ -2249,7 +2249,7 @@ function renderSettings(){
     TGL.map(([k,n,d])=>{const on=k==='sound'?!save.mute:k==='music'?!!save.music:!!G[k];
     return '<button class="tg" role="switch" aria-checked="'+on+'" data-k="'+k+'"><span><b>'+esc(T(n))+'</b><small>'+esc(T(d))+'</small></span><i></i></button>'}).join('');
 }
-function openSettings(from){setBack=from;renderSettings();show('settings');$('settings').scrollTop=0}
+let resetArm=0;function openSettings(from){setBack=from;resetArm=0;const rb=$('bReset');rb.hidden=from==='pause';rb.classList.remove('warn');rb.textContent=T('Reset progress');renderSettings();show('settings');$('settings').scrollTop=0}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;Object.assign(G,GFX[b.dataset.p]);G.preset=b.dataset.p;persist();resize();if(G.models){R3.failed=false;load3D()}renderSettings()});
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='lang'){LANG=LANG==='de'?'en':'de';save.lang=LANG;translateStatic()}
@@ -2260,6 +2260,8 @@ $('toggles').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
   persist();renderSettings()});
 $('bSet').onclick=()=>openSettings('title');
 $('bSetP').onclick=()=>openSettings('pause');
+$('bReset').onclick=()=>{const rb=$('bReset');if(Date.now()-resetArm>4000){resetArm=Date.now();rb.classList.add('warn');rb.textContent=T('Tap again to erase all progress');return}
+  Object.assign(save,{ad:0,up:{},fossils:[],runs:0,best:0,ach:{},run:null});persist();resetArm=0;rb.classList.remove('warn');rb.textContent=T('Reset progress');toast(T('Progress erased'),T('A fresh lineage begins.'))};
 $('bSetBack').onclick=()=>{if(setBack==='pause')show('pause');else toTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame()});
 // ---------- HUD ----------
