@@ -7,6 +7,7 @@ Play: https://cryptoconn.github.io/tidepool/
 - Drag anywhere to steer (or WASD / arrow keys, Space to dash)
 - Mutation drafts, a gene market and ocean currents between depths
 - Ancestral DNA and Lineage unlocks carry over between runs, plus a fossil record of past organisms
+- Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more
 - Works offline after the first visit; progress is stored in the browser
 
 `index.html` is the whole game in one file. `sw.js` caches it for offline play.
