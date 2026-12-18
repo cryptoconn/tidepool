@@ -108,6 +108,11 @@ button.card:active{transform:scale(.98)}
 #title .row .btn{font-size:16px;padding:8px 6px}
 #fossils{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
 #fossils .fo{flex:none;width:76px;text-align:center;font-size:12px;color:var(--mute)}
+#fossils .fo{cursor:pointer}#fossils .fo:active canvas{box-shadow:inset 0 0 0 2px #ffd166}
+#fosWrap{position:relative;background:radial-gradient(circle at 50% 45%,#0d5a6b,#052733 70%);border-radius:22px;box-shadow:inset 0 0 0 2px var(--line);margin-top:6px}
+#fosC{display:block;position:relative;z-index:1;width:100%;aspect-ratio:1/0.9;touch-action:none}#fosHint{position:absolute;left:12px;right:12px;bottom:8px;z-index:2;font-size:13px;color:#cfeee8;text-align:center;pointer-events:none}
+.fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:12px 0 4px}.fstats div{background:rgba(255,255,255,.06);border-radius:14px;padding:8px 10px;font-size:13px;color:var(--mute)}.fstats b{display:block;font-size:18px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:rgba(255,255,255,.08);border-radius:999px;padding:5px 11px;font-size:14px}.chip.mut{background:rgba(255,209,102,.16);color:#ffe3a3}
 #fossils canvas{width:76px;height:76px;border-radius:14px;background:rgba(0,0,0,.35);display:block}
 .lbl{font-size:14px;color:var(--mute);margin:6px 0 0}
 </style>
@@ -142,6 +147,7 @@ button.card:active{transform:scale(.98)}
 .sub{color:var(--mute);margin:-6px 0 14px}
 #edWrap{position:relative;background:radial-gradient(circle at 50% 45%,#0d5a6b,#052733 70%);border-radius:22px;box-shadow:inset 0 0 0 2px var(--line)}
 #ed{display:block;position:relative;z-index:1;width:100%;aspect-ratio:1/0.82;touch-action:none}#edHint{z-index:2}
+#edZoom{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:6px}#edZoom button{width:36px;height:36px;border-radius:12px;border:0;background:rgba(0,0,0,.35);color:#e8fbff;font:600 20px Fredoka,system-ui;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);cursor:pointer}#edZoom button:active{background:rgba(255,255,255,.18)}
 #edHint{position:absolute;left:12px;right:12px;bottom:8px;font-size:13px;color:#cfeee8;text-align:center;pointer-events:none}
 #hand{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #hand button{min-height:44px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px var(--line);font-weight:500}
@@ -156,7 +162,8 @@ button.card:active{transform:scale(.98)}
 <div id="evolve" class="scr dim"><div class="wrap evo">
   <div class="hd"><h2>Evolve</h2><div class="dna" id="evDna"></div></div>
   <p class="sub" id="evSub"></p>
-  <div id="edWrap"><canvas id="ed"></canvas><div id="edHint"></div></div>
+  <div id="edWrap"><canvas id="ed"></canvas><div id="edZoom"><button data-z="+" aria-label="Zoom in">+</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div><div id="edHint"></div></div>
+  <button class="btn alt" id="bSwap" hidden style="margin:10px 0 0;min-height:44px;font-size:16px"></button>
   <div id="hand"></div>
   <button class="btn alt" id="recyc" hidden style="margin:-2px 0 12px;min-height:44px;font-size:16px"></button>
   <div id="stats"></div>
@@ -166,6 +173,18 @@ button.card:active{transform:scale(.98)}
   <div id="shop" class="cards"></div>
   <p id="warn"></p>
   <button class="btn" id="bCont">Swim on</button>
+</div></div>
+
+<div id="fossil" class="scr dim"><div class="wrap">
+  <div class="hd"><h2 id="fosT"></h2></div>
+  <p class="sub" id="fosSub"></p>
+  <div id="fosWrap"><canvas id="fosC"></canvas><div id="fosHint"></div></div>
+  <div id="fosStats" class="fstats"></div>
+  <h3>Body parts</h3>
+  <div id="fosParts" class="chips"></div>
+  <h3 id="fosMutH">Mutations</h3>
+  <div id="fosMuts" class="chips"></div>
+  <button class="btn" id="bFosBack" style="margin-top:18px">Back</button>
 </div></div>
 
 <div id="current" class="scr dim"><div class="wrap">
@@ -583,6 +602,7 @@ const DE={
 'Each trophy also pays out ancestral DNA.':'Jede Trophäe bringt auch Ahnen-DNA.','Paused':'Pause','Resume':'Weiter','Settings':'Einstellungen','End this run':'Lauf beenden','Done':'Fertig',
 // dynamic UI
 'Coral Gardens':'Korallengärten','A maze of coral. Eels hide between the branches.':'Ein Labyrinth aus Korallen. Zwischen den Ästen lauern Aale.','Brine Pools':'Salzlaken','Lakes of poisonous brine sit on the sea floor. Don’t linger in them.':'Seen aus giftiger Sole liegen auf dem Meeresgrund. Bleib nicht darin.','Whale Fall':'Walfall','A giant carcass feeds the deep. Scavengers fight over every scrap.':'Ein riesiger Kadaver nährt die Tiefe. Aasfresser kämpfen um jeden Bissen.','Salt Marsh':'Salzmarsch','Reeds and mud. Frogs spit from the shallows.':'Schilf und Schlamm. Frösche spucken aus den Pfützen.','Hive Mound':'Bauhügel','The ground hums. Thousands of legs answer to one queen.':'Der Boden summt. Tausende Beine gehorchen einer Königin.','Red Badlands':'Rote Ödnis','Dry red rock and long sightlines. Nowhere to hide.':'Trockener roter Fels und weite Sicht. Nirgends ein Versteck.','Tar Pits':'Teergruben','Black tar pools grab at your legs. Something huge hunts here.':'Schwarze Teerlachen kleben an den Beinen. Etwas Riesiges jagt hier.','Frost Steppe':'Froststeppe','Snow and ice. Ice is slippery, and the packs are hungry.':'Schnee und Eis. Eis ist rutschig, und die Rudel sind hungrig.','Cliff Edge':'Klippenrand','High rocks and strong gusts. The sky is close.':'Hohe Felsen und starke Böen. Der Himmel ist nah.','Updraft Cliffs':'Aufwindklippen','Your first flight. Warm air rises in the bright rings.':'Dein erster Flug. In den hellen Ringen steigt warme Luft auf.','Canopy Heights':'Kronendach','Above the treetops. Bats and darters nest in the leaves.':'Über den Baumkronen. Fledermäuse und Flitzer nisten im Laub.','Cloud Sea':'Wolkenmeer','Thick white fog. You won’t see them coming.':'Dichter weißer Nebel. Du siehst sie nicht kommen.','Roc’s Eyrie':'Horst des Roch','A nest the size of a hill. Its owner is coming home.':'Ein Nest so groß wie ein Hügel. Sein Besitzer kommt nach Hause.','Thermal Spires':'Thermiktürme','Stone spires and strong updrafts. Ride them to outrun hunters.':'Steintürme und starke Aufwinde. Nutze sie, um Jägern zu entkommen.','Storm Front':'Sturmfront','Wind and lightning. Get out of the white rings before they strike.':'Wind und Blitze. Raus aus den weißen Ringen, bevor es einschlägt.','Thunderhead':'Gewitterturm','The clouds crackle. A great bird rules this storm.':'Die Wolken knistern. Ein großer Vogel beherrscht diesen Sturm.','Floating Isles':'Schwebende Inseln','Islands drift in open air. Hunters wait behind them.':'Inseln treiben in der offenen Luft. Dahinter warten Jäger.','Aurora Heights':'Polarlichthöhen','Night, high up. Green light ripples overhead.':'Nacht, hoch oben. Grünes Licht wogt über dir.','Eye of the Storm':'Auge des Sturms','The final fight. Something long and winged circles the storm.':'Der letzte Kampf. Etwas Langes mit Flügeln umkreist den Sturm.','The Hive Queen':'Die Stockkönigin','The Tyrant':'Der Tyrann','The Roc':'Der Roch','The Thunderbird':'Der Donnervogel','The Sky Serpent':'Die Himmelsschlange','Calm skies':'Ruhiger Himmel','Seed storm':'Samensturm','Twice the floating seeds. 10% less DNA.':'Doppelt so viele schwebende Samen. 10 % weniger DNA.','Migration':'Vogelzug','Few seeds but big flocks to hunt. 15% more DNA.':'Wenig Samen, aber große Schwärme zum Jagen. 15 % mehr DNA.','Hunting season':'Jagdsaison','Overcast':'Bewölkt','Strange pollen':'Seltsamer Pollen','Gnat cloud':'Mückenwolke','Clouds of tiny biters roam. 25% more DNA.':'Wolken winziger Beißer ziehen umher. 25 % mehr DNA.','Golden creatures show up more often. More predators too.':'Goldene Wesen tauchen öfter auf. Aber auch mehr Räuber.','Beak':'Schnabel','A hard beak. Eats meat and bites hard.':'Ein harter Schnabel. Frisst Fleisch und beißt kräftig zu.','Air sac':'Luftsack','Lift in the sky: more thrust, and winds push you less. +6 HP.':'Auftrieb in der Luft: mehr Schub, und Wind schiebt dich weniger. +6 LP.','Tail fan':'Schwanzfächer','Much sharper turning in the sky, plus a little thrust.':'Viel engere Kurven in der Luft, dazu etwas Schub.','Hollow bones':'Hohle Knochen','Wings push 30% harder.':'Flügel schieben 30 % stärker.','Wind rider':'Windreiter','Winds push you half as much, and updrafts boost you more.':'Wind schiebt dich nur halb so stark, und Aufwinde beschleunigen dich mehr.','Regicide':'Königsmord','Defeat the Hive Queen.':'Besiege die Stockkönigin.','Bigger teeth':'Größere Zähne','Defeat the Tyrant.':'Besiege den Tyrannen.','Take flight':'Abheben','Reach the sky.':'Erreiche den Himmel.','Ruffled feathers':'Zerzauste Federn','Defeat the Roc.':'Besiege den Roch.','Lightning rod':'Blitzableiter','Defeat the Thunderbird.':'Besiege den Donnervogel.','Master of the skies':'Herr der Lüfte','Defeat the Sky Serpent.':'Besiege die Himmelsschlange.','sky stage {0} of {1}':'Himmels-Abschnitt {0} von {1}','Continue run · sky stage {0}':'Lauf fortsetzen · Himmels-Abschnitt {0}','Sky stage {0}':'Himmels-Abschnitt {0}','Ruled the sky':'Herrscher der Lüfte','Skyfall!':'Abflug!','Your lineage takes to the air.':'Deine Linie erhebt sich in die Luft.','You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.':'Du bist in der Luft! Beine helfen hier oben kaum. Für jedes Bein bekommst du einen Gratis-Flügel. Setze sie ein und verkaufe Teile, die du nicht mehr brauchst.','Fly on':'Weiterfliegen','Your organism has no mouth, so it can’t eat. Tap again to fly on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzufliegen.','The final fight. Win it to rule the sky.':'Der letzte Kampf. Gewinne ihn, um die Lüfte zu beherrschen.','No winds here. Win the fight to rise higher.':'Hier gibt es keine Winde. Gewinne den Kampf, um höher zu steigen.','No paths here. Win the fight to take to the sky.':'Hier gibt es keine Wege. Gewinne den Kampf, um in die Lüfte aufzusteigen.','No paths here. Win the fight to go on.':'Hier gibt es keine Wege. Gewinne den Kampf, um weiterzukommen.','Choose a wind':'Wähle einen Wind','Wind: {0}.':'Wind: {0}.','Path: {0}.':'Weg: {0}.','Your lineage rules the sky':'Deine Linie beherrscht die Lüfte','The Sky Serpent has fallen. Your kind rules the sea, the land and the sky.':'Die Himmelsschlange ist gefallen. Deine Art beherrscht Meer, Land und Himmel.','The Tyrant roars!':'Der Tyrann brüllt!','The Roc dives!':'Der Roch stößt herab!','The Sky Serpent coils!':'Die Himmelsschlange zieht sich zusammen!','The Thunderbird calls the storm!':'Der Donnervogel ruft den Sturm!','Get out of the white rings.':'Raus aus den weißen Ringen.',
+'Swap {0} water parts for legs':'{0} Wasserteile gegen Beine tauschen','Swap {0} legs and water parts for wings':'{0} Beine und Wasserteile gegen Flügel tauschen','Place {0} free legs':'{0} Gratis-Beine anbringen','Place {0} free wings':'{0} Gratis-Flügel anbringen','Swapped':'Getauscht','{0} replaced':'{0} ersetzt','{0} sold':'{0} verkauft','{0} placed':'{0} angebracht','Drag to turn it around, pinch or scroll to zoom.':'Zum Drehen ziehen, zum Zoomen mit zwei Fingern ziehen oder scrollen.','Pinch or scroll to zoom.':'Zum Zoomen mit zwei Fingern ziehen oder scrollen.','This lineage beat the Sky Serpent.':'Diese Linie hat die Himmelsschlange besiegt.','Died in {0}.':'Gestorben in: {0}.','Date':'Datum','Body parts':'Körperteile',
 'Drag to turn it around.':'Zum Drehen ziehen.','Continue run · land stage {0}':'Lauf fortsetzen · Land-Abschnitt {0}','Land stage {0}':'Land-Abschnitt {0}','Stage {0} cleared':'Abschnitt {0} geschafft','Stage {0} cleared. Next comes {1}. Front is on the right.':'Abschnitt {0} geschafft. Als Nächstes: {1}. Vorne ist rechts.','Walk on':'Weiterlaufen','Your organism has no mouth, so it can’t eat. Tap again to walk on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzulaufen.','No paths here. Win the fight to rule the land.':'Hier gibt es keine Wege. Gewinne den Kampf, um das Land zu beherrschen.','land stage {0} of {1}':'Land-Abschnitt {0} von {1}','Reached':'Erreicht','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
@@ -627,7 +647,7 @@ const DE={
 // land
 'Sea, land and sky':'Meer, Land und Himmel','Ten depths in the sea, ten stages on land and ten in the sky, each with three bosses. Beat the Leviathan and your lineage crawls onto land, where legs replace flagella. Beat the Colossus and it takes to the sky, where wings do the work. The Sky Serpent waits at the very end. Your run is saved at the start of every stage, so you can continue it later.':'Zehn Tiefen im Meer, zehn Abschnitte an Land und zehn in der Luft, jeweils mit drei Bossen. Besiege den Leviathan, und deine Linie kriecht an Land, wo Beine die Geißeln ersetzen. Besiege den Koloss, und sie erhebt sich in die Luft, wo Flügel die Arbeit machen. Ganz am Ende wartet die Himmelsschlange. Dein Lauf wird zu Beginn jedes Abschnitts gespeichert, damit du ihn später fortsetzen kannst.',
 'Choose a path':'Wähle einen Weg','Landfall!':'Landgang!','Your lineage crawls out of the sea.':'Deine Linie kriecht aus dem Meer.',
-'You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every flagellum you had, at least four. Place them, and sell water parts you no longer need.':'Du hast es an Land geschafft! Geißeln, Wimpern, Flossen und Düsen helfen hier kaum. Für jede Geißel bekommst du ein Gratis-Bein, mindestens vier. Setze sie ein und verkaufe Wasserteile, die du nicht mehr brauchst.',
+'You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every water movement part you had, at least four. Place them, and sell water parts you no longer need.':'Du hast es an Land geschafft! Geißeln, Wimpern, Flossen und Düsen helfen hier kaum. Für jedes Schwimmteil bekommst du ein Gratis-Bein, mindestens vier. Setze sie ein und verkaufe Wasserteile, die du nicht mehr brauchst.',
 'Sell {0} for {1} DNA':'{0} für {1} DNA verkaufen','Ruled the land':'Herrscher an Land','Your lineage rules the land':'Deine Linie beherrscht das Land',
 'The Colossus has fallen. Your kind rules the land, and the next stage of life begins.':'Der Koloss ist gefallen. Deine Art beherrscht das Land, und die nächste Stufe des Lebens beginnt.',
 'The Colossus charges!':'Der Koloss stürmt los!','The Colossus':'Der Koloss',
@@ -2037,7 +2057,36 @@ function buildMeshes3D(T){
   add('plant',new X.IcosahedronGeometry(1,1),std(0x69d14f,{emissive:0x2f8a1a,emissiveIntensity:.55,roughness:.6}),900);
   add('meat',new X.DodecahedronGeometry(1,0),std(0xc8344a,{roughness:.5}),400);
   add('proj',sph(1,10,8),std(0xffd23f,{emissive:0xffb000,emissiveIntensity:2.2}),300,{shadow:false});
-  add('cloud',sph(1,16,12),std(0xb4f03c,{transparent:true,opacity:.22,depthWrite:false,emissive:0x5a8a10,emissiveIntensity:.5}),300,{shadow:false,order:4});
+  // poison: animated toxic smoke drawn with a noise shader on soft sprites
+  R3.cloudU=R3.cloudU||{uT:{value:0}};
+  const cloudMat=new X.ShaderMaterial({uniforms:R3.cloudU,transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 vUv;varying vec3 vD;void main(){vUv=uv;
+      #ifdef USE_INSTANCING_COLOR
+      vD=instanceColor;
+      #else
+      vD=vec3(1.,.5,1.);
+      #endif
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform float uT;varying vec2 vUv;varying vec3 vD;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+      void main(){vec2 p=vUv*2.-1.;float r=length(p);if(r>1.)discard;
+        float s=vD.g*37.,t=uT*.35+vD.g*10.;
+        float ang=atan(p.y,p.x)+(1.-r)*2.2*sin(t*.8+s);vec2 q=vec2(cos(ang),sin(ang))*r;
+        float a1=fbm(q*2.1+vec2(s,s*.7)+vec2(t*.5,-t*.35));
+        float a2=fbm(q*4.6-vec2(t*.8,t*.25)+s);
+        float edge=smoothstep(1.,.2+.45*a1,r);
+        float dens=edge*(.45+.9*a1)*(.65+.6*a2);
+        float life=vD.r,fade=smoothstep(0.,.4,life)*(.55+.45*smoothstep(1.,.75,life));
+        float a=clamp(dens*fade*vD.b*.8,0.,.92);
+        vec3 col=mix(vec3(.10,.24,.03),vec3(.42,.85,.10),smoothstep(.3,.78,a1));
+        col=mix(col,vec3(1.1,1.5,.55),smoothstep(.6,.88,a2)*.75*fade);
+        vec2 g=q*7.+vec2(0.,t*1.6);vec2 gi=floor(g),gf=fract(g)-.5;float hb=h(gi+s);
+        float bub=step(.88,hb)*smoothstep(.16,.04,length(gf+vec2(h(gi*1.3)-.5,h(gi*2.1)-.5)*.5))*edge;
+        col+=vec3(1.2,1.6,.6)*bub;a=max(a,bub*.85*fade);
+        gl_FragColor=vec4(col,a);}`});
+  add('cloud',new X.PlaneGeometry(2,2),cloudMat,600,{col:1,shadow:false,order:4});
   add('ink3',sph(1,16,12),std(0x1e1832,{transparent:true,opacity:.55,depthWrite:false}),80,{shadow:false,order:4});
   add('ring',new X.TorusGeometry(1,.035,6,48),new X.MeshBasicMaterial({color:0xffffff,transparent:true,blending:X.AdditiveBlending,depthWrite:false}),120,{col:1,shadow:false,order:5});
   const vr=new X.CylinderGeometry(.32,1,1,18,1,true);vr.rotateX(Math.PI/2);add('vent',vr,std(0x2a1c1e,{roughness:.9,side:X.DoubleSide}),30);
@@ -2184,7 +2233,10 @@ function render3D(){
   // world objects
   for(const f of W.food){if(!inView(f.x,f.y,12))continue;const sc=f.t==='meat'?f.r*Math.min(1,f.life/3):f.r;put(f.t==='plant'?'plant':'meat',null,Lm(f.x,-f.y,Math.sin(f.ph*2)*2,f.ph*.3,f.ph*.5,0,sc))}
   for(const p of W.proj)if(inView(p.x,p.y,10))put('proj',null,Lm(p.x,-p.y,0,0,0,0,p.r));
-  for(const c of W.clouds){if(!inView(c.x,c.y,c.r*1.4))continue;const f=c.life/c.ml,r=c.r*(1.4-.4*f);put('cloud',null,Lm(c.x,-c.y,0,0,0,0,r,r,r*.5))}
+  R3.cloudU.uT.value=tm;
+  for(const c of W.clouds){if(!inView(c.x,c.y,c.r*1.6))continue;if(c.sd===undefined)c.sd=Math.random();const f=c.life/c.ml,r=c.r*(1.55-.5*f),rot=c.sd*TAU+tm*.25*(c.sd>.5?1:-1);
+    R3.c.setRGB(f,c.sd,.8);put('cloud',null,Lm(c.x,-c.y,-R*.35,0,0,rot,r*1.08,r*1.08,1),R3.c);
+    R3.c.setRGB(f,(c.sd+.37)%1,.6);put('cloud',null,Lm(c.x,-c.y,R*.7,0,0,-rot*1.3,r*.82,r*.82,1),R3.c)}
   for(const k of W.inks){if(!inView(k.x,k.y,k.r*1.4))continue;const f=k.life/k.ml,r=k.r*(1.25-.25*f);put('ink3',null,Lm(k.x,-k.y,8,0,0,0,r,r,r*.45))}
   const flashes=[];
   for(const r of W.rings){if(!inView(r.x,r.y,r.r))continue;const k=1-r.life/r.ml,rr=r.r*(.3+.7*k);R3.c.set(r.c).multiplyScalar(1.6*(1-k));put('ring',null,Lm(r.x,-r.y,4,0,0,0,rr,rr,rr),R3.c);if(r.c==='#7fe9ff'&&r.r>50)flashes.push(r)}
@@ -2258,14 +2310,14 @@ function rotEd3(dx,dy){
   E3.qa.setFromAxisAngle(E3.ax.set(0,1,0),dx*.011);E3.qb.setFromAxisAngle(E3.ax.set(1,0,0),dy*.011);
   q.premultiply(E3.qa).premultiply(E3.qb).normalize();E3.rel=0;
 }
-function renderEd3D(o,w,h,d,k,oy,tm,dt,dragging){
-  if(!E3.ready)return;E3.el.style.display='block';
+function renderEd3D(o,w,h,d,k,oy,tm,dt,dragging,ox,host,before){
+  if(!E3.ready)return;if(host&&E3.el.parentNode!==host)host.insertBefore(E3.el,before);E3.el.style.display='block';if(ox===undefined)ox=w/2;
   if(E3.w!==w||E3.h!==h||E3.pr!==d){E3.w=w;E3.h=h;E3.pr=d;E3.ren.setPixelRatio(d);E3.ren.setSize(w,h,false);E3.camera.aspect=w/h;E3.camera.updateProjectionMatrix()}
   // snap back to the default view shortly after the finger lets go
   const q=E3.grp.quaternion;
   if(!dragging&&q.w<.99999999){E3.rel=(E3.rel||0)+dt;if(E3.rel>.25){q.slerp(E3.id,1-Math.exp(-dt*8));if(ed3Angle()<.003)q.identity()}}
-  const fov=E3.camera.fov*Math.PI/360,dist=(h/2/k)/Math.tan(fov),ty=-(h/2-oy)/k;
-  E3.camera.position.set(0,ty,dist);E3.camera.lookAt(0,ty,0);E3.camera.near=dist*.2;E3.camera.far=dist*4;E3.camera.updateProjectionMatrix();
+  const fov=E3.camera.fov*Math.PI/360,dist=(h/2/k)/Math.tan(fov),ty=-(h/2-oy)/k,tx=(w/2-ox)/k;
+  E3.camera.position.set(tx,ty,dist);E3.camera.lookAt(tx,ty,0);E3.camera.near=dist*.2;E3.camera.far=dist*4;E3.camera.updateProjectionMatrix();
   const saved=R3.M;R3.M=E3.M;for(const m of E3.list)m.count=0;
   try{addOrg3(o,tm,null,null)}finally{R3.M=saved}
   for(const m of E3.list)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
@@ -2303,7 +2355,7 @@ function obs3D(){
 
 // ---------- screens ----------
 let state='title',linBack='title';
-const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings','ach'];
+const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings','ach','fossil'];
 function show(n){
   state=n;for(const s of SCR)$(s).classList.toggle('on',s===n);
   $('hud').classList.toggle('on',n==='play'||n==='pause');
@@ -2341,8 +2393,36 @@ function toTitle(){
   const fl=$('fossils');fl.innerHTML='';
   $('fosL').textContent=save.fossils.length?T('Fossil record · {0} runs · {1} AD',save.runs,save.ad):T('Every run you finish leaves a fossil here.');
   save.fossils.forEach(f=>{const d=document.createElement('div');d.className='fo';const cn=document.createElement('canvas');cn.width=cn.height=152;d.appendChild(cn);
-    const s=document.createElement('div');const fr=realmOf(f.z);s.textContent=f.w?T('Ruled the sky'):f.lw?T('Ruled the land'):T(fr==='sky'?'Sky stage {0}':fr==='land'?'Land stage {0}':'Depth {0}',stageN(f.z));d.appendChild(s);fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
+    const s=document.createElement('div');const fr=realmOf(f.z);s.textContent=f.w?T('Ruled the sky'):f.lw?T('Ruled the land'):T(fr==='sky'?'Sky stage {0}':fr==='land'?'Land stage {0}':'Depth {0}',stageN(f.z));d.appendChild(s);d.dataset.fi=fl.children.length;fl.appendChild(d);try{drawThumb(cn,fossilOrg(f),.95)}catch(e){}});
 }
+// ---------- fossil detail ----------
+let FOS=null;const fosC=$('fosC'),fctx=fosC.getContext('2d');let fosDrag=null;
+function fossilLabel(f){const fr=realmOf(f.z);return f.w?T('Ruled the sky'):f.lw?T('Ruled the land'):T(fr==='sky'?'Sky stage {0}':fr==='land'?'Land stage {0}':'Depth {0}',stageN(f.z))}
+function openFossil(i){const f=save.fossils[i];if(!f)return;const o=fossilOrg(f);const fr=realmOf(Math.min(f.z,ZONES.length-1));o.land=fr==='land';o.sky=fr==='sky';layout(o);FOS={f,o,t:0};
+  if(E3.ready)E3.grp.quaternion.identity();
+  $('fosT').textContent=fossilLabel(f);
+  const zn=ZONES[Math.min(f.z,ZONES.length-1)];
+  $('fosSub').textContent=f.w?T('This lineage beat the Sky Serpent.'):T('Died in {0}.',T(zn.n));
+  const cnt={};f.p.forEach(([t])=>{if(PARTS[t])cnt[t]=(cnt[t]||0)+1});
+  const S=[['Cells',f.c.length],['Parts',f.p.length],['Kills',f.k||0]];
+  if(f.d)S.push(['Diet',T({herb:'Herbivore',carn:'Carnivore',omni:'Omnivore'}[f.d]||f.d)]);
+  if(f.t)S.push(['Date',new Date(f.t).toLocaleDateString(LANG==='de'?'de-DE':'en-GB')]);
+  $('fosStats').innerHTML=S.map(([a,b])=>'<div>'+esc(T(a))+'<b>'+esc(String(b))+'</b></div>').join('');
+  $('fosParts').innerHTML=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(t=>'<span class="chip">'+esc(T(PARTS[t].n))+(cnt[t]>1?' ×'+cnt[t]:'')+'</span>').join('');
+  const m=(f.m||[]).filter(k=>MUTS[k]);$('fosMutH').hidden=!m.length;$('fosMuts').innerHTML=m.map(k=>'<span class="chip mut">'+esc(T(MUTS[k].n))+'</span>').join('');
+  $('fosHint').textContent=is3D()?T('Drag to turn it around.'):'';
+  show('fossil');$('fossil').scrollTop=0}
+function drawFossil(dt){if(!FOS)return;FOS.t+=dt;const w=fosC.clientWidth,h=fosC.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return;
+  if(fosC.width!==Math.round(w*d)||fosC.height!==Math.round(h*d)){fosC.width=Math.round(w*d);fosC.height=Math.round(h*d)}
+  const c=fctx,o=FOS.o;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  let ext=R*2;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));const k=Math.min(w*.5,h*.5)/ext*.92,ox=w/2,oy=h/2;
+  if(is3D()){if(!E3.ready)initEd3D($('fosWrap'),fosC);renderEd3D(viewOf(o),w,h,d,k,oy,FOS.t,dt,!!(fosDrag&&fosDrag.moved),ox,$('fosWrap'),fosC)}
+  else{hideEd3();c.save();c.translate(ox,oy);c.scale(k,k);drawOrg(c,viewOf(o),FOS.t,0);c.restore()}}
+$('fossils').addEventListener('click',e=>{const d=e.target.closest('[data-fi]');if(d)openFossil(+d.dataset.fi)});
+$('bFosBack').addEventListener('click',()=>{FOS=null;hideEd3();show('title')});
+fosC.addEventListener('pointerdown',e=>{try{fosC.setPointerCapture(e.pointerId)}catch(_){}fosDrag={id:e.pointerId,lx:e.clientX,ly:e.clientY,x:e.clientX,y:e.clientY,moved:false}});
+fosC.addEventListener('pointermove',e=>{const g=fosDrag;if(!g||g.id!==e.pointerId)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>6)g.moved=true;if(g.moved&&is3D())rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
+const fosUp=e=>{if(fosDrag&&fosDrag.id===e.pointerId)fosDrag=null};fosC.addEventListener('pointerup',fosUp);fosC.addEventListener('pointercancel',fosUp);
 function renderDiet(){
   const D=[
     {id:'herb',n:'Herbivore',m:'Filter mouth',d:'Graze on the plants that are everywhere. Safer, but you must run from hunters.'},
@@ -2394,7 +2474,7 @@ function zoneDone(){
   RUN.dna+=10;sfx('evolve');const P=RUN.org;P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
   const nr=realmOf(RUN.zi+1);
-  if(nr!==realmOf(RUN.zi)){const sky=nr==='sky',src=sky?'legs':'flagellum',n=Math.max(4,RUN.org.parts.filter(p=>p.type===src).length);for(let i=0;i<n;i++)RUN.hand.push({k:'part',t:sky?'wings':'legs'});
+  if(nr!==realmOf(RUN.zi)){const sky=nr==='sky',src=sky?['legs']:['flagellum','cilia','fin','jet'],n=Math.max(4,RUN.org.parts.filter(p=>src.includes(p.type)).length);for(let i=0;i<n;i++)RUN.hand.push({k:'part',t:sky?'wings':'legs'});
     banner(T(sky?'Skyfall!':'Landfall!'),T(sky?'Your lineage takes to the air.':'Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},2300);return}
   banner(realmOf(RUN.zi)!=='sea'?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},900);
 }
@@ -2425,10 +2505,10 @@ function genShop(){
 }
 function openEvolve(resumed){
   if(!resumed){RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop()}
-  RUN.sel=null;RUN.warned=false;RUN.warnedD=false;
+  RUN.sel=null;RUN.warned=false;RUN.warnedD=false;edZoomReset();
   show('evolve');$('evolve').scrollTop=0;
   const cr=realmOf(RUN.zi),nr=nextRealm(),nn=T(ZONES[RUN.zi+1].n);
-  $('evSub').textContent=nr!==cr?(nr==='sky'?T('You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.'):T('You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every flagellum you had, at least four. Place them, and sell water parts you no longer need.'))
+  $('evSub').textContent=nr!==cr?(nr==='sky'?T('You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.'):T('You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every water movement part you had, at least four. Place them, and sell water parts you no longer need.'))
     :cr==='sea'?T('Depth {0} cleared. Next comes {1}. Front is on the right.',RUN.zi+1,nn):T('Stage {0} cleared. Next comes {1}. Front is on the right.',stageN(RUN.zi),nn);
   $('bCont').textContent=T(nr==='sky'?'Fly on':nr==='land'?'Walk on':'Swim on');
   renderEvolve();
@@ -2460,10 +2540,29 @@ function renderEvolve(){
   const sel=RUN.sel!==null?H[RUN.sel]:null;
   $('recyc').hidden=!sel;if(sel)$('recyc').textContent=T('Sell {0} for {1} DNA',itemName(sel),sellVal(sel));
   $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel)):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
-  if(is3D())$('edHint').textContent+=' '+T('Drag to turn it around.');
+  $('edHint').textContent+=' '+T(is3D()?'Drag to turn it around, pinch or scroll to zoom.':'Pinch or scroll to zoom.');
+  renderSwap();
   $('warn').textContent='';
 }
 function sellVal(h){return h.k==='cell'?5:Math.round(PARTS[h.t].cost*.4)}
+const AQUA=['flagellum','cilia','fin','jet'];
+function swapPlan(){const nr=nextRealm();if(nr==='sea')return null;const o=RUN.org,nu=nr==='sky'?'wings':'legs',old=nr==='sky'?AQUA.concat(['legs']):AQUA;
+  const bad=o.parts.filter(p=>old.includes(p.type)).length,free=RUN.hand.filter(h=>h.k==='part'&&h.t===nu).length;
+  if(!bad&&!(free&&freeEdges(o).length))return null;return {nr,nu,old,bad,free}}
+function renderSwap(){const P=swapPlan(),b=$('bSwap');b.hidden=!P;if(!P)return;
+  b.textContent=P.bad?T(P.nu==='wings'?'Swap {0} legs and water parts for wings':'Swap {0} water parts for legs',P.bad):T(P.nu==='wings'?'Place {0} free wings':'Place {0} free legs',P.free)}
+function doSwap(){const P=swapPlan();if(!P)return;const o=RUN.org;let rep=0,sold=0,placed=0,dna=0;
+  const take=()=>{const i=RUN.hand.findIndex(h=>h.k==='part'&&h.t===P.nu);if(i<0)return false;RUN.hand.splice(i,1);return true};
+  for(let i=o.parts.length-1;i>=0;i--){const p=o.parts[i];if(!P.old.includes(p.type))continue;dna+=sellVal({k:'part',t:p.type});
+    if(take()){p.type=P.nu;rep++}else{o.parts.splice(i,1);sold++}}
+  layout(o);
+  // place leftover free movers on the sides and back first
+  const score=e=>{const a=e.dir*TAU/6,cp=o.cl[e.cell];return Math.abs(Math.sin(a))*1.2-Math.cos(a)*.4+Math.hypot(cp.x,cp.y)/R*.05};
+  while(RUN.hand.some(h=>h.k==='part'&&h.t===P.nu)){const E=freeEdges(o);if(!E.length)break;E.sort((x,y)=>score(y)-score(x));take();o.parts.push({type:P.nu,cell:E[0].cell,dir:E[0].dir});layout(o);placed++}
+  RUN.dna+=dna;RUN.sel=null;sfx('evolve');
+  toast(T('Swapped'),[rep?T('{0} replaced',rep):'',sold?T('{0} sold',sold):'',placed?T('{0} placed',placed):'',dna?'+'+dna+' DNA':''].filter(Boolean).join(' · '));
+  renderEvolve()}
+$('bSwap').addEventListener('click',doSwap);
 $('recyc').addEventListener('click',()=>{if(RUN.sel===null)return;const h=RUN.hand[RUN.sel];RUN.dna+=sellVal(h);RUN.hand.splice(RUN.sel,1);RUN.sel=null;sfx('eat');renderEvolve()});
 $('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;RUN.sel=RUN.sel===i?null:i;renderEvolve()});
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b||RUN.drafted)return;const i=+b.dataset.dr,d=RUN.draft[i];
@@ -2485,6 +2584,11 @@ $('bCont').addEventListener('click',()=>{
   openCurrent()});
 // editor canvas
 const ed=$('ed'),ectx=ed.getContext('2d');let edSlots=[],edParts=[],edT=0;
+const EZ={z:1,vx:0,vy:0,k0:1,k:1,ox:0,oy:0,w:0,h:0,ext:1};
+function edZoomReset(){EZ.z=1;EZ.vx=0;EZ.vy=0}
+function edZoomAt(f,sx,sy){const z0=EZ.z,z1=clamp(z0*f,1,5);if(z1===z0)return;const wx=(sx-EZ.ox)/EZ.k,wy=(sy-EZ.oy)/EZ.k;EZ.z=z1;const k1=EZ.k0*z1;
+  EZ.vx=wx-(sx-EZ.w/2)/k1;EZ.vy=wy-(sy-(EZ.h/2-8))/k1;edClampPan()}
+function edClampPan(){const m=EZ.ext*(1-1/EZ.z);EZ.vx=clamp(EZ.vx,-m,m);EZ.vy=clamp(EZ.vy,-m,m);if(EZ.z<=1.001){EZ.vx=0;EZ.vy=0}}
 function drawEditor(dt){
   edT+=dt;const w=ed.clientWidth,h=ed.clientHeight,d=Math.min(2,devicePixelRatio||1);
   if(!w)return;
@@ -2494,12 +2598,12 @@ function drawEditor(dt){
   const hexes=freeHexes(o),edges=freeEdges(o);
   let ext=R*2;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*3.2));
   hexes.forEach(hx=>{const p=hexPos(hx.q,hx.r);ext=Math.max(ext,Math.hypot(p.x-o.cx,p.y-o.cy)+R*1.4)});
-  const k=Math.min(w*.5,h*.5-14)/ext,ox=w/2,oy=h/2-8;
+  const k0=Math.min(w*.5,h*.5-14)/ext,k=k0*EZ.z,ox=w/2-EZ.vx*k,oy=h/2-8-EZ.vy*k;Object.assign(EZ,{k0,k,ox,oy,w,h,ext});
   c.save();c.translate(ox,oy);c.scale(k,k);
   if(!(is3D()&&ed3Angle()>.04)){c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText(T('front ›'),ext-R*.3,-ext*.82);
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1/k*1.5;c.setLineDash([4/k,6/k]);c.beginPath();c.moveTo(-ext,0);c.lineTo(ext,0);c.stroke();c.setLineDash([])}
   const v3=is3D();
-  if(v3){if(!E3.ready)initEd3D($('edWrap'),ed);renderEd3D(viewOf(o),w,h,d,k,oy,edT,dt,!!(edDrag&&edDrag.rot))}else{hideEd3();drawOrg(c,viewOf(o),edT,0)}
+  if(v3){if(!E3.ready)initEd3D($('edWrap'),ed);renderEd3D(viewOf(o),w,h,d,k,oy,edT,dt,!!(edDrag&&edDrag.rot),ox,$('edWrap'),ed)}else{hideEd3();drawOrg(c,viewOf(o),edT,0)}
   edSlots=[];edParts=[];
   const turned=v3&&ed3Angle()>.04;
   if(turned){c.restore();return}
@@ -2512,13 +2616,25 @@ function drawEditor(dt){
   o.parts.forEach((p,i)=>{const pl=o.pl[i];if(!pl)return;const L=PEXT[p.type]*R*.6;edParts.push({x:ox+(pl.x+pl.ca*L)*k,y:oy+(pl.y+pl.sa*L)*k,i})});
   c.restore();
 }
-let edDrag=null;
-ed.addEventListener('pointerdown',e=>{if(!RUN||edDrag)return;try{ed.setPointerCapture(e.pointerId)}catch(_){}edDrag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,rot:false,moved:false}});
-ed.addEventListener('pointermove',e=>{const g=edDrag;if(!g||e.pointerId!==g.id)return;
-  if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>9){g.moved=true;if(is3D()&&E3.ready)g.rot=true}
-  if(g.rot)rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
-ed.addEventListener('pointerup',e=>{const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)});
-ed.addEventListener('pointercancel',e=>{if(edDrag&&e.pointerId===edDrag.id)edDrag=null});
+let edDrag=null;const edPtr=new Map();let edPinch=null;
+ed.addEventListener('pointerdown',e=>{if(!RUN)return;try{ed.setPointerCapture(e.pointerId)}catch(_){}edPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(edPtr.size===2){edDrag=null;const [p,q]=[...edPtr.values()];edPinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,mx:(p.x+q.x)/2,my:(p.y+q.y)/2};return}
+  if(edPtr.size>2||edPinch)return;
+  edDrag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,rot:false,pan:e.button===1||e.button===2||e.shiftKey,moved:false}});
+ed.addEventListener('pointermove',e=>{if(!edPtr.has(e.pointerId))return;edPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(edPinch&&edPtr.size>=2){const [p,q]=[...edPtr.values()],d=Math.hypot(p.x-q.x,p.y-q.y)||1,mx=(p.x+q.x)/2,my=(p.y+q.y)/2,r=ed.getBoundingClientRect();
+    edZoomAt(d/edPinch.d,mx-r.left,my-r.top);EZ.vx-=(mx-edPinch.mx)/EZ.k;EZ.vy-=(my-edPinch.my)/EZ.k;edClampPan();edPinch={d,mx,my};return}
+  const g=edDrag;if(!g||e.pointerId!==g.id)return;
+  if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>9){g.moved=true;if(!g.pan){if(is3D()&&E3.ready)g.rot=true;else if(EZ.z>1.01)g.pan=true}}
+  if(g.moved&&g.pan){EZ.vx-=(e.clientX-g.lx)/EZ.k;EZ.vy-=(e.clientY-g.ly)/EZ.k;edClampPan()}
+  else if(g.rot)rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
+function edUp(e){const had=edPtr.delete(e.pointerId);if(edPtr.size<2)edPinch=edPtr.size?edPinch:null;if(!edPtr.size)edPinch=null;
+  const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(e.type==='pointerup'&&!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)}
+ed.addEventListener('pointerup',edUp);ed.addEventListener('pointercancel',edUp);
+ed.addEventListener('contextmenu',e=>e.preventDefault());
+ed.addEventListener('wheel',e=>{if(!RUN)return;e.preventDefault();const r=ed.getBoundingClientRect();edZoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('edZoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const v=b.dataset.z;if(v==='0')edZoomReset();else edZoomAt(v==='+'?1.5:1/1.5,EZ.w/2,EZ.h/2-8);
+});
 function edTap(cx,cy){
   if(!RUN)return;const r=ed.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,o=RUN.org;
   const sel=RUN.sel!==null?RUN.hand[RUN.sel]:null;
@@ -2550,7 +2666,7 @@ function endRun(win){
   if(!RUN||state==='over')return;
   const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(2,Math.round(zc*3+Math.min(RUN.kills,200)*.2+(win?60:0)));
   save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save.run=null;
-  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills});
+  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills,d:RUN.diet,m:Object.keys(RUN.mut||{}).filter(k=>MUTS[k]),t:Date.now()});
   save.fossils=save.fossils.slice(0,12);persist();
   if(win)ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet]);
   $('ovT').textContent=win?T('Your lineage rules the sky'):T('Your lineage ends');
@@ -2651,6 +2767,7 @@ function frame(ts){
       if(VISIBLE.has(state)||lastDrawn!==state)render();lastDrawn=state}
     if((state==='play'||state==='pause')&&RUN&&(hudT+=dt)>.08){hudT=0;hud()}
     if(state==='evolve'&&RUN)drawEditor(dt);
+    if(state==='fossil')drawFossil(dt);
   }catch(err){console.error(err)}
   requestAnimationFrame(frame);
 }

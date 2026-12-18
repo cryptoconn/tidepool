@@ -11,7 +11,8 @@ Play: https://cryptoconn.github.io/tidepool/
 - Touch (drag to steer), mouse (hold to swim toward the cursor, right-click to dash) or keyboard (WASD / arrows, Space to dash)
 - 27 body parts, 33 creature types, 23 mutations, 8 currents, paths and winds for each chapter, 9 bosses
 - Mutation drafts, a gene market and a choice of route between levels; runs are saved at every level and can be continued
-- Ancestral DNA, Lineage unlocks, 26 trophies and a fossil record of past organisms
+- Ancestral DNA, Lineage unlocks, 26 trophies and a fossil record of past organisms; tap a fossil to look at it up close
+- The evolve editor zooms (pinch, scroll or the + and − buttons) and can swap all water parts for legs, or legs for wings, in one tap
 - Generated music that changes with each level
 - English and German
 - Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js (lighting, shadows, sea floor, fog, bloom), including the evolve screen, where you can drag to turn your creature around
