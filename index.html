@@ -288,7 +288,7 @@ const PARTS={
   claw:{n:'Pincer claw',c:'Weapon',d:'Heavy pinch that deals big damage and holds prey still.',cost:22,col:'#ff9f5a',lock:'claw'},
   poison:{n:'Poison gland',c:'Weapon',d:'Leaves a toxic trail as you move.',cost:18,col:'#c3f73a',lock:'poison'},
   electro:{n:'Electro organ',c:'Weapon',d:'Shocks everything close by every few seconds.',cost:24,col:'#5ce1ff',lock:'electro'},
-  spitter:{n:'Spitter',c:'Weapon',d:'Fires acid at targets in front of it.',cost:22,col:'#ffd23f',lock:'spitter'},
+  spitter:{n:'Spitter',c:'Weapon',d:'Fires acid at targets in front of it. Several spitters take turns, so each extra one adds less.',cost:22,col:'#ffd23f',lock:'spitter'},
   shell:{n:'Shell plate',c:'Defense',d:'+12 HP. Blocks 75% of any hit on its side.',cost:12,col:'#e2d1ad'},
   ink:{n:'Ink sac',c:'Defense',d:'When you take a big hit, it squirts ink that blinds nearby predators.',cost:16,col:'#4a3f6e',lock:'ink'},
   eye:{n:'Eye',c:'Sense',d:'+110 vision. Lets you see farther in the dark.',cost:10,col:'#ffffff'},
@@ -552,7 +552,7 @@ function stats(o){
   st.fins=count(o,'fin');st.lure=count(o,'lure');st.sonar=count(o,'sonar');st.inks=count(o,'ink');
   st.eat={plant:0,meat:0};
   for(const p of o.parts){const e=PARTS[p.type].eat;if(e){st.eat.plant=Math.max(st.eat.plant,e.plant||0);st.eat.meat=Math.max(st.eat.meat,e.meat||0)}}
-  st.jets=L||S?count(o,'wings'):count(o,'jet');st.sacs=count(o,'airsac');
+  st.jets=L||S?count(o,'wings'):count(o,'jet');st.spit=count(o,'spitter');st.sacs=count(o,'airsac');
   st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter','stinger','claw','horn','tail','spines','beak'].includes(p.type));
   o.st=st;
   if(!o.fixedHp){
@@ -673,7 +673,7 @@ const DE={
 'Fin':'Flosse','Steady thrust and turning. Currents push you less.':'Gleichmäßiger Schub und Wendigkeit. Strömungen schieben dich weniger.','Jet vacuole':'Düsenvakuole','Unlocks Dash. Extra jets recharge it faster.':'Schaltet den Spurt frei. Weitere Düsen laden ihn schneller auf.',
 'Spike':'Stachel','Deals ram damage at its tip.':'Verursacht Rammschaden an der Spitze.','Stinger':'Giftstachel','Injects venom on contact: damage over four seconds.':'Spritzt bei Berührung Gift: Schaden über vier Sekunden.',
 'Pincer claw':'Zangenschere','Heavy pinch that deals big damage and holds prey still.':'Kräftiger Kniff mit hohem Schaden, der Beute festhält.','Poison gland':'Giftdrüse','Leaves a toxic trail as you move.':'Hinterlässt beim Bewegen eine giftige Spur.',
-'Electro organ':'Elektroorgan','Shocks everything close by every few seconds.':'Schockt alle paar Sekunden alles in der Nähe.','Spitter':'Spucker','Fires acid at targets in front of it.':'Schießt Säure auf Ziele vor ihm.',
+'Electro organ':'Elektroorgan','Shocks everything close by every few seconds.':'Schockt alle paar Sekunden alles in der Nähe.','Spitter':'Spucker','Fires acid at targets in front of it. Several spitters take turns, so each extra one adds less.':'Schießt Säure auf Ziele vor ihm. Mehrere Spucker wechseln sich ab, jeder weitere bringt also weniger.',
 'Shell plate':'Panzerplatte','+12 HP. Blocks 75% of any hit on its side.':'+12 LP. Blockt 75 % jedes Treffers auf ihrer Seite.','Ink sac':'Tintenbeutel','When you take a big hit, it squirts ink that blinds nearby predators.':'Bei einem harten Treffer spritzt er Tinte, die Räuber in der Nähe blendet.',
 'Eye':'Auge','+110 vision. Lets you see farther in the dark.':'+110 Sicht. Du siehst im Dunkeln weiter.','Lure':'Köder','Glowing bait that pulls in food from far away, lights the dark and tempts grazers closer.':'Leuchtender Köder, der Nahrung von weit her anzieht, das Dunkel erhellt und Weidegänger anlockt.',
 'Sonar organ':'Sonarorgan','Marks nearby predators, golden cells and your mate around you.':'Markiert Räuber, goldene Zellen und deinen Partner in deiner Nähe.',
@@ -845,7 +845,7 @@ function summon(kind,near,n){
 function flow(x,y){return {x:Math.cos(y*.0024+W.t*.18)*95,y:Math.sin(x*.0024-W.t*.12)*70}}
 function friendly(A,B){return (A.kind===B.kind&&A.kind!=='player')||(A.team&&A.team===B.team)}
 function dmgMul(o,t){
-  if(o.kind==='player'){let m=1+.15*(o.cells.length-1);if(t==='spike'&&o.mut.barbs)m*=1.5;if(t==='claw'&&o.mut.grip)m*=1.5;if(t==='poison'&&o.mut.toxin)m*=1.6;return m}
+  if(o.kind==='player'){let m=1+(t==='spit'?.09:.15)*(o.cells.length-1);if(t==='spike'&&o.mut.barbs)m*=1.5;if(t==='claw'&&o.mut.grip)m*=1.5;if(t==='poison'&&o.mut.toxin)m*=1.6;return m}
   return o.dmg;
 }
 function shielded(B,x,y){
@@ -1266,7 +1266,7 @@ function organs(dt){
       if(t==='poison'){if(p.tm<=0&&Math.hypot(o.vx,o.vy)>35){p.tm=.28;const big=o.mut.toxin?1.6:1;
           W.clouds.push({x:w.tx,y:w.ty,r:R*o.s*1.2*big,life:2.6,ml:2.6,owner:o,dps:(o.kind==='player'?11:8)*dmgMul(o,'poison')})}}
       else if(t==='electro'){if(o.boss==='colony')continue;if(p.tm<=0){p.tm=o.mut.capac?1.2:2.4;if(o===P||nearP)pulse(o,w)}}
-      else if(t==='spitter'){if(o!==P&&!nearP){p.tm=Math.max(p.tm,.3);continue}if(p.tm<=0){const tg=aim(o,w);if(tg){p.tm=o.kind==='boss'?.8:1.1;fire(o,w,tg)}else p.tm=.2}}
+      else if(t==='spitter'){if(o!==P&&!nearP){p.tm=Math.max(p.tm,.3);continue}if(p.tm<=0){const tg=aim(o,w);if(tg){p.tm=o.kind==='boss'?.8:o===P?1.1*Math.pow(o.st.spit||1,.55):1.1;fire(o,w,tg)}else p.tm=.2}}
     }}
 }
 function pulse(o,w){
