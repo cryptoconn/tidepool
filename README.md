@@ -12,6 +12,7 @@ Play: https://cryptoconn.github.io/tidepool/
 - 27 body parts, 33 creature types, 23 mutations, 8 currents, paths and winds for each chapter, 9 bosses
 - Mutation drafts, a gene market and a choice of route between levels; runs are saved at every level and can be continued
 - Ancestral DNA, Lineage unlocks, 26 trophies and a fossil record of past organisms; tap a fossil to look at it up close
+- Your creature is one soft body you shape yourself: drag the spine to stretch and bend it, pull the sides wider or thinner, with mirror mode or freely. Cells add size, the shape keeps its area like clay, and long bodies are faster but turn slower
 - The evolve editor zooms (pinch, scroll or the + and − buttons) and can swap all water parts for legs, or legs for wings, in one tap
 - Generated music that changes with each level
 - English and German

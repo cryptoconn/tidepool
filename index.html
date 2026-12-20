@@ -147,6 +147,7 @@ button.card:active{transform:scale(.98)}
 .sub{color:var(--mute);margin:-6px 0 14px}
 #edWrap{position:relative;background:radial-gradient(circle at 50% 45%,#0d5a6b,#052733 70%);border-radius:22px;box-shadow:inset 0 0 0 2px var(--line)}
 #ed{display:block;position:relative;z-index:1;width:100%;aspect-ratio:1/0.82;touch-action:none}#edHint{z-index:2}
+#edTools{position:absolute;left:8px;top:8px;z-index:3;display:flex;gap:6px}#edTools[hidden]{display:none}#edTools button{height:34px;padding:0 11px;border-radius:12px;border:0;background:rgba(0,0,0,.35);color:#e8fbff;font:600 13px Fredoka,system-ui;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);cursor:pointer}#edTools button.on{background:rgba(94,242,194,.28);box-shadow:inset 0 0 0 1.5px rgba(94,242,194,.7)}
 #edZoom{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:6px}#edZoom button{width:36px;height:36px;border-radius:12px;border:0;background:rgba(0,0,0,.35);color:#e8fbff;font:600 20px Fredoka,system-ui;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);cursor:pointer}#edZoom button:active{background:rgba(255,255,255,.18)}
 #edHint{position:absolute;left:12px;right:12px;bottom:8px;font-size:13px;color:#cfeee8;text-align:center;pointer-events:none}
 #hand{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -162,7 +163,7 @@ button.card:active{transform:scale(.98)}
 <div id="evolve" class="scr dim"><div class="wrap evo">
   <div class="hd"><h2>Evolve</h2><div class="dna" id="evDna"></div></div>
   <p class="sub" id="evSub"></p>
-  <div id="edWrap"><canvas id="ed"></canvas><div id="edZoom"><button data-z="+" aria-label="Zoom in">+</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div><div id="edHint"></div></div>
+  <div id="edWrap"><canvas id="ed"></canvas><div id="edTools"><button id="bMirror"></button><button id="bShapeReset">Reset shape</button></div><div id="edZoom"><button data-z="+" aria-label="Zoom in">+</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="0" aria-label="Fit">⤢</button></div><div id="edHint"></div></div>
   <button class="btn alt" id="bSwap" hidden style="margin:10px 0 0;min-height:44px;font-size:16px"></button>
   <div id="hand"></div>
   <button class="btn alt" id="recyc" hidden style="margin:-2px 0 12px;min-height:44px;font-size:16px"></button>
@@ -504,14 +505,17 @@ function makeOrg(o){
 }
 function occMap(o){const m=new Map();o.cells.forEach((c,i)=>m.set(hk(c.q,c.r),i));return m}
 function freeEdges(o){
-  const occ=occMap(o),res=[];
+  if(o.body)return bodySlots(o);
+  const occ=occMap(o),res=[],P=o.cells.map(c=>hexPos(c.q,c.r));let cx=0,cy=0;P.forEach(p=>{cx+=p.x;cy+=p.y});cx/=P.length;cy/=P.length;
   o.cells.forEach((c,i)=>{for(let k=0;k<6;k++){const d=DIRS[k];
     if(occ.has(hk(c.q+d[0],c.r+d[1])))continue;
     if(o.parts.some(p=>p.cell===i&&p.dir===k))continue;
-    res.push({cell:i,dir:k})}});
+    const an=k*TAU/6;res.push({cell:i,dir:k,x:P[i].x-cx+Math.cos(an)*R,y:P[i].y-cy+Math.sin(an)*R,an})}});
   return res;
 }
+function addPart(o,type,e){const p=o.body?{type,u:e.u}:{type,cell:e.cell,dir:e.dir};o.parts.push(p);return p}
 function freeHexes(o){
+  if(o.body)return [{q:0,r:0}];
   const occ=occMap(o),bl=new Set(),seen=new Set(),res=[];
   for(const p of o.parts){const c=o.cells[p.cell],d=DIRS[p.dir];bl.add(hk(c.q+d[0],c.r+d[1]))}
   for(const c of o.cells)for(const d of DIRS){const q=c.q+d[0],r=c.r+d[1],k=hk(q,r);
@@ -520,6 +524,7 @@ function freeHexes(o){
 }
 function count(o,t){let n=0;for(const p of o.parts)if(p.type===t)n++;return n}
 function layout(o){
+  if(o.body){bodyLayout(o);o.dk=shade(o.col,-.5);o.lt=shade(o.col,.35);stats(o);return}
   const P=o.cells.map(c=>hexPos(c.q,c.r));let cx=0,cy=0;
   P.forEach(p=>{cx+=p.x;cy+=p.y});cx/=P.length;cy/=P.length;
   o.cx=cx;o.cy=cy;
@@ -548,6 +553,7 @@ function stats(o){
     if(p.type==='tailfan'){thr+=S?60:10;turn+=S?1.1:.1}});
   st.acc=thr/Math.pow(st.mass,.6);
   st.turn=3.3/Math.pow(st.mass,.35)+turn;
+  if(o.body&&o.bAsp){const e=o.bAsp-2.7;st.acc*=clamp(1+.07*e,.9,1.3);st.turn*=clamp(1-.08*e,.62,1.12)}
   st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+90*count(o,'antenna')+(M.lumin?130:0);st.ant=count(o,'antenna');
   st.fins=count(o,'fin');st.lure=count(o,'lure');st.sonar=count(o,'sonar');st.inks=count(o,'ink');
   st.eat={plant:0,meat:0};
@@ -578,10 +584,86 @@ function xform(o){
 function attach(o,type,deg){
   const fe=freeEdges(o);if(!fe.length)return false;
   const pa=deg*Math.PI/180,ux=Math.cos(pa),uy=Math.sin(pa);let best=null,bs=-1e9;
-  for(const e of fe){const c=hexPos(o.cells[e.cell].q,o.cells[e.cell].r),an=e.dir*TAU/6;
-    const sc=Math.cos(angDiff(an,pa))*2+(c.x*ux+c.y*uy)/(2*R)*.7+Math.random()*.25;
+  for(const e of fe){const sc=Math.cos(angDiff(e.an,pa))*2+(e.x*ux+e.y*uy)/(2*R)*.7+Math.random()*.25;
     if(sc>bs){bs=sc;best=e}}
-  o.parts.push({type,cell:best.cell,dir:best.dir});return true;
+  addPart(o,type,best);if(o.body)layout(o);return true;
+}
+// ---------- soft body (the player's shaped body) ----------
+const ACELL=2*SQ3*R*R,BN=6;
+function newBody(){const X=[-1.55,-.95,-.32,.32,.95,1.55],W=[.5,.82,.98,.98,.82,.55];return {sym:1,nodes:X.map((x,i)=>({x,y:0,wl:W[i],wr:W[i]}))}}
+function cloneBody(b){return {sym:b.sym,nodes:b.nodes.map(n=>({...n}))}}
+function crom(a,b,c,d,t){const t2=t*t,t3=t2*t;return .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)}
+// spine samples in unit space, back to front, with rounded caps
+function bodySpine(b){
+  const N=b.nodes,n=N.length,S=[],ST=7;
+  const g=i=>N[clamp(i,0,n-1)];
+  for(let i=0;i<n-1;i++)for(let s=0;s<ST;s++){const t=s/ST,A=g(i-1),B=g(i),C=g(i+1),D=g(i+2);
+    S.push({x:crom(A.x,B.x,C.x,D.x,t),y:crom(A.y,B.y,C.y,D.y,t),wl:Math.max(.1,crom(A.wl,B.wl,C.wl,D.wl,t)),wr:Math.max(.1,crom(A.wr,B.wr,C.wr,D.wr,t))})}
+  S.push({x:N[n-1].x,y:N[n-1].y,wl:N[n-1].wl,wr:N[n-1].wr});
+  for(let i=0;i<S.length;i++){const a=S[Math.max(0,i-1)],c=S[Math.min(S.length-1,i+1)];let tx=c.x-a.x,ty=c.y-a.y;const l=Math.hypot(tx,ty)||1;S[i].tx=tx/l;S[i].ty=ty/l}
+  const cap=(e,dir)=>{const res=[],cw=(e.wl+e.wr)/2*.95;for(let s=1;s<=6;s++){const t=s/6,f=Math.sqrt(Math.max(0,1-t*t));
+      res.push({x:e.x+e.tx*dir*cw*t,y:e.y+e.ty*dir*cw*t,wl:e.wl*f,wr:e.wr*f,tx:e.tx,ty:e.ty})}return res};
+  const back=cap(S[0],-1).reverse(),front=cap(S[S.length-1],1);
+  return back.concat(S,front);
+}
+function polyArea(P){let a=0;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];a+=p.x*q.y-q.x*p.y}return a/2}
+function bodyLayout(o){
+  const b=o.body,S=bodySpine(b),nc=Math.max(1,o.cells.length);
+  // outline: front tip, then the +normal side to the back, then the -normal side to the front
+  const side=(s,sg)=>({x:s.x+(-s.ty)*(sg>0?s.wl:-s.wr),y:s.y+s.tx*(sg>0?s.wl:-s.wr)});
+  const U=[];for(let i=S.length-1;i>=0;i--)U.push(side(S[i],1));for(let i=1;i<S.length-1;i++)U.push(side(S[i],-1));
+  const Au=Math.abs(polyArea(U)),k=Math.sqrt(nc*ACELL/Math.max(.05,Au));
+  let cx=0,cy=0,A6=0;for(let i=0;i<U.length;i++){const p=U[i],q=U[(i+1)%U.length],cr=p.x*q.y-q.x*p.y;A6+=cr;cx+=(p.x+q.x)*cr;cy+=(p.y+q.y)*cr}
+  cx/=3*A6;cy/=3*A6;
+  o.bk=k;o.bcx=cx*k;o.bcy=cy*k;o.cx=0;o.cy=0;
+  const poly=U.map(p=>({x:p.x*k-o.bcx,y:p.y*k-o.bcy}));o.bpoly=poly;
+  o.bspine=S.map(s=>({x:s.x*k-o.bcx,y:s.y*k-o.bcy,tx:s.tx,ty:s.ty,wl:s.wl*k,wr:s.wr*k}));
+  const sgn=polyArea(poly)>0?1:-1,cum=[0];for(let i=1;i<=poly.length;i++){const p=poly[i-1],q=poly[i%poly.length];cum.push(cum[i-1]+Math.hypot(q.x-p.x,q.y-p.y))}
+  o.bcum=cum;o.bP=cum[cum.length-1];o.bsgn=sgn;
+  o.bnorm=poly.map((p,i)=>{const a=poly[(i-1+poly.length)%poly.length],c=poly[(i+1)%poly.length];let tx=c.x-a.x,ty=c.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;return sgn>0?{x:ty,y:-tx}:{x:-ty,y:tx}});
+  // collision circles filling the body; the first one is the nucleus
+  const cl=[],sp=o.bspine;let acc=1e9,L=0;for(let i=1;i<sp.length;i++)L+=Math.hypot(sp[i].x-sp[i-1].x,sp[i].y-sp[i-1].y);
+  const ni=Math.round(sp.length*.6);cl.push({x:sp[ni].x,y:sp[ni].y});
+  for(let i=0;i<sp.length;i++){if(i>0)acc+=Math.hypot(sp[i].x-sp[i-1].x,sp[i].y-sp[i-1].y);if(acc<R*1.25&&i<sp.length-1)continue;acc=0;
+    const s=sp[i],nx=-s.ty,ny=s.tx,wid=s.wl+s.wr;if(wid<R*.5)continue;
+    if(wid<R*1.9){const m=(s.wl-s.wr)/2;cl.push({x:s.x+nx*m,y:s.y+ny*m});continue}
+    for(let d=-s.wr+R*.8;d<=s.wl-R*.8+1e-6;d+=Math.max(R*1.05,(wid-R*1.6)/Math.max(1,Math.round((wid-R*1.6)/(R*1.25)))))cl.push({x:s.x+nx*d,y:s.y+ny*d})}
+  o.cl=cl;o.adj=[];
+  let br=R;for(const p of poly)br=Math.max(br,Math.hypot(p.x,p.y));o.br0=br;o.br=br+R*.9;
+  o.bAsp=L/Math.max(R*.5,(nc*ACELL)/Math.max(L,R));
+  o.bsig=b.nodes.map(n=>n.x.toFixed(3)+','+n.y.toFixed(3)+','+n.wl.toFixed(3)+','+n.wr.toFixed(3)).join(';')+'|'+k.toFixed(3);
+  o.pl=o.parts.map(p=>{const a=bodyAt(o,p.u===undefined?0:p.u);return {x:a.x,y:a.y,an:a.an,ca:Math.cos(a.an),sa:Math.sin(a.an)}});
+}
+function bodyAt(o,u){
+  const P=o.bpoly,cum=o.bcum,tot=o.bP,s=((u%1)+1)%1*tot;let lo=0,hi=P.length;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}
+  const i=lo,p=P[i],q=P[(i+1)%P.length],seg=cum[i+1]-cum[i]||1,t=(s-cum[i])/seg;
+  const n=P.length,a=P[(i-1+n)%n],c=P[(i+2)%n];
+  const t0x=q.x-a.x,t0y=q.y-a.y,t1x=c.x-p.x,t1y=c.y-p.y,l0=Math.hypot(t0x,t0y)||1,l1=Math.hypot(t1x,t1y)||1;
+  let tx=t0x/l0*(1-t)+t1x/l1*t,ty=t0y/l0*(1-t)+t1y/l1*t;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+  const nx=o.bsgn>0?ty:-ty,ny=o.bsgn>0?-tx:tx;
+  return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,an:Math.atan2(ny,nx)};
+}
+const BSP=R*1.05;
+function bodySlots(o,skip){
+  const n=Math.max(4,Math.floor(o.bP/BSP)),res=[],used=o.parts.filter(p=>p!==skip).map(p=>p.u);
+  for(let j=0;j<n;j++){const u=j/n;if(used.some(v=>{const d=Math.abs(u-v);return Math.min(d,1-d)*o.bP<BSP*.9}))continue;const a=bodyAt(o,u);res.push({u,x:a.x,y:a.y,an:a.an})}
+  return res;
+}
+function mirrorU(u){return ((1-u)%1+1)%1}
+// turn an old cell clump into a soft body with the same outline and parts
+function bodyFromCells(o){
+  const P=o.cells.map(c=>hexPos(c.q,c.r));let cx=0,cy=0;P.forEach(p=>{cx+=p.x;cy+=p.y});cx/=P.length;cy/=P.length;
+  const C=P.map(p=>({x:(p.x-cx)/R,y:(p.y-cy)/R}));let x0=1e9,x1=-1e9;C.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)});
+  const nodes=[];for(let i=0;i<BN;i++){const x=BN>1?x0+(x1-x0)*i/(BN-1):0;let l=.45,r=.45;
+    for(const p of C)if(Math.abs(p.x-x)<1.2){l=Math.max(l,p.y+1);r=Math.max(r,-p.y+1)}nodes.push({x:x*1.0,y:0,wl:l,wr:r})}
+  if(x1-x0<1.5)nodes.forEach((n,i)=>n.x=-1.2+2.4*i/(BN-1));
+  const sym=nodes.every(n=>Math.abs(n.wl-n.wr)<.35);if(sym)nodes.forEach(n=>{n.wl=n.wr=(n.wl+n.wr)/2});
+  const old=o.parts.map(p=>{const c=P[p.cell]||{x:cx,y:cy},an=p.dir*TAU/6;return {type:p.type,x:c.x-cx+Math.cos(an)*R,y:c.y-cy+Math.sin(an)*R}});
+  o.body={sym:sym?1:0,nodes};o.parts=[];bodyLayout(o);
+  const N=360,used=[];
+  for(const q of old){let best=0,bd=1e9;for(let j=0;j<N;j++){const u=j/N;if(used.some(v=>{const d=Math.abs(u-v);return Math.min(d,1-d)*o.bP<BSP*.6}))continue;const a=bodyAt(o,u),d=Math.hypot(a.x-q.x,a.y-q.y);if(d<bd){bd=d;best=u}}
+    used.push(best);o.parts.push({type:q.type,u:best})}
 }
 
 // ---------- language ----------
@@ -603,6 +685,7 @@ const DE={
 // dynamic UI
 'Coral Gardens':'Korallengärten','A maze of coral. Eels hide between the branches.':'Ein Labyrinth aus Korallen. Zwischen den Ästen lauern Aale.','Brine Pools':'Salzlaken','Lakes of poisonous brine sit on the sea floor. Don’t linger in them.':'Seen aus giftiger Sole liegen auf dem Meeresgrund. Bleib nicht darin.','Whale Fall':'Walfall','A giant carcass feeds the deep. Scavengers fight over every scrap.':'Ein riesiger Kadaver nährt die Tiefe. Aasfresser kämpfen um jeden Bissen.','Salt Marsh':'Salzmarsch','Reeds and mud. Frogs spit from the shallows.':'Schilf und Schlamm. Frösche spucken aus den Pfützen.','Hive Mound':'Bauhügel','The ground hums. Thousands of legs answer to one queen.':'Der Boden summt. Tausende Beine gehorchen einer Königin.','Red Badlands':'Rote Ödnis','Dry red rock and long sightlines. Nowhere to hide.':'Trockener roter Fels und weite Sicht. Nirgends ein Versteck.','Tar Pits':'Teergruben','Black tar pools grab at your legs. Something huge hunts here.':'Schwarze Teerlachen kleben an den Beinen. Etwas Riesiges jagt hier.','Frost Steppe':'Froststeppe','Snow and ice. Ice is slippery, and the packs are hungry.':'Schnee und Eis. Eis ist rutschig, und die Rudel sind hungrig.','Cliff Edge':'Klippenrand','High rocks and strong gusts. The sky is close.':'Hohe Felsen und starke Böen. Der Himmel ist nah.','Updraft Cliffs':'Aufwindklippen','Your first flight. Warm air rises in the bright rings.':'Dein erster Flug. In den hellen Ringen steigt warme Luft auf.','Canopy Heights':'Kronendach','Above the treetops. Bats and darters nest in the leaves.':'Über den Baumkronen. Fledermäuse und Flitzer nisten im Laub.','Cloud Sea':'Wolkenmeer','Thick white fog. You won’t see them coming.':'Dichter weißer Nebel. Du siehst sie nicht kommen.','Roc’s Eyrie':'Horst des Roch','A nest the size of a hill. Its owner is coming home.':'Ein Nest so groß wie ein Hügel. Sein Besitzer kommt nach Hause.','Thermal Spires':'Thermiktürme','Stone spires and strong updrafts. Ride them to outrun hunters.':'Steintürme und starke Aufwinde. Nutze sie, um Jägern zu entkommen.','Storm Front':'Sturmfront','Wind and lightning. Get out of the white rings before they strike.':'Wind und Blitze. Raus aus den weißen Ringen, bevor es einschlägt.','Thunderhead':'Gewitterturm','The clouds crackle. A great bird rules this storm.':'Die Wolken knistern. Ein großer Vogel beherrscht diesen Sturm.','Floating Isles':'Schwebende Inseln','Islands drift in open air. Hunters wait behind them.':'Inseln treiben in der offenen Luft. Dahinter warten Jäger.','Aurora Heights':'Polarlichthöhen','Night, high up. Green light ripples overhead.':'Nacht, hoch oben. Grünes Licht wogt über dir.','Eye of the Storm':'Auge des Sturms','The final fight. Something long and winged circles the storm.':'Der letzte Kampf. Etwas Langes mit Flügeln umkreist den Sturm.','The Hive Queen':'Die Stockkönigin','The Tyrant':'Der Tyrann','The Roc':'Der Roch','The Thunderbird':'Der Donnervogel','The Sky Serpent':'Die Himmelsschlange','Calm skies':'Ruhiger Himmel','Seed storm':'Samensturm','Twice the floating seeds. 10% less DNA.':'Doppelt so viele schwebende Samen. 10 % weniger DNA.','Migration':'Vogelzug','Few seeds but big flocks to hunt. 15% more DNA.':'Wenig Samen, aber große Schwärme zum Jagen. 15 % mehr DNA.','Hunting season':'Jagdsaison','Overcast':'Bewölkt','Strange pollen':'Seltsamer Pollen','Gnat cloud':'Mückenwolke','Clouds of tiny biters roam. 25% more DNA.':'Wolken winziger Beißer ziehen umher. 25 % mehr DNA.','Golden creatures show up more often. More predators too.':'Goldene Wesen tauchen öfter auf. Aber auch mehr Räuber.','Beak':'Schnabel','A hard beak. Eats meat and bites hard.':'Ein harter Schnabel. Frisst Fleisch und beißt kräftig zu.','Air sac':'Luftsack','Lift in the sky: more thrust, and winds push you less. +6 HP.':'Auftrieb in der Luft: mehr Schub, und Wind schiebt dich weniger. +6 LP.','Tail fan':'Schwanzfächer','Much sharper turning in the sky, plus a little thrust.':'Viel engere Kurven in der Luft, dazu etwas Schub.','Hollow bones':'Hohle Knochen','Wings push 30% harder.':'Flügel schieben 30 % stärker.','Wind rider':'Windreiter','Winds push you half as much, and updrafts boost you more.':'Wind schiebt dich nur halb so stark, und Aufwinde beschleunigen dich mehr.','Regicide':'Königsmord','Defeat the Hive Queen.':'Besiege die Stockkönigin.','Bigger teeth':'Größere Zähne','Defeat the Tyrant.':'Besiege den Tyrannen.','Take flight':'Abheben','Reach the sky.':'Erreiche den Himmel.','Ruffled feathers':'Zerzauste Federn','Defeat the Roc.':'Besiege den Roch.','Lightning rod':'Blitzableiter','Defeat the Thunderbird.':'Besiege den Donnervogel.','Master of the skies':'Herr der Lüfte','Defeat the Sky Serpent.':'Besiege die Himmelsschlange.','sky stage {0} of {1}':'Himmels-Abschnitt {0} von {1}','Continue run · sky stage {0}':'Lauf fortsetzen · Himmels-Abschnitt {0}','Sky stage {0}':'Himmels-Abschnitt {0}','Ruled the sky':'Herrscher der Lüfte','Skyfall!':'Abflug!','Your lineage takes to the air.':'Deine Linie erhebt sich in die Luft.','You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.':'Du bist in der Luft! Beine helfen hier oben kaum. Für jedes Bein bekommst du einen Gratis-Flügel. Setze sie ein und verkaufe Teile, die du nicht mehr brauchst.','Fly on':'Weiterfliegen','Your organism has no mouth, so it can’t eat. Tap again to fly on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzufliegen.','The final fight. Win it to rule the sky.':'Der letzte Kampf. Gewinne ihn, um die Lüfte zu beherrschen.','No winds here. Win the fight to rise higher.':'Hier gibt es keine Winde. Gewinne den Kampf, um höher zu steigen.','No paths here. Win the fight to take to the sky.':'Hier gibt es keine Wege. Gewinne den Kampf, um in die Lüfte aufzusteigen.','No paths here. Win the fight to go on.':'Hier gibt es keine Wege. Gewinne den Kampf, um weiterzukommen.','Choose a wind':'Wähle einen Wind','Wind: {0}.':'Wind: {0}.','Path: {0}.':'Weg: {0}.','Your lineage rules the sky':'Deine Linie beherrscht die Lüfte','The Sky Serpent has fallen. Your kind rules the sea, the land and the sky.':'Die Himmelsschlange ist gefallen. Deine Art beherrscht Meer, Land und Himmel.','The Tyrant roars!':'Der Tyrann brüllt!','The Roc dives!':'Der Roch stößt herab!','The Sky Serpent coils!':'Die Himmelsschlange zieht sich zusammen!','The Thunderbird calls the storm!':'Der Donnervogel ruft den Sturm!','Get out of the white rings.':'Raus aus den weißen Ringen.',
 'Swap {0} water parts for legs':'{0} Wasserteile gegen Beine tauschen','Swap {0} legs and water parts for wings':'{0} Beine und Wasserteile gegen Flügel tauschen','Place {0} free legs':'{0} Gratis-Beine anbringen','Place {0} free wings':'{0} Gratis-Flügel anbringen','Swapped':'Getauscht','{0} replaced':'{0} ersetzt','{0} sold':'{0} verkauft','{0} placed':'{0} angebracht','Drag to turn it around, pinch or scroll to zoom.':'Zum Drehen ziehen, zum Zoomen mit zwei Fingern ziehen oder scrollen.','Pinch or scroll to zoom.':'Zum Zoomen mit zwei Fingern ziehen oder scrollen.','This lineage beat the Sky Serpent.':'Diese Linie hat die Himmelsschlange besiegt.','Died in {0}.':'Gestorben in: {0}.','Date':'Datum','Body parts':'Körperteile',
+'Mirror on':'Spiegeln an','Mirror off':'Spiegeln aus','Reset shape':'Form zurücksetzen','Your body grew':'Dein Körper ist gewachsen','{0} cells':'{0} Zellen','Mirror places a pair.':'Spiegeln setzt ein Paar.','Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up. Tap a cell card to grow.':'Ziehe die weißen Punkte zum Strecken und Biegen, die gelben zum Verbreitern. Tippe auf ein Teil, um es aufzunehmen. Tippe auf eine Zellkarte, um zu wachsen.',
 'Drag to turn it around.':'Zum Drehen ziehen.','Continue run · land stage {0}':'Lauf fortsetzen · Land-Abschnitt {0}','Land stage {0}':'Land-Abschnitt {0}','Stage {0} cleared':'Abschnitt {0} geschafft','Stage {0} cleared. Next comes {1}. Front is on the right.':'Abschnitt {0} geschafft. Als Nächstes: {1}. Vorne ist rechts.','Walk on':'Weiterlaufen','Your organism has no mouth, so it can’t eat. Tap again to walk on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzulaufen.','No paths here. Win the fight to rule the land.':'Hier gibt es keine Wege. Gewinne den Kampf, um das Land zu beherrschen.','land stage {0} of {1}':'Land-Abschnitt {0} von {1}','Reached':'Erreicht','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
@@ -1333,7 +1416,7 @@ function symbiont(dt){
 function spawnMate(){
   const P=W.player,a=rand(0,TAU);let x=P.x+Math.cos(a)*700,y=P.y+Math.sin(a)*700;
   const d=Math.hypot(x,y);if(d>W.arena*.85){x*=W.arena*.85/d;y*=W.arena*.85/d}
-  const m=makeOrg({kind:'mate',col:'#ff8fd0',cells:P.cells.map(c=>({...c})),parts:P.parts.map(p=>({type:p.type,cell:p.cell,dir:p.dir}))});
+  const m=makeOrg({kind:'mate',col:'#ff8fd0',cells:P.cells.map(c=>({...c})),parts:P.parts.map(p=>({...p}))});if(P.body)m.body=cloneBody(P.body);
   m.fixedHp=true;m.land=W.land;m.sky=W.sky;layout(m);m.x=x;m.y=y;W.mate=m;
   banner(T('A mate is calling'),T('Follow the pink arrow.'),2.2);sfx('mate');
 }
@@ -1439,23 +1522,30 @@ function drawPart(c,t,o,tm,i,front){
   }
 }
 const PDK={};for(const t in PARTS)PDK[t]=shade(PARTS[t].col,-.25);
+// body outline (soft body) or merged cells (clumps) as one path
+function skinPath(c,o,grow,tm){
+  if(o.body){const P=o.bpoly,N=o.bnorm;for(let i=0;i<P.length;i++){const w=grow+(tm===undefined?0:Math.sin(tm*3+i*.55)*.45),x=P[i].x+N[i].x*w,y=P[i].y+N[i].y*w;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();return}
+  o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+grow+(tm===undefined?0:Math.sin(tm*3+k)*.5)));
+  if(o.adj)for(const [a,b] of o.adj){const A=o.cl[a],B=o.cl[b];c.moveTo((A.x+B.x)/2+Math.hypot(B.x-A.x,B.y-A.y)/2,(A.y+B.y)/2);c.ellipse((A.x+B.x)/2,(A.y+B.y)/2,Math.hypot(B.x-A.x,B.y-A.y)/2,R*.8+grow,Math.atan2(B.y-A.y,B.x-A.x),0,TAU)}
+}
 function drawOrg(c,o,tm,flash){
   const D=G.detail,BA=o._alpha===undefined?1:o._alpha;
-  if(D&&!o._noShadow&&!(o.sky&&!o._editor)){c.save();c.globalAlpha=BA;c.translate(o.x+5*o.s,o.y+8*o.s);c.rotate(o.a);c.scale(o.s,o.s);c.fillStyle='rgba(0,8,18,.17)';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+3.5));c.fill();c.restore()}
+  if(D&&!o._noShadow&&!(o.sky&&!o._editor)){c.save();c.globalAlpha=BA;c.translate(o.x+5*o.s,o.y+8*o.s);c.rotate(o.a);c.scale(o.s,o.s);c.fillStyle='rgba(0,8,18,.17)';c.beginPath();skinPath(c,o,3.5);c.fill();c.restore()}
   c.save();c.globalAlpha=BA;c.translate(o.x,o.y);c.rotate(o.a);c.scale(o.s,o.s);
   if(D&&(o.vx||o.vy)){const st=Math.min(.07,Math.hypot(o.vx,o.vy)/4000);c.scale(1+st,1-st)}
   for(const front of [false,true]){
-    if(front&&D){
-      c.fillStyle=o.dk;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+2.4+Math.sin(tm*3+k)*.5));c.fill();
-      detailCells(c,o,tm);
-      if(flash>0){c.fillStyle='rgba(255,255,255,'+(flash*.6)+')';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+2));c.fill()}
-    }else if(front){
-      c.fillStyle=o.dk;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+2.4+Math.sin(tm*3+k)*.5));c.fill();
-      c.fillStyle=o.col;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+Math.sin(tm*3+k)*.5));c.fill();
-      c.fillStyle='rgba(255,255,255,.22)';c.beginPath();o.cl.forEach(p=>circ(c,p.x-R*.32,p.y-R*.32,R*.38));c.fill();
-      c.fillStyle=o.dk;c.globalAlpha=.55*BA;c.beginPath();o.cl.forEach((p,k)=>{circ(c,p.x+R*.35*Math.cos(k*2.1),p.y+R*.35*Math.sin(k*2.1),R*.12)});c.fill();c.globalAlpha=BA;
-      const core=o.cl[0];c.fillStyle=o.dk;c.beginPath();circ(c,core.x+1,core.y+1,R*.36);c.fill();c.fillStyle=o.lt;c.beginPath();circ(c,core.x,core.y,R*.18);c.fill();
-      if(flash>0){c.fillStyle='rgba(255,255,255,'+(flash*.6)+')';c.beginPath();o.cl.forEach(p=>circ(c,p.x,p.y,R+2));c.fill()}
+    if(front){
+      c.fillStyle=o.dk;c.beginPath();skinPath(c,o,2.4,tm);c.fill();
+      if(o.body){c.fillStyle=o.col;c.beginPath();skinPath(c,o,0,tm);c.fill();
+        c.save();c.beginPath();skinPath(c,o,0,tm);c.clip();
+        const g=c.createLinearGradient(-o.br0,-o.br0,o.br0*.6,o.br0);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=g;c.fillRect(-o.br0-R,-o.br0-R,2*o.br0+2*R,2*o.br0+2*R);
+        c.strokeStyle=o.lt;c.globalAlpha=.35*BA;c.lineWidth=R*.35;c.beginPath();skinPath(c,o,-R*.35,tm);c.stroke();c.globalAlpha=BA;c.restore()}
+      if(D)detailCells(c,o,tm);
+      else{if(!o.body){c.fillStyle=o.col;c.beginPath();skinPath(c,o,0,tm);c.fill();
+          c.fillStyle='rgba(255,255,255,.22)';c.beginPath();o.cl.forEach(p=>circ(c,p.x-R*.32,p.y-R*.32,R*.38));c.fill()}
+        c.fillStyle=o.dk;c.globalAlpha=.55*BA;c.beginPath();o.cl.forEach((p,k)=>{circ(c,p.x+R*.35*Math.cos(k*2.1),p.y+R*.35*Math.sin(k*2.1),R*.12)});c.fill();c.globalAlpha=BA;
+        const core=o.cl[0];c.fillStyle=o.dk;c.beginPath();circ(c,core.x+1,core.y+1,R*.36);c.fill();c.fillStyle=o.lt;c.beginPath();circ(c,core.x,core.y,R*.18);c.fill()}
+      if(flash>0){c.fillStyle='rgba(255,255,255,'+(flash*.6)+')';c.beginPath();skinPath(c,o,2);c.fill()}
     }
     for(let i=0;i<o.parts.length;i++){const pl=o.pl[i];if(!pl)continue;c.save();c.translate(pl.x,pl.y);c.rotate(pl.an);drawPart(c,o.parts[i].type,o,tm,i,front);c.restore()}
   }
@@ -1649,10 +1739,10 @@ function glowSprite(rgb){
 }
 function detailCells(c,o,tm){
   const BA=o._alpha===undefined?1:o._alpha;
-  c.fillStyle=o.col;c.beginPath();o.cl.forEach((p,k)=>circ(c,p.x,p.y,R+Math.sin(tm*3+k)*.5));c.fill();
+  if(!o.body){c.fillStyle=o.col;c.beginPath();skinPath(c,o,0,tm);c.fill();
   const spr=cellSprite(o.col),m=R+4;
-  for(let k=0;k<o.cl.length;k++){const p=o.cl[k],w=1+Math.sin(tm*3+k)*.035;c.save();c.translate(p.x,p.y);c.rotate(-o.a);c.scale(w,w);c.drawImage(spr,-m,-m,2*m,2*m);c.restore()}
-  if(o.adj){c.fillStyle=o.col;for(const [a,b] of o.adj){const A=o.cl[a],B=o.cl[b];c.beginPath();c.ellipse((A.x+B.x)/2,(A.y+B.y)/2,R*.24,R*.58,Math.atan2(B.y-A.y,B.x-A.x),0,TAU);c.fill()}}
+  for(let k=0;k<o.cl.length;k++){const p=o.cl[k],w=1+Math.sin(tm*3+k)*.035;c.save();c.translate(p.x,p.y);c.rotate(-o.a);c.scale(w,w);c.globalAlpha=.7*BA;c.drawImage(spr,-m,-m,2*m,2*m);c.restore()}
+  c.globalAlpha=BA;if(o.adj){c.fillStyle=o.col;for(const [a,b] of o.adj){const A=o.cl[a],B=o.cl[b];c.beginPath();c.ellipse((A.x+B.x)/2,(A.y+B.y)/2,R*.3,R*.62,Math.atan2(B.y-A.y,B.x-A.x),0,TAU);c.fill()}}}
   const mito=shade(o.col,-.42);
   for(let k=0;k<o.cl.length;k++){const p=o.cl[k],sd=(o.id*7+k*13)%97;
     c.fillStyle=o.dk;c.globalAlpha=.5*BA;c.beginPath();
@@ -2020,6 +2110,8 @@ function buildMeshes3D(T){
   const add=(n,geo,mat,cap,o)=>{o=o||{};cap=T.cap<1?Math.max(8,Math.ceil(cap*T.cap)):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
     m.castShadow=o.shadow!==false;m.receiveShadow=false;if(o.col){m.setColorAt(0,R3.white);m.instanceColor.setUsage(X.DynamicDrawUsage)}m.renderOrder=o.order||0;T.parent.add(m);T.list.push(m);M[n]=m};
   add('cell',sph(R,32,22),phys(0xffffff,{transparent:true,opacity:.9,roughness:.35,clearcoat:.8,clearcoatRoughness:.25}),1100,{col:1,order:2});
+  const brg=new X.CylinderGeometry(R*.8,R*.8,1,18,1,true);brg.rotateZ(-Math.PI/2);
+  add('bridge',brg,phys(0xffffff,{transparent:true,opacity:.9,roughness:.35,clearcoat:.8,clearcoatRoughness:.25}),1600,{col:1,order:2});
   add('cellG',sph(R,24,16),phys(0xffffff,{transparent:true,opacity:.3,depthWrite:false}),300,{col:1,order:3,shadow:false});
   add('nuc',sph(R*.42,20,14),std(0xffffff,{roughness:.35}),400,{col:1});
   add('nucl',sph(R*.16,12,8),std(0xffffff,{roughness:.3}),400,{col:1,shadow:false});
@@ -2126,7 +2218,9 @@ function addOrg3(o,tm,colHex,lures){
   M3org(o,Mo,sq);if(o.sky&&!o._editor)Mo.elements[14]+=Math.sin(tm*1.7+o.id)*4;
   C.set(colHex||o.col);if(o.flash>0)C.lerp(R3.white,o.flash*.6);
   const ghost=o._alpha!==undefined&&o._alpha<.6,cm=ghost?'cellG':'cell';
-  for(let k=0;k<o.cl.length;k++){const p=o.cl[k],w=1+Math.sin(tm*3+k)*.035;put(cm,Mo,Lm(p.x,-p.y,0,0,0,0,w,w,w*.92),C)}
+  if(o.body)bodyMesh3D(o,Mo,C,ghost);
+  else{for(let k=0;k<o.cl.length;k++){const p=o.cl[k],w=1+Math.sin(tm*3+k)*.035;put(cm,Mo,Lm(p.x,-p.y,0,0,0,0,w,w,w*.92),C)}
+    if(!ghost&&o.adj)for(const [a,b] of o.adj){const A=o.cl[a],B=o.cl[b],dx=B.x-A.x,dy=B.y-A.y;put('bridge',Mo,Lm((A.x+B.x)/2,-(A.y+B.y)/2,0,0,0,-Math.atan2(dy,dx),Math.hypot(dx,dy),1,.9),C)}}
   if(!ghost){
     const n=o.cl[0];C2.set(o.col).multiplyScalar(.45);put('nuc',Mo,Lm(n.x+1,-n.y-1,R*.32,0,0,0,1),C2);
     C2.set(o.col).lerp(R3.white,.55);put('nucl',Mo,Lm(n.x-1,-n.y+1,R*.58,0,0,0,1),C2);
@@ -2222,6 +2316,7 @@ function render3D(){
   R3.camera.position.set(cx,-cy,dist);R3.camera.lookAt(cx,-cy,0);
   R3.scene.fog.density=(W.sky?.06+W.dark*.9:W.land?.12+W.dark*.4:.3+W.dark*.5)/dist;
   for(const m of R3.meshes)m.count=0;
+  if(!R3.BTmain)R3.BTmain=bodyTarget(R3.scene);bodyReset(R3.BTmain);R3.BT=R3.BTmain;
   const lures=[];
   // organisms (only what is on screen)
   for(const o of W.orgs){if(o.dead||!inView(o.x,o.y,o.br*o.s*1.6))continue;
@@ -2281,6 +2376,27 @@ function render3D(){
   if(G.bloom)R3.comp.render();else R3.ren.render(R3.scene,R3.camera);
 }
 function hide3D(){if(R3.el)R3.el.style.display='none'}
+// ---------- soft body meshes: a lofted tube along the spine ----------
+const BGEO=new Map();
+function bodyGeo(o){
+  const sig=o.bsig;let g=BGEO.get(sig);if(g){BGEO.delete(sig);BGEO.set(sig,g);return g}
+  const X=THREE,S=o.bspine,NT=22,pos=[],idx=[];
+  for(const s of S){const nx=-s.ty,ny=s.tx,h=Math.min((s.wl+s.wr)/2*.85,R*1.2);
+    for(let j=0;j<NT;j++){const th=j/NT*TAU,c=Math.cos(th),sn=Math.sin(th),L=c>=0?c*s.wl:c*s.wr,z=sn>=0?sn*h:sn*h*.6;pos.push(s.x+nx*L,-(s.y+ny*L),z)}}
+  for(let i=0;i<S.length-1;i++)for(let j=0;j<NT;j++){const a=i*NT+j,b=i*NT+(j+1)%NT,c=(i+1)*NT+j,d=(i+1)*NT+(j+1)%NT;idx.push(a,c,b,b,c,d)}
+  g=new X.BufferGeometry();g.setAttribute('position',new X.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  BGEO.set(sig,g);if(BGEO.size>10){const [k0,g0]=BGEO.entries().next().value;BGEO.delete(k0);g0.dispose()}
+  return g;
+}
+function bodyTarget(parent){return {parent,pool:[],used:0}}
+function bodyReset(T){for(let i=0;i<T.pool.length;i++)T.pool[i].visible=false;T.used=0}
+function bodyMesh3D(o,Mo,C,ghost){
+  const T=R3.BT;if(!T)return;let m=T.pool[T.used];
+  if(!m){const X=THREE;m=new X.Mesh(bodyGeo(o),new X.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.92,roughness:.35,clearcoat:.8,clearcoatRoughness:.25,side:X.DoubleSide}));
+    m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true;m.renderOrder=2;m.frustumCulled=false;T.parent.add(m);T.pool.push(m)}
+  T.used++;m.visible=true;const g=bodyGeo(o);if(m.geometry!==g)m.geometry=g;
+  m.material.color.copy(C);m.material.opacity=ghost?.3:.92;m.material.depthWrite=!ghost;m.matrix.copy(Mo);m.matrixWorldNeedsUpdate=true;
+}
 const SKY3=Array.from({length:110},()=>({x:rand(0,1),y:rand(0,1),z:rand(-1500,-420),s:rand(50,120),n:randi(4,5),q:Array.from({length:5},()=>[rand(-1.2,1.2),rand(-.7,.7),rand(-.2,.2),rand(.5,.95)])}));
 function skyClouds3D(tm,cx,cy){
   const C=R3.c,span=5200,wx=(W.wox||0)*.4,wy=(W.woy||0)*.4;C.copy(R3.skyCol||R3.white);
@@ -2318,8 +2434,8 @@ function renderEd3D(o,w,h,d,k,oy,tm,dt,dragging,ox,host,before){
   if(!dragging&&q.w<.99999999){E3.rel=(E3.rel||0)+dt;if(E3.rel>.25){q.slerp(E3.id,1-Math.exp(-dt*8));if(ed3Angle()<.003)q.identity()}}
   const fov=E3.camera.fov*Math.PI/360,dist=(h/2/k)/Math.tan(fov),ty=-(h/2-oy)/k,tx=(w/2-ox)/k;
   E3.camera.position.set(tx,ty,dist);E3.camera.lookAt(tx,ty,0);E3.camera.near=dist*.2;E3.camera.far=dist*4;E3.camera.updateProjectionMatrix();
-  const saved=R3.M;R3.M=E3.M;for(const m of E3.list)m.count=0;
-  try{addOrg3(o,tm,null,null)}finally{R3.M=saved}
+  const saved=R3.M,savedBT=R3.BT;R3.M=E3.M;for(const m of E3.list)m.count=0;if(!E3.BT)E3.BT=bodyTarget(E3.grp);bodyReset(E3.BT);R3.BT=E3.BT;
+  try{addOrg3(o,tm,null,null)}finally{R3.M=saved;R3.BT=savedBT}
   for(const m of E3.list)if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
   E3.ren.render(E3.scene,E3.camera);
 }
@@ -2380,7 +2496,7 @@ function drawThumb(canvas,o,pad){
   let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));
   const k=Math.min(w,h)/2/ext*(pad||1);c.translate(w/2,h/2);c.scale(k,k);c.rotate(-Math.PI/2);drawOrg(c,viewOf(o),1.3,0);
 }
-function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':'#5ef2c2',cells:f.c.map(([q,r])=>({q,r})),parts:f.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir})),fixedHp:true});layout(o);return o}
+function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':'#5ef2c2',cells:f.c.map(([q,r])=>({q,r})),parts:f.b?f.p.filter(([t])=>PARTS[t]).map(([type,u])=>({type,u})):f.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir})),fixedHp:true});if(f.b)o.body=cloneBody(f.b);layout(o);return o}
 
 const stageN=zi=>zi-REALM_START[realmOf(zi)]+1;
 const whereTxt=zi=>{const r=realmOf(zi);return T(r==='sky'?'sky stage {0} of {1}':r==='land'?'land stage {0} of {1}':'depth {0} of {1}',stageN(zi),REALM_N)};
@@ -2436,7 +2552,7 @@ function startRun(diet){
   const mouth={herb:'filter',carn:'jaw',omni:'proboscis'}[diet];
   const org=makeOrg({kind:'player',col:'#5ef2c2'});
   if(lvl('twin'))org.cells.push({q:-1,r:0});
-  org.parts=[{type:mouth,cell:0,dir:0},{type:'flagellum',cell:org.cells.length-1,dir:3}];
+  org.body=newBody();org.parts=[{type:mouth,u:0},{type:'flagellum',u:.5}];
   RUN={zi:0,dna:15*lvl('rich'),org,mut:{},hand:[],kills:0,diet,sel:null};
   if(lvl('mito'))RUN.mut.mitosis=1;
   org.mut=RUN.mut;layout(org);org.hp=org.mhp;
@@ -2446,12 +2562,13 @@ function startRun(diet){
 function saveRun(phase,extra){
   if(!RUN)return;const o=RUN.org;
   save.run=Object.assign({v:1,phase,zi:RUN.zi,dna:RUN.dna,kills:RUN.kills,diet:RUN.diet,mut:Object.assign({},RUN.mut),hand:RUN.hand.slice(),
-    c:o.cells.map(c=>[c.q,c.r]),p:o.parts.map(p=>[p.type,p.cell,p.dir]),hp:o.hp,mito:!!o.mitoUsed},extra||{});persist();
+    c:o.cells.map(c=>[c.q,c.r]),p:o.body?o.parts.map(p=>[p.type,+p.u.toFixed(4)]):o.parts.map(p=>[p.type,p.cell,p.dir]),b:o.body?cloneBody(o.body):undefined,hp:o.hp,mito:!!o.mitoUsed},extra||{});persist();
 }
 function resumeRun(){
   const s=save.run;if(!s)return;
   try{
-    const org=makeOrg({kind:'player',col:'#5ef2c2',cells:s.c.map(([q,r])=>({q,r})),parts:s.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir}))});
+    const org=makeOrg({kind:'player',col:'#5ef2c2',cells:s.c.map(([q,r])=>({q,r})),parts:s.b?s.p.filter(([t])=>PARTS[t]).map(([type,u])=>({type,u})):s.p.filter(([t])=>PARTS[t]).map(([type,cell,dir])=>({type,cell,dir}))});
+    if(s.b)org.body=cloneBody(s.b);else bodyFromCells(org);
     RUN={zi:s.zi,dna:s.dna,org,mut:s.mut||{},hand:(s.hand||[]).filter(h=>h.k==='cell'||PARTS[h.t]),kills:s.kills||0,diet:s.diet,sel:null};
     org.mut=RUN.mut;org.mitoUsed=s.mito;layout(org);org.hp=Math.min(org.mhp,s.hp||org.mhp);
     if(s.phase==='zone')startZone(s.zi,s.mod?ALLMODS.find(m=>m.id===s.mod)||null:null,true);
@@ -2539,7 +2656,9 @@ function renderEvolve(){
     return '<button class="card'+(off?' lock':'')+'" data-sh="'+i+'"'+(off?' disabled':'')+'><span class="tag dna">'+esc(s.sold?T('Bought'):cost+' DNA')+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
   const sel=RUN.sel!==null?H[RUN.sel]:null;
   $('recyc').hidden=!sel;if(sel)$('recyc').textContent=T('Sell {0} for {1} DNA',itemName(sel),sellVal(sel));
-  $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel)):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
+  const bo=RUN.org.body;
+  $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel))+(bo&&bo.sym&&RUN.hand.filter(h=>h.k==='part'&&h.t===sel.t).length>1?' '+T('Mirror places a pair.'):''):bo?T('Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up. Tap a cell card to grow.'):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
+  edShapeTools();
   $('edHint').textContent+=' '+T(is3D()?'Drag to turn it around, pinch or scroll to zoom.':'Pinch or scroll to zoom.');
   renderSwap();
   $('warn').textContent='';
@@ -2557,14 +2676,16 @@ function doSwap(){const P=swapPlan();if(!P)return;const o=RUN.org;let rep=0,sold
     if(take()){p.type=P.nu;rep++}else{o.parts.splice(i,1);sold++}}
   layout(o);
   // place leftover free movers on the sides and back first
-  const score=e=>{const a=e.dir*TAU/6,cp=o.cl[e.cell];return Math.abs(Math.sin(a))*1.2-Math.cos(a)*.4+Math.hypot(cp.x,cp.y)/R*.05};
-  while(RUN.hand.some(h=>h.k==='part'&&h.t===P.nu)){const E=freeEdges(o);if(!E.length)break;E.sort((x,y)=>score(y)-score(x));take();o.parts.push({type:P.nu,cell:E[0].cell,dir:E[0].dir});layout(o);placed++}
+  const score=e=>Math.abs(Math.sin(e.an))*1.2-Math.cos(e.an)*.4+Math.hypot(e.x,e.y)/R*.05;
+  while(RUN.hand.some(h=>h.k==='part'&&h.t===P.nu)){const E=freeEdges(o);if(!E.length)break;E.sort((x,y)=>score(y)-score(x));take();addPart(o,P.nu,E[0]);layout(o);placed++}
   RUN.dna+=dna;RUN.sel=null;sfx('evolve');
   toast(T('Swapped'),[rep?T('{0} replaced',rep):'',sold?T('{0} sold',sold):'',placed?T('{0} placed',placed):'',dna?'+'+dna+' DNA':''].filter(Boolean).join(' · '));
   renderEvolve()}
 $('bSwap').addEventListener('click',doSwap);
 $('recyc').addEventListener('click',()=>{if(RUN.sel===null)return;const h=RUN.hand[RUN.sel];RUN.dna+=sellVal(h);RUN.hand.splice(RUN.sel,1);RUN.sel=null;sfx('eat');renderEvolve()});
-$('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;RUN.sel=RUN.sel===i?null:i;renderEvolve()});
+$('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;const h=RUN.hand[i];
+  if(h&&h.k==='cell'&&RUN.org.body){RUN.hand.splice(i,1);RUN.org.cells.push({q:0,r:0});layout(RUN.org);RUN.sel=null;sfx('evolve');toast(T('Your body grew'),T('{0} cells',RUN.org.cells.length));renderEvolve();return}
+  RUN.sel=RUN.sel===i?null:i;renderEvolve()});
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b||RUN.drafted)return;const i=+b.dataset.dr,d=RUN.draft[i];
   if(d.k==='mut'){RUN.mut[d.id]=1}
   else if(d.k==='part'){for(let k=0;k<d.n;k++)RUN.hand.push({k:'part',t:d.id});RUN.sel=RUN.hand.length-1}
@@ -2596,8 +2717,9 @@ function drawEditor(dt){
   const c=ectx,o=RUN.org;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
   const sel=RUN.sel!==null?RUN.hand[RUN.sel]:null;
   const hexes=freeHexes(o),edges=freeEdges(o);
-  let ext=R*2;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*3.2));
-  hexes.forEach(hx=>{const p=hexPos(hx.q,hx.r);ext=Math.max(ext,Math.hypot(p.x-o.cx,p.y-o.cy)+R*1.4)});
+  let ext=R*2;if(o.body)ext=Math.max(ext,o.br0+R*3.2);else{o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*3.2));
+  hexes.forEach(hx=>{const p=hexPos(hx.q,hx.r);ext=Math.max(ext,Math.hypot(p.x-o.cx,p.y-o.cy)+R*1.4)})}
+  if(edDrag&&edDrag.h&&EZ.ext)ext=EZ.ext;
   const k0=Math.min(w*.5,h*.5-14)/ext,k=k0*EZ.z,ox=w/2-EZ.vx*k,oy=h/2-8-EZ.vy*k;Object.assign(EZ,{k0,k,ox,oy,w,h,ext});
   c.save();c.translate(ox,oy);c.scale(k,k);
   if(!(is3D()&&ed3Angle()>.04)){c.fillStyle='rgba(255,255,255,.25)';c.font='600 '+(11/k*1.2)+'px Fredoka,system-ui';c.textAlign='right';c.fillText(T('front ›'),ext-R*.3,-ext*.82);
@@ -2608,28 +2730,54 @@ function drawEditor(dt){
   const turned=v3&&ed3Angle()>.04;
   if(turned){c.restore();return}
   const pu=.6+.4*Math.sin(edT*5);
-  if(sel&&sel.k==='cell')for(const hx of hexes){const p=hexPos(hx.q,hx.r),x=p.x-o.cx,y=p.y-o.cy;
+  if(sel&&sel.k==='cell'&&!o.body)for(const hx of hexes){const p=hexPos(hx.q,hx.r),x=p.x-o.cx,y=p.y-o.cy;
     c.strokeStyle='rgba(255,209,102,'+pu+')';c.lineWidth=2.5;c.setLineDash([5,4]);c.beginPath();circ(c,x,y,R);c.stroke();c.setLineDash([]);
     c.fillStyle='rgba(255,209,102,.15)';c.beginPath();circ(c,x,y,R);c.fill();edSlots.push({x:ox+x*k,y:oy+y*k,r:R*k,hx})}
-  if(sel&&sel.k==='part')for(const e of edges){const cp=o.cl[e.cell],an=e.dir*TAU/6,x=cp.x+Math.cos(an)*(R+4),y=cp.y+Math.sin(an)*(R+4);
+  if(sel&&sel.k==='part')for(const e of edges){const x=e.x+Math.cos(e.an)*4,y=e.y+Math.sin(e.an)*4;
     c.fillStyle='rgba(255,209,102,'+pu+')';c.beginPath();circ(c,x,y,4.2);c.fill();c.strokeStyle='#2b1d00';c.lineWidth=1;c.stroke();edSlots.push({x:ox+x*k,y:oy+y*k,r:Math.max(14,R*.55*k),e})}
   o.parts.forEach((p,i)=>{const pl=o.pl[i];if(!pl)return;const L=PEXT[p.type]*R*.6;edParts.push({x:ox+(pl.x+pl.ca*L)*k,y:oy+(pl.y+pl.sa*L)*k,i})});
+  edHandles=[];
+  if(o.body&&!sel){const H=bodyHandles(o),act=edDrag&&edDrag.h;
+    c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.5/k*1.2;c.beginPath();H.filter(h=>h.kind==='node').forEach((h,j)=>j?c.lineTo(h.x,h.y):c.moveTo(h.x,h.y));c.stroke();
+    for(const h of H){const on=act&&act.i===h.i&&act.kind===h.kind,r=(on?9:7)/k*1.15;
+      if(h.kind!=='node'){c.strokeStyle='rgba(255,209,102,.5)';c.lineWidth=1/k*1.2;c.beginPath();c.moveTo(h.ax,h.ay);c.lineTo(h.x,h.y);c.stroke()}
+      c.fillStyle=h.kind==='node'?'#ffffff':'#ffd166';c.strokeStyle='#1b2a33';c.lineWidth=2/k*1.1;c.beginPath();
+      if(h.kind==='node')circ(c,h.x,h.y,r);else{c.moveTo(h.x+r*1.2,h.y);c.lineTo(h.x,h.y+r*1.2);c.lineTo(h.x-r*1.2,h.y);c.lineTo(h.x,h.y-r*1.2);c.closePath()}
+      c.fill();c.stroke();edHandles.push({x:ox+h.x*k,y:oy+h.y*k,h})}}
   c.restore();
 }
+let edHandles=[];
+function bodyHandles(o){const b=o.body,S=o.bspine,res=[];
+  b.nodes.forEach((n,i)=>{const s=S[Math.min(S.length-1,6+i*7)],nx=-s.ty,ny=s.tx;
+    res.push({kind:'node',i,x:s.x,y:s.y});
+    res.push({kind:'wl',i,x:s.x+nx*s.wl,y:s.y+ny*s.wl,ax:s.x,ay:s.y});
+    if(!b.sym)res.push({kind:'wr',i,x:s.x-nx*s.wr,y:s.y-ny*s.wr,ax:s.x,ay:s.y})});
+  return res}
+function dragHandle(h,sx,sy){const o=RUN.org,b=o.body,n=b.nodes[h.i],N=b.nodes,k=o.bk,lx=(sx-EZ.ox)/EZ.k,ly=(sy-EZ.oy)/EZ.k;
+  const S=o.bspine,s=S[Math.min(S.length-1,6+h.i*7)],nx=-s.ty,ny=s.tx;
+  if(h.kind==='node'){const ux=(lx+o.bcx)/k,uy=(ly+o.bcy)/k,last=N.length-1;
+    if(h.i===0||h.i===last){// stretch or squash the whole spine, keeping the spacing in proportion
+      const a=N[0].x,z=N[last].x,L0=z-a||1,L1=clamp(h.i===last?ux-a:z-ux,1.2,7);N.forEach(m=>{const t=(m.x-a)/L0;m.x=h.i===last?a+t*L1:z-(1-t)*L1})}
+    else n.x=clamp(ux,N[h.i-1].x+.45,N[h.i+1].x-.45);
+    if(!b.sym){let y=clamp(uy,-2.2,2.2);for(const j of [h.i-1,h.i+1])if(N[j]){const lim=Math.abs(N[j].x-n.x)*.9;y=clamp(y,N[j].y-lim,N[j].y+lim)}n.y=y}}
+  else{const d=((lx-s.x)*nx+(ly-s.y)*ny)/k*(h.kind==='wr'?-1:1);const v=clamp(d,.18,2.4);if(h.kind==='wl'){n.wl=v;if(b.sym)n.wr=v}else n.wr=v}
+  layout(o)}
 let edDrag=null;const edPtr=new Map();let edPinch=null;
 ed.addEventListener('pointerdown',e=>{if(!RUN)return;try{ed.setPointerCapture(e.pointerId)}catch(_){}edPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(edPtr.size===2){edDrag=null;const [p,q]=[...edPtr.values()];edPinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,mx:(p.x+q.x)/2,my:(p.y+q.y)/2};return}
   if(edPtr.size>2||edPinch)return;
-  edDrag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,rot:false,pan:e.button===1||e.button===2||e.shiftKey,moved:false}});
+  let hh=null;if(!(is3D()&&ed3Angle()>.04)&&e.button===0){const r=ed.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let bd=24;for(const H of edHandles){const d=Math.hypot(H.x-x,H.y-y);if(d<bd){bd=d;hh=H.h}}}
+  edDrag={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,rot:false,pan:e.button===1||e.button===2||e.shiftKey,moved:false,h:hh}});
 ed.addEventListener('pointermove',e=>{if(!edPtr.has(e.pointerId))return;edPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(edPinch&&edPtr.size>=2){const [p,q]=[...edPtr.values()],d=Math.hypot(p.x-q.x,p.y-q.y)||1,mx=(p.x+q.x)/2,my=(p.y+q.y)/2,r=ed.getBoundingClientRect();
     edZoomAt(d/edPinch.d,mx-r.left,my-r.top);EZ.vx-=(mx-edPinch.mx)/EZ.k;EZ.vy-=(my-edPinch.my)/EZ.k;edClampPan();edPinch={d,mx,my};return}
   const g=edDrag;if(!g||e.pointerId!==g.id)return;
+  if(g.h){const r=ed.getBoundingClientRect();if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>3)g.moved=true;if(g.moved)dragHandle(g.h,e.clientX-r.left,e.clientY-r.top);return}
   if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>9){g.moved=true;if(!g.pan){if(is3D()&&E3.ready)g.rot=true;else if(EZ.z>1.01)g.pan=true}}
   if(g.moved&&g.pan){EZ.vx-=(e.clientX-g.lx)/EZ.k;EZ.vy-=(e.clientY-g.ly)/EZ.k;edClampPan()}
   else if(g.rot)rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
 function edUp(e){const had=edPtr.delete(e.pointerId);if(edPtr.size<2)edPinch=edPtr.size?edPinch:null;if(!edPtr.size)edPinch=null;
-  const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(e.type==='pointerup'&&!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)}
+  const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(g.h){if(g.moved){sfx('eat');renderEvolve()}return}if(e.type==='pointerup'&&!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)}
 ed.addEventListener('pointerup',edUp);ed.addEventListener('pointercancel',edUp);
 ed.addEventListener('contextmenu',e=>e.preventDefault());
 ed.addEventListener('wheel',e=>{if(!RUN)return;e.preventDefault();const r=ed.getBoundingClientRect();edZoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -2639,12 +2787,21 @@ function edTap(cx,cy){
   if(!RUN)return;const r=ed.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,o=RUN.org;
   const sel=RUN.sel!==null?RUN.hand[RUN.sel]:null;
   if(sel){let best=null,bd=1e9;for(const s of edSlots){const d=Math.hypot(s.x-x,s.y-y);if(d<Math.max(s.r,22)&&d<bd){bd=d;best=s}}
-    if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else o.parts.push({type:sel.t,cell:best.e.cell,dir:best.e.dir});
+    if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else{addPart(o,sel.t,best.e);
+        if(o.body&&o.body.sym){const mu=mirrorU(best.e.u),j=RUN.hand.findIndex((h,ii)=>ii!==RUN.sel&&h.k==='part'&&h.t===sel.t);
+          const clash=o.parts.some(p=>{const d=Math.abs(p.u-mu);return Math.min(d,1-d)*o.bP<BSP*.9});
+          if(j>=0&&!clash){o.parts.push({type:sel.t,u:mu});RUN.hand.splice(j,1);if(j<RUN.sel)RUN.sel--}}
+        if(o.body)layout(o)}
       RUN.hand.splice(RUN.sel,1);
       const nx=RUN.hand.findIndex(h=>h.k===sel.k&&h.t===sel.t);RUN.sel=nx>=0?nx:null;sfx('eat');renderEvolve();return}}
   let best=null,bd=26;for(const p of edParts){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}
-  if(best){const p=o.parts.splice(best.i,1)[0];RUN.hand.push({k:'part',t:p.type});RUN.sel=RUN.hand.length-1;renderEvolve()}
+  if(best){const p=o.parts.splice(best.i,1)[0];RUN.hand.push({k:'part',t:p.type});
+    if(o.body&&o.body.sym){const mu=mirrorU(p.u),j=o.parts.findIndex(q=>q.type===p.type&&Math.min(Math.abs(q.u-mu),1-Math.abs(q.u-mu))*o.bP<BSP*.6);if(j>=0&&Math.min(Math.abs(p.u-mu),1-Math.abs(p.u-mu))*o.bP>BSP*.6){o.parts.splice(j,1);RUN.hand.push({k:'part',t:p.type})}}
+    if(o.body)layout(o);RUN.sel=RUN.hand.length-1;renderEvolve()}
 }
+function edShapeTools(){const o=RUN&&RUN.org,b=o&&o.body;$('edTools').hidden=!b;if(!b)return;$('bMirror').textContent=T(b.sym?'Mirror on':'Mirror off');$('bMirror').classList.toggle('on',!!b.sym)}
+$('bMirror').addEventListener('click',()=>{const o=RUN.org,b=o.body;if(!b)return;b.sym=b.sym?0:1;if(b.sym)b.nodes.forEach(n=>{n.y=0;n.wl=n.wr=(n.wl+n.wr)/2});layout(o);renderEvolve()});
+$('bShapeReset').addEventListener('click',()=>{const o=RUN.org;if(!o.body)return;o.body=newBody();layout(o);sfx('evolve');renderEvolve()});
 // ---------- currents ----------
 function openCurrent(resumed){
   const nz=RUN.zi+1,Z=ZONES[nz];
@@ -2666,7 +2823,7 @@ function endRun(win){
   if(!RUN||state==='over')return;
   const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(2,Math.round(zc*3+Math.min(RUN.kills,200)*.2+(win?60:0)));
   save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save.run=null;
-  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),z:RUN.zi,w:win?1:0,k:RUN.kills,d:RUN.diet,m:Object.keys(RUN.mut||{}).filter(k=>MUTS[k]),t:Date.now()});
+  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),p:RUN.org.body?RUN.org.parts.map(p=>[p.type,+p.u.toFixed(4)]):RUN.org.parts.map(p=>[p.type,p.cell,p.dir]),b:RUN.org.body?cloneBody(RUN.org.body):undefined,z:RUN.zi,w:win?1:0,k:RUN.kills,d:RUN.diet,m:Object.keys(RUN.mut||{}).filter(k=>MUTS[k]),t:Date.now()});
   save.fossils=save.fossils.slice(0,12);persist();
   if(win)ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet]);
   $('ovT').textContent=win?T('Your lineage rules the sky'):T('Your lineage ends');
@@ -2774,7 +2931,7 @@ function frame(ts){
 toTitle();
 if(G.models)load3D();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
+window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get edHandles(){return edHandles},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
