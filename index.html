@@ -513,7 +513,7 @@ function freeEdges(o){
     const an=k*TAU/6;res.push({cell:i,dir:k,x:P[i].x-cx+Math.cos(an)*R,y:P[i].y-cy+Math.sin(an)*R,an})}});
   return res;
 }
-function addPart(o,type,e){const p=o.body?{type,u:e.u}:{type,cell:e.cell,dir:e.dir};o.parts.push(p);return p}
+function addPart(o,type,e){const p=o.body?{type,u:e.u}:{type,cell:e.cell,dir:e.dir};o.parts.push(p);if(o.body)relaxParts(o);return p}
 function freeHexes(o){
   if(o.body)return [{q:0,r:0}];
   const occ=occMap(o),bl=new Set(),seen=new Set(),res=[];
@@ -645,11 +645,28 @@ function bodyAt(o,u){
   return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,an:Math.atan2(ny,nx)};
 }
 const BSP=R*1.05;
+// part spacing shrinks on bigger bodies so every cell adds room for about two more parts
+function bodySp(o){return clamp(o.bP/(2*o.cells.length+6),R*.62,BSP)}
+// free slots fill the gaps between the parts already on the skin
 function bodySlots(o,skip){
-  const n=Math.max(4,Math.floor(o.bP/BSP)),res=[],used=o.parts.filter(p=>p!==skip).map(p=>p.u);
-  for(let j=0;j<n;j++){const u=j/n;if(used.some(v=>{const d=Math.abs(u-v);return Math.min(d,1-d)*o.bP<BSP*.9}))continue;const a=bodyAt(o,u);res.push({u,x:a.x,y:a.y,an:a.an})}
+  const sp=bodySp(o),P=o.bP,res=[],used=o.parts.filter(p=>p!==skip).map(p=>((p.u%1)+1)%1).sort((a,b)=>a-b);
+  const push=u=>{u=((u%1)+1)%1;const a=bodyAt(o,u);res.push({u,x:a.x,y:a.y,an:a.an})};
+  if(!used.length){const n=Math.max(4,Math.floor(P/sp));for(let j=0;j<n;j++)push(j/n);return res}
+  const free=Math.floor(P/sp+1e-6)-used.length;if(free<=0)return res;
+  const roomy=[],tight=[];
+  for(let i=0;i<used.length;i++){const a=used[i],b=i+1<used.length?used[i+1]:used[0]+1,g=(b-a)*P,m=Math.floor(g/sp+1e-6)-1;
+    if(m>=1)for(let j=1;j<=m;j++)roomy.push(a+(b-a)*j/(m+1));else if(g>sp*.55)tight.push([g,(a+b)/2])}
+  // tight gaps open up when a part goes in: its neighbours slide aside
+  tight.sort((x,y)=>y[0]-x[0]);
+  roomy.concat(tight.map(t=>t[1])).slice(0,free).forEach(push);
   return res;
 }
+// spread parts along the skin so none sit closer than the part spacing
+function relaxParts(o){if(!o.body||o.parts.length<2)return;const sp=bodySp(o)/o.bP,P=o.parts.slice().sort((a,b)=>a.u-b.u),n=P.length;
+  if(n*sp>1)return;
+  for(let it=0;it<40;it++){let moved=false;
+    for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n];let g=b.u-a.u;if(i===n-1)g+=1;if(g<sp-1e-4){const d=(sp-g)/2*.6;a.u-=d;b.u+=d;moved=true}}
+    for(const p of P)p.u=((p.u%1)+1)%1;if(!moved)break;P.sort((a,b)=>a.u-b.u)}}
 function mirrorU(u){return ((1-u)%1+1)%1}
 // turn an old cell clump into a soft body with the same outline and parts
 function bodyFromCells(o){
@@ -2757,8 +2774,8 @@ function dragHandle(h,sx,sy){const o=RUN.org,b=o.body,n=b.nodes[h.i],N=b.nodes,k
   const S=o.bspine,s=S[Math.min(S.length-1,6+h.i*7)],nx=-s.ty,ny=s.tx;
   if(h.kind==='node'){const ux=(lx+o.bcx)/k,uy=(ly+o.bcy)/k,last=N.length-1;
     if(h.i===0||h.i===last){// stretch or squash the whole spine, keeping the spacing in proportion
-      const a=N[0].x,z=N[last].x,L0=z-a||1,L1=clamp(h.i===last?ux-a:z-ux,1.2,7);N.forEach(m=>{const t=(m.x-a)/L0;m.x=h.i===last?a+t*L1:z-(1-t)*L1})}
-    else n.x=clamp(ux,N[h.i-1].x+.45,N[h.i+1].x-.45);
+      const a=N[0].x,z=N[last].x,L0=z-a||1,L1=clamp(h.i===last?ux-a:z-ux,1.2,14);N.forEach(m=>{const t=(m.x-a)/L0;m.x=h.i===last?a+t*L1:z-(1-t)*L1})}
+    else n.x=clamp(ux,N[h.i-1].x+.4,N[h.i+1].x-.4);
     if(!b.sym){let y=clamp(uy,-2.2,2.2);for(const j of [h.i-1,h.i+1])if(N[j]){const lim=Math.abs(N[j].x-n.x)*.9;y=clamp(y,N[j].y-lim,N[j].y+lim)}n.y=y}}
   else{const d=((lx-s.x)*nx+(ly-s.y)*ny)/k*(h.kind==='wr'?-1:1);const v=clamp(d,.18,2.4);if(h.kind==='wl'){n.wl=v;if(b.sym)n.wr=v}else n.wr=v}
   layout(o)}
@@ -2789,8 +2806,8 @@ function edTap(cx,cy){
   if(sel){let best=null,bd=1e9;for(const s of edSlots){const d=Math.hypot(s.x-x,s.y-y);if(d<Math.max(s.r,22)&&d<bd){bd=d;best=s}}
     if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else{addPart(o,sel.t,best.e);
         if(o.body&&o.body.sym){const mu=mirrorU(best.e.u),j=RUN.hand.findIndex((h,ii)=>ii!==RUN.sel&&h.k==='part'&&h.t===sel.t);
-          const clash=o.parts.some(p=>{const d=Math.abs(p.u-mu);return Math.min(d,1-d)*o.bP<BSP*.9});
-          if(j>=0&&!clash){o.parts.push({type:sel.t,u:mu});RUN.hand.splice(j,1);if(j<RUN.sel)RUN.sel--}}
+          const clash=o.parts.some(p=>{const d=Math.abs(p.u-mu);return Math.min(d,1-d)*o.bP<bodySp(o)*.9});
+          if(j>=0&&!clash&&bodySlots(o).length){o.parts.push({type:sel.t,u:mu});relaxParts(o);RUN.hand.splice(j,1);if(j<RUN.sel)RUN.sel--}}
         if(o.body)layout(o)}
       RUN.hand.splice(RUN.sel,1);
       const nx=RUN.hand.findIndex(h=>h.k===sel.k&&h.t===sel.t);RUN.sel=nx>=0?nx:null;sfx('eat');renderEvolve();return}}
