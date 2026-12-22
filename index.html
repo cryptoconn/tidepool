@@ -567,8 +567,9 @@ function stats(o){
     else mh=(20+12*(nc-1)+8*count(o,'shell')+4*count(o,'spines')+4*count(o,'airsac'))*o.hpMul;
     mh=Math.round(mh);
     const prev=o.mhp;o.mhp=mh;
-    if(prev&&mh>prev)o.hp+=mh-prev;
-    if(o.hp>o.mhp)o.hp=o.mhp;
+    // new cells add their full HP; parts and mutations keep the share of HP, so re-placing a part can't heal
+    if(prev){const add=o.kind==='player'?Math.max(0,nc-(o._nc||nc))*18*(M.membrane?1.3:1):0;o.hp=(o.hp+add)*mh/Math.max(1,prev+add)}
+    o._nc=nc;if(o.hp>o.mhp)o.hp=o.mhp;
   }
 }
 function dietName(o){const e=o.st.eat;return e.plant&&e.meat?'Omnivore':e.plant?'Herbivore':e.meat?'Carnivore':'No mouth!'}
@@ -703,6 +704,7 @@ const DE={
 'Coral Gardens':'Korallengärten','A maze of coral. Eels hide between the branches.':'Ein Labyrinth aus Korallen. Zwischen den Ästen lauern Aale.','Brine Pools':'Salzlaken','Lakes of poisonous brine sit on the sea floor. Don’t linger in them.':'Seen aus giftiger Sole liegen auf dem Meeresgrund. Bleib nicht darin.','Whale Fall':'Walfall','A giant carcass feeds the deep. Scavengers fight over every scrap.':'Ein riesiger Kadaver nährt die Tiefe. Aasfresser kämpfen um jeden Bissen.','Salt Marsh':'Salzmarsch','Reeds and mud. Frogs spit from the shallows.':'Schilf und Schlamm. Frösche spucken aus den Pfützen.','Hive Mound':'Bauhügel','The ground hums. Thousands of legs answer to one queen.':'Der Boden summt. Tausende Beine gehorchen einer Königin.','Red Badlands':'Rote Ödnis','Dry red rock and long sightlines. Nowhere to hide.':'Trockener roter Fels und weite Sicht. Nirgends ein Versteck.','Tar Pits':'Teergruben','Black tar pools grab at your legs. Something huge hunts here.':'Schwarze Teerlachen kleben an den Beinen. Etwas Riesiges jagt hier.','Frost Steppe':'Froststeppe','Snow and ice. Ice is slippery, and the packs are hungry.':'Schnee und Eis. Eis ist rutschig, und die Rudel sind hungrig.','Cliff Edge':'Klippenrand','High rocks and strong gusts. The sky is close.':'Hohe Felsen und starke Böen. Der Himmel ist nah.','Updraft Cliffs':'Aufwindklippen','Your first flight. Warm air rises in the bright rings.':'Dein erster Flug. In den hellen Ringen steigt warme Luft auf.','Canopy Heights':'Kronendach','Above the treetops. Bats and darters nest in the leaves.':'Über den Baumkronen. Fledermäuse und Flitzer nisten im Laub.','Cloud Sea':'Wolkenmeer','Thick white fog. You won’t see them coming.':'Dichter weißer Nebel. Du siehst sie nicht kommen.','Roc’s Eyrie':'Horst des Roch','A nest the size of a hill. Its owner is coming home.':'Ein Nest so groß wie ein Hügel. Sein Besitzer kommt nach Hause.','Thermal Spires':'Thermiktürme','Stone spires and strong updrafts. Ride them to outrun hunters.':'Steintürme und starke Aufwinde. Nutze sie, um Jägern zu entkommen.','Storm Front':'Sturmfront','Wind and lightning. Get out of the white rings before they strike.':'Wind und Blitze. Raus aus den weißen Ringen, bevor es einschlägt.','Thunderhead':'Gewitterturm','The clouds crackle. A great bird rules this storm.':'Die Wolken knistern. Ein großer Vogel beherrscht diesen Sturm.','Floating Isles':'Schwebende Inseln','Islands drift in open air. Hunters wait behind them.':'Inseln treiben in der offenen Luft. Dahinter warten Jäger.','Aurora Heights':'Polarlichthöhen','Night, high up. Green light ripples overhead.':'Nacht, hoch oben. Grünes Licht wogt über dir.','Eye of the Storm':'Auge des Sturms','The final fight. Something long and winged circles the storm.':'Der letzte Kampf. Etwas Langes mit Flügeln umkreist den Sturm.','The Hive Queen':'Die Stockkönigin','The Tyrant':'Der Tyrann','The Roc':'Der Roch','The Thunderbird':'Der Donnervogel','The Sky Serpent':'Die Himmelsschlange','Calm skies':'Ruhiger Himmel','Seed storm':'Samensturm','Twice the floating seeds. 10% less DNA.':'Doppelt so viele schwebende Samen. 10 % weniger DNA.','Migration':'Vogelzug','Few seeds but big flocks to hunt. 15% more DNA.':'Wenig Samen, aber große Schwärme zum Jagen. 15 % mehr DNA.','Hunting season':'Jagdsaison','Overcast':'Bewölkt','Strange pollen':'Seltsamer Pollen','Gnat cloud':'Mückenwolke','Clouds of tiny biters roam. 25% more DNA.':'Wolken winziger Beißer ziehen umher. 25 % mehr DNA.','Golden creatures show up more often. More predators too.':'Goldene Wesen tauchen öfter auf. Aber auch mehr Räuber.','Beak':'Schnabel','A hard beak. Eats meat and bites hard.':'Ein harter Schnabel. Frisst Fleisch und beißt kräftig zu.','Air sac':'Luftsack','Lift in the sky: more thrust, and winds push you less. +6 HP.':'Auftrieb in der Luft: mehr Schub, und Wind schiebt dich weniger. +6 LP.','Tail fan':'Schwanzfächer','Much sharper turning in the sky, plus a little thrust.':'Viel engere Kurven in der Luft, dazu etwas Schub.','Hollow bones':'Hohle Knochen','Wings push 30% harder.':'Flügel schieben 30 % stärker.','Wind rider':'Windreiter','Winds push you half as much, and updrafts boost you more.':'Wind schiebt dich nur halb so stark, und Aufwinde beschleunigen dich mehr.','Regicide':'Königsmord','Defeat the Hive Queen.':'Besiege die Stockkönigin.','Bigger teeth':'Größere Zähne','Defeat the Tyrant.':'Besiege den Tyrannen.','Take flight':'Abheben','Reach the sky.':'Erreiche den Himmel.','Ruffled feathers':'Zerzauste Federn','Defeat the Roc.':'Besiege den Roch.','Lightning rod':'Blitzableiter','Defeat the Thunderbird.':'Besiege den Donnervogel.','Master of the skies':'Herr der Lüfte','Defeat the Sky Serpent.':'Besiege die Himmelsschlange.','sky stage {0} of {1}':'Himmels-Abschnitt {0} von {1}','Continue run · sky stage {0}':'Lauf fortsetzen · Himmels-Abschnitt {0}','Sky stage {0}':'Himmels-Abschnitt {0}','Ruled the sky':'Herrscher der Lüfte','Skyfall!':'Abflug!','Your lineage takes to the air.':'Deine Linie erhebt sich in die Luft.','You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.':'Du bist in der Luft! Beine helfen hier oben kaum. Für jedes Bein bekommst du einen Gratis-Flügel. Setze sie ein und verkaufe Teile, die du nicht mehr brauchst.','Fly on':'Weiterfliegen','Your organism has no mouth, so it can’t eat. Tap again to fly on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzufliegen.','The final fight. Win it to rule the sky.':'Der letzte Kampf. Gewinne ihn, um die Lüfte zu beherrschen.','No winds here. Win the fight to rise higher.':'Hier gibt es keine Winde. Gewinne den Kampf, um höher zu steigen.','No paths here. Win the fight to take to the sky.':'Hier gibt es keine Wege. Gewinne den Kampf, um in die Lüfte aufzusteigen.','No paths here. Win the fight to go on.':'Hier gibt es keine Wege. Gewinne den Kampf, um weiterzukommen.','Choose a wind':'Wähle einen Wind','Wind: {0}.':'Wind: {0}.','Path: {0}.':'Weg: {0}.','Your lineage rules the sky':'Deine Linie beherrscht die Lüfte','The Sky Serpent has fallen. Your kind rules the sea, the land and the sky.':'Die Himmelsschlange ist gefallen. Deine Art beherrscht Meer, Land und Himmel.','The Tyrant roars!':'Der Tyrann brüllt!','The Roc dives!':'Der Roch stößt herab!','The Sky Serpent coils!':'Die Himmelsschlange zieht sich zusammen!','The Thunderbird calls the storm!':'Der Donnervogel ruft den Sturm!','Get out of the white rings.':'Raus aus den weißen Ringen.',
 'Swap {0} water parts for legs':'{0} Wasserteile gegen Beine tauschen','Swap {0} legs and water parts for wings':'{0} Beine und Wasserteile gegen Flügel tauschen','Place {0} free legs':'{0} Gratis-Beine anbringen','Place {0} free wings':'{0} Gratis-Flügel anbringen','Swapped':'Getauscht','{0} replaced':'{0} ersetzt','{0} sold':'{0} verkauft','{0} placed':'{0} angebracht','Drag to turn it around, pinch or scroll to zoom.':'Zum Drehen ziehen, zum Zoomen mit zwei Fingern ziehen oder scrollen.','Pinch or scroll to zoom.':'Zum Zoomen mit zwei Fingern ziehen oder scrollen.','This lineage beat the Sky Serpent.':'Diese Linie hat die Himmelsschlange besiegt.','Died in {0}.':'Gestorben in: {0}.','Date':'Datum','Body parts':'Körperteile',
 'Mirror on':'Spiegeln an','Mirror off':'Spiegeln aus','Reset shape':'Form zurücksetzen','Your body grew':'Dein Körper ist gewachsen','{0} cells':'{0} Zellen','Mirror places a pair.':'Spiegeln setzt ein Paar.','Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up. Tap a cell card to grow.':'Ziehe die weißen Punkte zum Strecken und Biegen, die gelben zum Verbreitern. Tippe auf ein Teil, um es aufzunehmen. Tippe auf eine Zellkarte, um zu wachsen.',
+'Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up.':'Ziehe die weißen Punkte zum Strecken und Biegen, die gelben zum Verbreitern. Tippe auf ein Teil, um es aufzunehmen.','A bigger body: +18 HP and room for two more parts.':'Ein größerer Körper: +18 LP und Platz für zwei weitere Teile.','Sell {0} old movement parts':'{0} alte Bewegungsteile verkaufen',
 'Drag to turn it around.':'Zum Drehen ziehen.','Continue run · land stage {0}':'Lauf fortsetzen · Land-Abschnitt {0}','Land stage {0}':'Land-Abschnitt {0}','Stage {0} cleared':'Abschnitt {0} geschafft','Stage {0} cleared. Next comes {1}. Front is on the right.':'Abschnitt {0} geschafft. Als Nächstes: {1}. Vorne ist rechts.','Walk on':'Weiterlaufen','Your organism has no mouth, so it can’t eat. Tap again to walk on anyway.':'Dein Organismus hat keinen Mund und kann nicht fressen. Tippe noch einmal, um trotzdem weiterzulaufen.','No paths here. Win the fight to rule the land.':'Hier gibt es keine Wege. Gewinne den Kampf, um das Land zu beherrschen.','land stage {0} of {1}':'Land-Abschnitt {0} von {1}','Reached':'Erreicht','Reset progress':'Fortschritt zurücksetzen','Tap again to erase all progress':'Nochmal tippen, um alles zu löschen','Progress erased':'Fortschritt gelöscht','A fresh lineage begins.':'Eine neue Abstammungslinie beginnt.','Trophy unlocked · +{0} AD':'Trophäe freigeschaltet · +{0} AD','Continue run · depth {0}':'Lauf fortsetzen · Tiefe {0}','Fossil record · {0} runs · {1} AD':'Fossilienarchiv · {0} Läufe · {1} AD',
 'Every run you finish leaves a fossil here.':'Jeder beendete Lauf hinterlässt hier ein Fossil.','Reached land':'An Land','Depth {0}':'Tiefe {0}',
 'Herbivore':'Pflanzenfresser','Carnivore':'Fleischfresser','Omnivore':'Allesfresser','No mouth!':'Kein Mund!',
@@ -851,6 +853,7 @@ function newWorld(zi,mod,attract){
   W.enTarget=tg;
   if(!attract&&RUN){
     const P=RUN.org;P.x=0;P.y=Z.boss?500:0;P.vx=P.vy=0;P.a=-Math.PI/2;P.dead=false;P.want=P.a;P.thr=0;P.cd={};
+    P.venom=null;P.held=P.tarT=P.iceT=P.liftT=P.inkT=P.dashT=P.flash=0;P.lastHit=null;
     P.mut=RUN.mut;P.land=W.land;P.sky=W.sky;layout(P);W.player=P;W.orgs.push(P);
   }
   for(const k in tg)for(let i=0;i<tg[k];i++)spawnEnemy(k);
@@ -876,7 +879,7 @@ function buildEnemy(kind){
   o.s=K.s?rand(K.s[0],K.s[1]):rand(.88,1.1);
   o.hpMul=K.hp*Z.hp*(M.hp||1);o.dmg=Z.dm;
   o.accMul=K.acc*(['hunter','minnow','raptor','ant','darter','gnat','packer'].includes(kind)?(M.fast||1):1);o.land=W.land;o.sky=W.sky;
-  if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(kind==='golden')o.life=55;
+  if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(K.ai==='golden')o.life=55;
   layout(o);o.hp=o.mhp;o.a=rand(0,TAU);
   return o;
 }
@@ -1006,6 +1009,7 @@ function update(dt){
       if(!W.Z.boss&&W.biomass>=W.goal&&!W.mate)spawnMate();
       if(W.mate)updMate(dt);
       if(W.boss)updBoss(dt);
+      if(W.after){W.after.t-=dt;if(W.after.t<=0){const f=W.after.fn;W.after=null;f()}}
     }
   }
 }
@@ -1042,8 +1046,11 @@ function move(o,dt){
   if(o.held>0){o.held-=dt;const h=Math.exp(-9*dt);o.vx*=h;o.vy*=h}
   if(W.Z.current){const f=flow(o.x,o.y),k=2/Math.sqrt(o.s)/(1+.6*(o.st.fins||0));o.vx+=f.x*dt*k;o.vy+=f.y*dt*k}
   o.x+=o.vx*dt;o.y+=o.vy*dt;
-  if(W.obs&&W.obs.length){const rr=o.br0*o.s*.82;for(const b of W.obs){const dx=o.x-b.x,dy=o.y-b.y,dd=Math.hypot(dx,dy),mn=b.r+rr;
-    if(dd<mn&&dd>.01){const nx=dx/dd,ny=dy/dd;o.x=b.x+nx*mn;o.y=b.y+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.3;o.vy-=vn*ny*1.3}}}}
+  if(W.obs&&W.obs.length){const ca=Math.cos(o.a),sa=Math.sin(o.a);for(const b of W.obs){if(Math.hypot(o.x-b.x,o.y-b.y)>b.r+o.br0*o.s)continue;
+    const mn=b.r+R*o.s*.9;for(let it=0;it<3;it++){let bd=mn,nx=0,ny=0;
+      for(const p of o.cl){const dx=o.x+(p.x*ca-p.y*sa)*o.s-b.x,dy=o.y+(p.x*sa+p.y*ca)*o.s-b.y,dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;nx=dx;ny=dy}}
+      if(bd>=mn)break;if(bd<.01){nx=1;ny=0}else{nx/=bd;ny/=bd}
+      o.x+=nx*(mn-bd);o.y+=ny*(mn-bd);const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.3;o.vy-=vn*ny*1.3}}}}
   const d=Math.hypot(o.x,o.y),lim=W.arena-o.br0*o.s;
   if(d>lim){const nx=o.x/d,ny=o.y/d;o.x=nx*lim;o.y=ny*lim;const vn=o.vx*nx+o.vy*ny;if(vn>0){o.vx-=vn*nx*1.6;o.vy-=vn*ny*1.6}}
   o.flash=Math.max(0,o.flash-dt*5);
@@ -1300,7 +1307,7 @@ function strike(A,B,i,t,w){
   if(B===W.player&&B.mut.acid&&!bl)hurt(A,6,B,w.tx,w.ty,false);
 }
 function hurt(B,dmg,src,x,y,blocked,quiet){
-  if(B.dead)return;
+  if(B.dead||B===W.player&&(W.done||W.bossDead))return;
   if(B===W.player&&B.mut.thick)dmg*=.85;
   B.hp-=dmg;B.lastHit=src;
   if(dmg>=6&&B.st.inks&&B.ai!=='golden')inkBurst(B);
@@ -1323,14 +1330,14 @@ function die(o){
   o.dead=true;burst(o,16);
   const n=Math.round(clamp(o.cells.length*2*o.s,2,16));
   for(let i=0;i<n;i++){const wc=o.wc[i%o.wc.length];spawnFood('meat',wc.x+rand(-6,6),wc.y+rand(-6,6),2)}
-  const src=o.lastHit,byP=src===P||(src&&src.owner===P);
+  const src=o.lastHit,byP=src===P||(src&&src.owner===P)||o===W.boss;
   if(byP&&P){
     const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:o.ai==='golden'?7:1));
     RUN.dna+=g;RUN.kills++;ach('first_kill');if(o.ai==='golden')ach('golden');if(RUN.kills>=100)ach('kills100');W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
   }
   if(o===W.boss){W.bossDead=true;const bt=o.boss;banner(T('{0} falls',T(BOSSN[bt])),'',2.4);ach(bt);
     for(const b of W.orgs)if(b.summoned&&!b.dead)b.hp=0;
-    setTimeout(()=>{if(state==='play'&&W.boss===o&&!W.player.dead){if(bt==='serpent')endRun(true);else if(!W.done){W.done=true;zoneDone()}}},2600)}
+    W.after={t:2.6,fn:()=>{if(bt==='serpent')endRun(true);else if(!W.done){W.done=true;zoneDone()}}}}
 }
 function burst(o,n){if(!inView(o.x,o.y,o.br*o.s+80))return;for(const c of o.wc)for(let i=0;i<(n/o.wc.length+2)*G.particles;i++)W.fx.push({x:c.x,y:c.y,vx:rand(-200,200),vy:rand(-200,200),life:rand(.4,.9),ml:.9,r:rand(2,5),c:o.col})}
 function feed(o,t,v,x,y){
@@ -1701,8 +1708,9 @@ cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJ
 addEventListener('keydown',e=>{input.keys[e.code]=true;unlockAudio();
   if(e.code==='Space'&&state==='play'){input.dash=true;e.preventDefault()}
   if((e.code==='Escape'||e.code==='KeyP')&&state==='play')pauseGame();
-  else if(e.code==='Escape'&&state==='pause')resume();});
+  else if((e.code==='Escape'||e.code==='KeyP')&&state==='pause')resume();});
 addEventListener('keyup',e=>{input.keys[e.code]=false});
+addEventListener('blur',()=>{input.keys={};input.mouse=null});
 $('bDash').addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();input.dash=true});
 
 // ---------- audio ----------
@@ -2068,7 +2076,7 @@ async function load3D(){
     const m=await Promise.all(['postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/UnrealBloomPass.js','postprocessing/OutputPass.js','environments/RoomEnvironment.js'].map(p=>import('three/addons/'+p)));
     ADD={EffectComposer:m[0].EffectComposer,RenderPass:m[1].RenderPass,UnrealBloomPass:m[2].UnrealBloomPass,OutputPass:m[3].OutputPass,RoomEnvironment:m[4].RoomEnvironment};
     init3D();R3.ready=true;
-  }catch(err){console.error(err);R3.failed=true;G.models=0;persist();toast(T('3D models could not load'),T('Using 2D graphics instead.'))}
+  }catch(err){console.error(err);R3.failed=true;toast(T('3D models could not load'),T('Using 2D graphics instead.'))}
   R3.loading=false;
 }
 function canvasTex(size,draw,rep){
@@ -2124,7 +2132,7 @@ function buildMeshes3D(T){
   const cone=(r,h,s)=>{const g=new X.ConeGeometry(r,h,s);g.rotateZ(-Math.PI/2);g.translate(h/2,0,0);return g};
   const cyl=(r1,r2,h,s)=>{const g=new X.CylinderGeometry(r1,r2,h,s);g.rotateZ(-Math.PI/2);g.translate(h/2,0,0);return g};
   const sph=(r,a,b,tx)=>{const g=new X.SphereGeometry(r,a||16,b||12);if(tx)g.translate(tx,0,0);return g};
-  const add=(n,geo,mat,cap,o)=>{o=o||{};cap=T.cap<1?Math.max(8,Math.ceil(cap*T.cap)):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
+  const add=(n,geo,mat,cap,o)=>{o=o||{};cap=T.cap<1?Math.min(cap,Math.max(120,Math.ceil(cap*T.cap))):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
     m.castShadow=o.shadow!==false;m.receiveShadow=false;if(o.col){m.setColorAt(0,R3.white);m.instanceColor.setUsage(X.DynamicDrawUsage)}m.renderOrder=o.order||0;T.parent.add(m);T.list.push(m);M[n]=m};
   add('cell',sph(R,32,22),phys(0xffffff,{transparent:true,opacity:.9,roughness:.35,clearcoat:.8,clearcoatRoughness:.25}),1100,{col:1,order:2});
   const brg=new X.CylinderGeometry(R*.8,R*.8,1,18,1,true);brg.rotateZ(-Math.PI/2);
@@ -2493,7 +2501,7 @@ function show(n){
   state=n;for(const s of SCR)$(s).classList.toggle('on',s===n);
   $('hud').classList.toggle('on',n==='play'||n==='pause');
   $('bDash').classList.toggle('on',n==='play'&&!!W&&!!W.player&&W.player.st.jets>0);
-  if(n!=='play'){input.joy=null;input.mouse=null}
+  if(n!=='play'){input.joy=null;input.mouse=null;input.dash=false}
   if(n==='play'&&W)setMusic(W.Z.mus);else if(n!=='pause'&&n!=='settings')setMusic('menu');
 }
 let banTm=0;
@@ -2532,7 +2540,7 @@ function toTitle(){
 let FOS=null;const fosC=$('fosC'),fctx=fosC.getContext('2d');let fosDrag=null;
 function fossilLabel(f){const fr=realmOf(f.z);return f.w?T('Ruled the sky'):f.lw?T('Ruled the land'):T(fr==='sky'?'Sky stage {0}':fr==='land'?'Land stage {0}':'Depth {0}',stageN(f.z))}
 function openFossil(i){const f=save.fossils[i];if(!f)return;const o=fossilOrg(f);const fr=realmOf(Math.min(f.z,ZONES.length-1));o.land=fr==='land';o.sky=fr==='sky';layout(o);FOS={f,o,t:0};
-  if(E3.ready)E3.grp.quaternion.identity();
+  if(E3.ready)E3.grp.quaternion.identity();fosDrag=null;
   $('fosT').textContent=fossilLabel(f);
   const zn=ZONES[Math.min(f.z,ZONES.length-1)];
   $('fosSub').textContent=f.w?T('This lineage beat the Sky Serpent.'):T('Died in {0}.',T(zn.n));
@@ -2609,8 +2617,8 @@ function zoneDone(){
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
   const nr=realmOf(RUN.zi+1);
   if(nr!==realmOf(RUN.zi)){const sky=nr==='sky',src=sky?['legs']:['flagellum','cilia','fin','jet'],n=Math.max(4,RUN.org.parts.filter(p=>src.includes(p.type)).length);for(let i=0;i<n;i++)RUN.hand.push({k:'part',t:sky?'wings':'legs'});
-    banner(T(sky?'Skyfall!':'Landfall!'),T(sky?'Your lineage takes to the air.':'Your lineage crawls out of the sea.'),2.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},2300);return}
-  banner(realmOf(RUN.zi)!=='sea'?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);setTimeout(()=>{if(RUN&&!W.player.dead&&state==='play')openEvolve()},900);
+    banner(T(sky?'Skyfall!':'Landfall!'),T(sky?'Your lineage takes to the air.':'Your lineage crawls out of the sea.'),2.2);W.after={t:2.3,fn:()=>openEvolve()};return}
+  banner(realmOf(RUN.zi)!=='sea'?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);W.after={t:.9,fn:()=>openEvolve()};
 }
 // ---------- evolve ----------
 function nextRealm(){return RUN?realmOf(RUN.zi+1):'sea'}
@@ -2639,7 +2647,7 @@ function genShop(){
 }
 function openEvolve(resumed){
   if(!resumed){RUN.drafted=false;RUN.draft=genDraft();RUN.shop=genShop()}
-  RUN.sel=null;RUN.warned=false;RUN.warnedD=false;edZoomReset();
+  RUN.sel=null;RUN.warned=false;RUN.warnedD=false;edZoomReset();edPtr.clear();edPinch=null;edDrag=null;
   show('evolve');$('evolve').scrollTop=0;
   const cr=realmOf(RUN.zi),nr=nextRealm(),nn=T(ZONES[RUN.zi+1].n);
   $('evSub').textContent=nr!==cr?(nr==='sky'?T('You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.'):T('You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every water movement part you had, at least four. Place them, and sell water parts you no longer need.'))
@@ -2665,7 +2673,7 @@ function renderEvolve(){
     else{tag=T('Body');n=d.n>1?T('Cell cluster ×2'):T('New cell');ds=T('More HP and more room for parts, but heavier.')}
     const dis=RUN.drafted;return '<button class="card'+(dis&&RUN.picked!==i?' lock':'')+(dis&&RUN.picked===i?' sel':'')+'" data-dr="'+i+'"'+(dis?' disabled':'')+'><span class="tag">'+esc(tag)+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
   $('shop').innerHTML=RUN.shop.map((s,i)=>{let n,ds,cost;
-    if(s.k==='cell'){n=T('Grow a cell');ds=T('+18 HP and new edges for parts.');cost=cellCost()}
+    if(s.k==='cell'){n=T('Grow a cell');ds=T('A bigger body: +18 HP and room for two more parts.');cost=cellCost()}
     else if(s.k==='part'){n=T(PARTS[s.t].n);ds=T(PARTS[s.t].d);cost=s.cost}
     else if(s.k==='heal'){n=T('Mend');ds=T('Restore full HP.');cost=s.cost}
     else{n=T('Reroll draft');ds=T('Three new draft choices.');cost=s.cost}
@@ -2674,7 +2682,7 @@ function renderEvolve(){
   const sel=RUN.sel!==null?H[RUN.sel]:null;
   $('recyc').hidden=!sel;if(sel)$('recyc').textContent=T('Sell {0} for {1} DNA',itemName(sel),sellVal(sel));
   const bo=RUN.org.body;
-  $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel))+(bo&&bo.sym&&RUN.hand.filter(h=>h.k==='part'&&h.t===sel.t).length>1?' '+T('Mirror places a pair.'):''):bo?T('Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up. Tap a cell card to grow.'):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
+  $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel))+(bo&&bo.sym&&RUN.hand.filter(h=>h.k==='part'&&h.t===sel.t).length>1?' '+T('Mirror places a pair.'):''):bo?T('Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up.'):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
   edShapeTools();
   $('edHint').textContent+=' '+T(is3D()?'Drag to turn it around, pinch or scroll to zoom.':'Pinch or scroll to zoom.');
   renderSwap();
@@ -2686,7 +2694,7 @@ function swapPlan(){const nr=nextRealm();if(nr==='sea')return null;const o=RUN.o
   const bad=o.parts.filter(p=>old.includes(p.type)).length,free=RUN.hand.filter(h=>h.k==='part'&&h.t===nu).length;
   if(!bad&&!(free&&freeEdges(o).length))return null;return {nr,nu,old,bad,free}}
 function renderSwap(){const P=swapPlan(),b=$('bSwap');b.hidden=!P;if(!P)return;
-  b.textContent=P.bad?T(P.nu==='wings'?'Swap {0} legs and water parts for wings':'Swap {0} water parts for legs',P.bad):T(P.nu==='wings'?'Place {0} free wings':'Place {0} free legs',P.free)}
+  b.textContent=P.bad&&!P.free?T('Sell {0} old movement parts',P.bad):P.bad?T(P.nu==='wings'?'Swap {0} legs and water parts for wings':'Swap {0} water parts for legs',P.bad):T(P.nu==='wings'?'Place {0} free wings':'Place {0} free legs',P.free)}
 function doSwap(){const P=swapPlan();if(!P)return;const o=RUN.org;let rep=0,sold=0,placed=0,dna=0;
   const take=()=>{const i=RUN.hand.findIndex(h=>h.k==='part'&&h.t===P.nu);if(i<0)return false;RUN.hand.splice(i,1);return true};
   for(let i=o.parts.length-1;i>=0;i--){const p=o.parts[i];if(!P.old.includes(p.type))continue;dna+=sellVal({k:'part',t:p.type});
@@ -2701,16 +2709,17 @@ function doSwap(){const P=swapPlan();if(!P)return;const o=RUN.org;let rep=0,sold
 $('bSwap').addEventListener('click',doSwap);
 $('recyc').addEventListener('click',()=>{if(RUN.sel===null)return;const h=RUN.hand[RUN.sel];RUN.dna+=sellVal(h);RUN.hand.splice(RUN.sel,1);RUN.sel=null;sfx('eat');renderEvolve()});
 $('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const i=+b.dataset.h;const h=RUN.hand[i];
-  if(h&&h.k==='cell'&&RUN.org.body){RUN.hand.splice(i,1);RUN.org.cells.push({q:0,r:0});layout(RUN.org);RUN.sel=null;sfx('evolve');toast(T('Your body grew'),T('{0} cells',RUN.org.cells.length));renderEvolve();return}
+  if(h&&h.k==='cell'){RUN.hand.splice(i,1);growBody(1);RUN.sel=null;sfx('evolve');renderEvolve();return}
   RUN.sel=RUN.sel===i?null:i;renderEvolve()});
+function growBody(n){const o=RUN.org;for(let k=0;k<n;k++)o.cells.push({q:0,r:0});layout(o);toast(T('Your body grew'),T('{0} cells',o.cells.length))}
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b||RUN.drafted)return;const i=+b.dataset.dr,d=RUN.draft[i];
   if(d.k==='mut'){RUN.mut[d.id]=1}
   else if(d.k==='part'){for(let k=0;k<d.n;k++)RUN.hand.push({k:'part',t:d.id});RUN.sel=RUN.hand.length-1}
-  else{for(let k=0;k<d.n;k++)RUN.hand.push({k:'cell'});RUN.sel=RUN.hand.length-1}
+  else growBody(d.n);
   RUN.drafted=true;RUN.picked=i;sfx('evolve');renderEvolve()});
 $('shop').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const s=RUN.shop[+b.dataset.sh],o=RUN.org;
   const cost=s.k==='cell'?cellCost():s.cost;if(RUN.dna<cost||s.sold)return;RUN.dna-=cost;
-  if(s.k==='cell'){RUN.hand.push({k:'cell'});RUN.sel=RUN.hand.length-1}
+  if(s.k==='cell')growBody(1);
   else if(s.k==='part'){RUN.hand.push({k:'part',t:s.t});s.sold=true;RUN.sel=RUN.hand.length-1}
   else if(s.k==='heal'){o.hp=o.mhp}
   else{RUN.draft=genDraft()}
@@ -2770,14 +2779,16 @@ function bodyHandles(o){const b=o.body,S=o.bspine,res=[];
     res.push({kind:'wl',i,x:s.x+nx*s.wl,y:s.y+ny*s.wl,ax:s.x,ay:s.y});
     if(!b.sym)res.push({kind:'wr',i,x:s.x-nx*s.wr,y:s.y-ny*s.wr,ax:s.x,ay:s.y})});
   return res}
-function dragHandle(h,sx,sy){const o=RUN.org,b=o.body,n=b.nodes[h.i],N=b.nodes,k=o.bk,lx=(sx-EZ.ox)/EZ.k,ly=(sy-EZ.oy)/EZ.k;
-  const S=o.bspine,s=S[Math.min(S.length-1,6+h.i*7)],nx=-s.ty,ny=s.tx;
-  if(h.kind==='node'){const ux=(lx+o.bcx)/k,uy=(ly+o.bcy)/k,last=N.length-1;
-    if(h.i===0||h.i===last){// stretch or squash the whole spine, keeping the spacing in proportion
-      const a=N[0].x,z=N[last].x,L0=z-a||1,L1=clamp(h.i===last?ux-a:z-ux,1.2,14);N.forEach(m=>{const t=(m.x-a)/L0;m.x=h.i===last?a+t*L1:z-(1-t)*L1})}
-    else n.x=clamp(ux,N[h.i-1].x+.4,N[h.i+1].x-.4);
-    if(!b.sym){let y=clamp(uy,-2.2,2.2);for(const j of [h.i-1,h.i+1])if(N[j]){const lim=Math.abs(N[j].x-n.x)*.9;y=clamp(y,N[j].y-lim,N[j].y+lim)}n.y=y}}
-  else{const d=((lx-s.x)*nx+(ly-s.y)*ny)/k*(h.kind==='wr'?-1:1);const v=clamp(d,.18,2.4);if(h.kind==='wl'){n.wl=v;if(b.sym)n.wr=v}else n.wr=v}
+// the body recentres and keeps its area while you drag, so solve for the shape that puts the handle under the finger
+function dragHandle(h,sx,sy){const o=RUN.org,b=o.body,N=b.nodes,n=N[h.i],last=N.length-1,lx=(sx-EZ.ox)/EZ.k,ly=(sy-EZ.oy)/EZ.k;
+  const at=()=>o.bspine[6+h.i*7],solve=(lo,hi,set,err)=>{for(let i=0;i<14;i++){const m=(lo+hi)/2;set(m);bodyLayout(o);if(err()>0)lo=m;else hi=m}};
+  if(h.kind==='node'){
+    if(h.i===0||h.i===last){const a=N[0].x,L0=N[last].x-a||1,T=N.map(m=>(m.x-a)/L0),sg=h.i?1:-1;
+      solve(1.2,14,L=>N.forEach((m,i)=>{m.x=(T[i]-.5)*L}),()=>(lx-at().x)*sg)}
+    else{const p=N[h.i-1].x,q=N[h.i+1].x,g=Math.min(.4,(q-p)*.25);solve(p+g,q-g,v=>{n.x=v},()=>lx-at().x)}
+    if(!b.sym){let lo=-2.2,hi=2.2;for(const j of [h.i-1,h.i+1])if(N[j]){const lim=Math.abs(N[j].x-n.x)*.9;lo=Math.max(lo,N[j].y-lim);hi=Math.min(hi,N[j].y+lim)}
+      if(lo<hi)solve(lo,hi,v=>{n.y=v},()=>ly-at().y)}}
+  else{const r=h.kind==='wr',sg=r?-1:1;solve(.18,3,v=>{if(r)n.wr=v;else{n.wl=v;if(b.sym)n.wr=v}},()=>{const s=at();return ((lx-s.x)*-s.ty+(ly-s.y)*s.tx)*sg-(r?s.wr:s.wl)})}
   layout(o)}
 let edDrag=null;const edPtr=new Map();let edPinch=null;
 ed.addEventListener('pointerdown',e=>{if(!RUN)return;try{ed.setPointerCapture(e.pointerId)}catch(_){}edPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -2794,26 +2805,26 @@ ed.addEventListener('pointermove',e=>{if(!edPtr.has(e.pointerId))return;edPtr.se
   if(g.moved&&g.pan){EZ.vx-=(e.clientX-g.lx)/EZ.k;EZ.vy-=(e.clientY-g.ly)/EZ.k;edClampPan()}
   else if(g.rot)rotEd3(e.clientX-g.lx,e.clientY-g.ly);g.lx=e.clientX;g.ly=e.clientY});
 function edUp(e){const had=edPtr.delete(e.pointerId);if(edPtr.size<2)edPinch=edPtr.size?edPinch:null;if(!edPtr.size)edPinch=null;
-  const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(g.h){if(g.moved){sfx('eat');renderEvolve()}return}if(e.type==='pointerup'&&!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)}
+  const g=edDrag;if(!g||e.pointerId!==g.id)return;edDrag=null;if(g.h&&g.moved){sfx('eat');renderEvolve();return}if(e.type==='pointerup'&&!g.moved&&!(is3D()&&ed3Angle()>.04))edTap(g.x,g.y)}
 ed.addEventListener('pointerup',edUp);ed.addEventListener('pointercancel',edUp);
 ed.addEventListener('contextmenu',e=>e.preventDefault());
 ed.addEventListener('wheel',e=>{if(!RUN)return;e.preventDefault();const r=ed.getBoundingClientRect();edZoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('edZoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const v=b.dataset.z;if(v==='0')edZoomReset();else edZoomAt(v==='+'?1.5:1/1.5,EZ.w/2,EZ.h/2-8);
 });
+const edges2=o=>bodySlots(o).length>1;
 function edTap(cx,cy){
   if(!RUN)return;const r=ed.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,o=RUN.org;
   const sel=RUN.sel!==null?RUN.hand[RUN.sel]:null;
   if(sel){let best=null,bd=1e9;for(const s of edSlots){const d=Math.hypot(s.x-x,s.y-y);if(d<Math.max(s.r,22)&&d<bd){bd=d;best=s}}
-    if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else{addPart(o,sel.t,best.e);
-        if(o.body&&o.body.sym){const mu=mirrorU(best.e.u),j=RUN.hand.findIndex((h,ii)=>ii!==RUN.sel&&h.k==='part'&&h.t===sel.t);
-          const clash=o.parts.some(p=>{const d=Math.abs(p.u-mu);return Math.min(d,1-d)*o.bP<bodySp(o)*.9});
-          if(j>=0&&!clash&&bodySlots(o).length){o.parts.push({type:sel.t,u:mu});relaxParts(o);RUN.hand.splice(j,1);if(j<RUN.sel)RUN.sel--}}
-        if(o.body)layout(o)}
+    if(best){if(best.hx)o.cells.push({q:best.hx.q,r:best.hx.r});else{
+        if(o.body&&o.body.sym){const u=best.e.u,mu=mirrorU(u),sp=bodySp(o),near=(v,k)=>{const d=Math.abs(v-mu);return Math.min(d,1-d)*o.bP<sp*k},j=RUN.hand.findIndex((h,ii)=>ii!==RUN.sel&&h.k==='part'&&h.t===sel.t);
+          if(j>=0&&!near(u,.9)&&!o.parts.some(p=>near(p.u,.4))&&edges2(o)){o.parts.push({type:sel.t,u:mu});RUN.hand.splice(j,1);if(j<RUN.sel)RUN.sel--}}
+        addPart(o,sel.t,best.e);if(o.body)layout(o)}
       RUN.hand.splice(RUN.sel,1);
       const nx=RUN.hand.findIndex(h=>h.k===sel.k&&h.t===sel.t);RUN.sel=nx>=0?nx:null;sfx('eat');renderEvolve();return}}
   let best=null,bd=26;for(const p of edParts){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}
   if(best){const p=o.parts.splice(best.i,1)[0];RUN.hand.push({k:'part',t:p.type});
-    if(o.body&&o.body.sym){const mu=mirrorU(p.u),j=o.parts.findIndex(q=>q.type===p.type&&Math.min(Math.abs(q.u-mu),1-Math.abs(q.u-mu))*o.bP<BSP*.6);if(j>=0&&Math.min(Math.abs(p.u-mu),1-Math.abs(p.u-mu))*o.bP>BSP*.6){o.parts.splice(j,1);RUN.hand.push({k:'part',t:p.type})}}
+    if(o.body&&o.body.sym){const mu=mirrorU(p.u),ds=v=>Math.min(Math.abs(v-mu),1-Math.abs(v-mu))*o.bP,lim=bodySp(o)*.9;let j=-1,jd=lim;o.parts.forEach((q,qi)=>{if(q.type===p.type&&ds(q.u)<jd){jd=ds(q.u);j=qi}});if(j>=0&&ds(p.u)>lim){o.parts.splice(j,1);RUN.hand.push({k:'part',t:p.type})}}
     if(o.body)layout(o);RUN.sel=RUN.hand.length-1;renderEvolve()}
 }
 function edShapeTools(){const o=RUN&&RUN.org,b=o&&o.body;$('edTools').hidden=!b;if(!b)return;$('bMirror').textContent=T(b.sym?'Mirror on':'Mirror off');$('bMirror').classList.toggle('on',!!b.sym)}
@@ -2915,7 +2926,8 @@ $('bSetP').onclick=()=>openSettings('pause');
 $('bReset').onclick=()=>{const rb=$('bReset');if(Date.now()-resetArm>4000){resetArm=Date.now();rb.classList.add('warn');rb.textContent=T('Tap again to erase all progress');return}
   Object.assign(save,{ad:0,up:{},fossils:[],runs:0,best:0,ach:{},run:null});persist();resetArm=0;rb.classList.remove('warn');rb.textContent=T('Reset progress');toast(T('Progress erased'),T('A fresh lineage begins.'))};
 $('bSetBack').onclick=()=>{if(setBack==='pause')show('pause');else toTitle()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame();
+  try{if(AC){if(document.hidden)AC.suspend();else AC.resume()}}catch(e){}});
 // ---------- HUD ----------
 let hudT=0;
 function hud(){
@@ -2936,19 +2948,20 @@ let last=0,lastDrawn='';const VISIBLE=new Set(['title','play','pause','settings'
 function frame(ts){
   if(window.__sim){requestAnimationFrame(frame);return}
   const raw=(ts-last)/1000||.016,dt=Math.min(.033,raw);last=ts;FDT=dt;if(raw>0&&raw<1)FPS=FPS*.94+(1/raw)*.06;
-  try{
+  try{tick(dt)}catch(err){console.error(err)}
+  requestAnimationFrame(frame);
+}
+function tick(dt){
     if(W){if(state==='play'||(W.attract&&state!=='pause'))update(dt);updCam(dt);
       if(VISIBLE.has(state)||lastDrawn!==state)render();lastDrawn=state}
     if((state==='play'||state==='pause')&&RUN&&(hudT+=dt)>.08){hudT=0;hud()}
     if(state==='evolve'&&RUN)drawEditor(dt);
     if(state==='fossil')drawFossil(dt);
-  }catch(err){console.error(err)}
-  requestAnimationFrame(frame);
 }
 toTitle();
 if(G.models)load3D();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{api:{update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get edHandles(){return edHandles},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
+window.__tp=location.protocol==='file:'&&{api:{tick,hurt,growBody,update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get edHandles(){return edHandles},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
