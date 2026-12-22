@@ -9,8 +9,9 @@ A cell-stage roguelite. You start as a single cell in a primordial ocean, eat pl
 Play: https://cryptoconn.github.io/tidepool/
 
 - Touch (drag to steer), mouse (hold to swim toward the cursor, right-click to dash) or keyboard (WASD / arrows, Space to dash)
-- 27 body parts, 33 creature types, 23 mutations, 8 currents, paths and winds for each chapter, 9 bosses
-- Mutation drafts, a gene market and a choice of route between levels; runs are saved at every level and can be continued
+- 27 body parts, 33 creature types, 23 mutations, 42 places, 9 bosses
+- A branching map for every chapter: fixed bosses, different places on every path, elite dens and side rooms along the way
+- Mutation drafts and a gene market between levels; runs are saved at every level and can be continued
 - Ancestral DNA, Lineage unlocks, 35 trophies and a fossil record of past organisms; tap a fossil to look at it up close
 - Your creature is one soft body you shape yourself: drag the spine to stretch and bend it, pull the sides wider or thinner, with mirror mode or freely. Cells add size, the shape keeps its area like clay, and long bodies are faster but turn slower
 - Merge three of the same part into a stronger level II or III one, and pair parts up for eight combos
