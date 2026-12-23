@@ -9,15 +9,18 @@ A cell-stage roguelite. You start as a single cell in a primordial ocean, eat pl
 Play: https://cryptoconn.github.io/tidepool/
 
 - Touch (drag to steer), mouse (hold to swim toward the cursor, right-click to dash) or keyboard (WASD / arrows, Space to dash)
-- 27 body parts, 33 creature types, 23 mutations, 42 places, 9 bosses
+- 27 body parts, 33 creature types, 23 mutations, 51 places, 18 bosses
 - A branching map for every chapter: fixed bosses, different places on every path, elite dens and side rooms along the way
 - Mutation drafts and a gene market between levels; runs are saved at every level and can be continued
-- Ancestral DNA, Lineage unlocks, 35 trophies and a fossil record of past organisms; tap a fossil to look at it up close
+- Ancestral DNA, Lineage unlocks, 41 trophies and a fossil record of past organisms; tap a fossil to look at it up close
 - Your creature is one soft body you shape yourself: drag the spine to stretch and bend it, pull the sides wider or thinner, with mirror mode or freely. Cells add size, the shape keeps its area like clay, and long bodies are faster but turn slower
+- Five stage goals besides growing: guard a nest, lead a herd, hunt a marked beast, survive the night, bring back stolen eggs
+- Twelve encounters between stages, each with choices, risks and rewards
+- Two possible bosses for every boss stage; the second one shows up once you have beaten the first
 - Merge three of the same part into a stronger level II or III one, and pair parts up for eight combos
 - Five starting species, eight difficulty tiers and a daily run that is the same for everyone
 - Elites that drop parts, side rooms (nest raid, escape, duel) and your own fossils coming back as rivals
-- A bestiary of 33 creatures and 9 bosses
+- A bestiary of 33 creatures and 18 bosses, with notes on how each one fights
 - The evolve editor zooms (pinch, scroll or the + and − buttons) and can swap all water parts for legs, or legs for wings, in one tap
 - Generated music that changes with each level
 - English and German
