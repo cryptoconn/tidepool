@@ -23,9 +23,10 @@ Play: https://cryptoconn.github.io/tidepool/
 - The rift: endless stages after the ending, with 13 strange mutations that stack
 - Five stage goals besides growing: guard a nest, lead a herd, hunt a marked beast, survive the night, bring back stolen eggs
 - Twelve encounters between stages, each with choices, risks and rewards
+- Enemies and bosses keep pace with a growing creature. From the second boss on, bosses brace when they are rushed and strike back in an announced circle, so hit and back off
 - Two possible bosses for every boss stage; the second one shows up once you have beaten the first
 - Merge three of the same part into a stronger level II or III one, and pair parts up for eight combos
-- Five starting species, eight difficulty tiers and a daily run that is the same for everyone
+- Five starting species, eight difficulty tiers that add new dangers, and a daily run that is the same for everyone
 - Elites that drop parts, side rooms (nest raid, escape, duel) and your own fossils coming back as rivals
 - A bestiary of 33 creatures and 18 bosses, with notes on how each one fights
 - The evolve editor zooms (pinch, scroll or the + and − buttons) and can swap all water parts for legs, or legs for wings, in one tap
