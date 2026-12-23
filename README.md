@@ -12,8 +12,13 @@ Play: https://cryptoconn.github.io/tidepool/
 - 27 body parts, 33 creature types, 23 mutations, 51 places, 18 bosses
 - A branching map for every chapter: fixed bosses, different places on every path, elite dens and side rooms along the way
 - Mutation drafts and a gene market between levels; runs are saved at every level and can be continued
-- Ancestral DNA, Lineage unlocks, 41 trophies and a fossil record of past organisms; tap a fossil to look at it up close
+- Ancestral DNA, Lineage unlocks, 53 trophies and a fossil record of past organisms; tap a fossil to look at it up close
 - Your creature is one soft body you shape yourself: drag the spine to stretch and bend it, pull the sides wider or thinner, with mirror mode or freely. Cells add size, the shape keeps its area like clay, and long bodies are faster but turn slower
+- Home tide pool: lineages that make it out of the sea settle there; breed two of them, and the young one starts a run with traits from both parents
+- Five species campaigns with a short story each and a final form at the end
+- A world that remembers: heavily hunted creatures get rare and others take their place, and your past winners live in the wild
+- A story told through 15 memory shells and three decisions, with seven endings that depend on how you evolved
+- The rift: endless stages after the ending, with 13 strange mutations that stack
 - Five stage goals besides growing: guard a nest, lead a herd, hunt a marked beast, survive the night, bring back stolen eggs
 - Twelve encounters between stages, each with choices, risks and rewards
 - Two possible bosses for every boss stage; the second one shows up once you have beaten the first

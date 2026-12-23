@@ -138,7 +138,7 @@ button.card:active{transform:scale(.98)}
   <button class="btn" id="bCont2" hidden></button>
   <button class="btn" id="bNew">New run</button>
   <button class="btn alt" id="bDaily">Daily run</button>
-  <div class="row"><button class="btn alt" id="bLin">Lineage</button><button class="btn alt" id="bBeast">Bestiary</button><button class="btn alt" id="bAch">Trophies</button><button class="btn alt" id="bHow">How to play</button></div>
+  <div class="row"><button class="btn alt" id="bHome">Home tide pool</button><button class="btn alt" id="bStory">Story</button><button class="btn alt" id="bLin">Lineage</button><button class="btn alt" id="bBeast">Bestiary</button><button class="btn alt" id="bAch">Trophies</button><button class="btn alt" id="bHow">How to play</button></div>
   <p class="lbl" id="fosL"></p>
   <div id="fossils"></div>
 </div></div>
@@ -226,9 +226,11 @@ button.card:active{transform:scale(.98)}
 
 <div id="diet" class="scr dim"><div class="wrap">
   <div class="hd"><h2>New run</h2></div>
-  <h3>Species</h3>
+  <div id="ygBox" class="card" hidden><canvas id="ygC" width="180" height="180" aria-hidden="true"></canvas><b id="ygN"></b><small id="ygS"></small><div id="ygT" class="chips"></div><small style="margin-bottom:8px">If it makes it out of the sea, it comes home again. If not, this line ends here.</small><button class="mini" id="bYgX">Choose a species instead</button></div>
+  <div id="spBox"><h3>Species</h3>
   <div id="specList"></div>
   <p class="lbl" id="specD"></p>
+  <button class="card" id="bCamp"></button></div>
   <h3>Difficulty</h3>
   <div id="tierBox"><button id="tierM" aria-label="Easier">−</button><b id="tierN"></b><button id="tierP" aria-label="Harder">+</button></div>
   <div id="tierD" class="chips"></div>
@@ -253,6 +255,58 @@ button.card:active{transform:scale(.98)}
   <div id="evO" class="stack"></div>
   <button class="btn" id="evGo" hidden></button>
 </div></div>
+
+<div id="home" class="scr">
+  <div class="hd"><h2>Home tide pool</h2><div class="dna" id="hmN"></div></div>
+  <div id="hmBox"><div id="hmList"></div><div id="hmP"></div><button class="btn alt" id="bHmBack">Back</button></div>
+</div>
+
+<div id="story" class="scr dim"><div class="wrap">
+  <div class="hd"><h2>Story</h2><div class="dna" id="stN"></div></div>
+  <p class="sub">The sea is sick, and nobody remembers why. Memory shells hold the voices of those who came before you. A pale arrow points to them during a stage.</p>
+  <div id="stL"></div>
+  <div class="hd" style="margin-top:22px"><h2>Endings</h2><div class="dna" id="stEn"></div></div>
+  <p class="sub">How the story ends depends on what you became and what you chose. The last ending you saw echoes through your next runs.</p>
+  <div id="stE" class="stack"></div>
+  <div style="margin-top:14px"><button class="btn alt" id="bStBack">Back</button></div>
+</div></div>
+
+<div id="camp" class="scr dim"><div class="wrap">
+  <div class="hd"><h2 id="cpT"></h2></div>
+  <p class="sub" id="cpI"></p>
+  <div id="cpL" class="stack"></div>
+  <div style="margin-top:14px" class="stack"><button class="btn" id="bCpFf"></button><button class="btn alt" id="bCpBack">Back</button></div>
+</div></div>
+
+<div id="lore" class="scr dim"><div class="wrap" style="margin-top:10vh;text-align:center">
+  <canvas id="loC" width="300" height="300" aria-hidden="true"></canvas>
+  <p id="loT"></p><p class="lbl" id="loN"></p>
+  <button class="btn" id="bLoGo">Continue</button>
+</div></div>
+
+<div id="ending" class="scr"><div class="wrap" style="text-align:center">
+  <canvas id="enC" width="560" height="480" aria-hidden="true"></canvas>
+  <h2 id="enT"></h2>
+  <p id="enD"></p><p class="lbl" id="enE"></p>
+  <div class="stack"><button class="btn" id="bEnGo">Go on into the rift</button><button class="btn alt" id="bEnRest">Finish the run here</button></div>
+  <p class="lbl">The rift never ends and gets harder with every stage. Your win counts either way.</p>
+</div></div>
+<style>
+#home{overflow:hidden;padding-bottom:0}#home .hd{position:relative;z-index:1;text-shadow:0 2px 8px #0009}
+#hmBox{position:absolute;left:0;right:0;bottom:0;max-height:54%;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(rgba(6,40,54,.93),rgba(4,28,40,.98));box-shadow:0 -10px 24px #0007,inset 0 2px 0 var(--line)}
+#hmBox>*{width:100%;max-width:560px;margin:0 auto}
+#hmList{display:flex;gap:6px;overflow-x:auto;flex:none;padding:2px 0 4px}#hmList:empty{display:none}.hmb{flex:none;width:62px;text-align:center;font-size:12px;border-radius:12px;padding:3px 2px 5px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line)}.hmb canvas{width:48px;height:48px;display:block;margin:0 auto}.hmb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hmb.sel{box-shadow:inset 0 0 0 3px #fff}.hmb.pa{box-shadow:inset 0 0 0 3px var(--pink)}
+#hmP{overflow-y:auto;min-height:0}#hmP p{margin:4px 0 8px;font-size:15px;line-height:1.4;color:#cfeee8}#hmP .l{color:var(--mute);font-size:14px;margin:0 0 6px}#hmP .w{color:#ffd9a0}#hmP .t{font-size:21px;font-weight:600}#hmP .btn{margin-top:8px;min-height:48px;font-size:16px;padding:8px 14px}#hmP .btn.on{box-shadow:inset 0 0 0 2px var(--pink)}#hmP .btn:disabled{opacity:.45}
+.hr{display:flex;align-items:center;gap:10px}.hr .t{flex:1}.mini{padding:9px 14px;min-height:40px;border-radius:12px;font-size:14px;font-weight:600;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px var(--line)}#hmIn{flex:1;min-width:0;font:600 18px Fredoka,system-ui;padding:8px 12px;border-radius:12px;border:0;color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px var(--line)}
+.chip b,.card .chip b{display:inline;font-size:inherit;font-weight:600;color:#fff}#spBox h3,#stL h3{margin:14px 0 8px;font-size:20px}.egg{margin-bottom:8px}.egg canvas,#ygC{float:left;width:60px;height:60px;margin:0 10px 0 -4px}#ygBox small{display:block}#ygBox .chips{clear:both;margin:8px 0}
+#bHmBack{flex:none;min-height:46px;padding:8px}
+#bCamp{margin-top:8px;box-shadow:inset 0 0 0 2px #c99bff88}#bCamp b{display:block;color:#e4ccff}
+.cp p{margin:8px 0 0;font-size:15px;line-height:1.45;color:#d6fff4;font-style:italic}.cp .ec{display:block;margin-top:6px;color:var(--gold)}.cp.lock2{opacity:.72}.cp.got{box-shadow:inset 0 0 0 2px var(--lime)}
+.lo{margin:0 0 8px;padding:11px 14px;border-radius:14px;background:var(--panel);font-size:15.5px;line-height:1.45}.lo.no{color:var(--mute);opacity:.6;font-size:14px}
+#loC{width:200px;height:200px}#loT{font-size:22px;line-height:1.45;margin:10px 0 14px}#lore .btn{margin-top:14px}
+#enC{width:min(100%,360px);display:block;margin:4vh auto 0}#ending h2{font-size:clamp(32px,9vw,48px);margin:6px 0 10px}#enD{font-size:17.5px;line-height:1.5;margin:0 0 12px}#enE{color:var(--gold)}#ending .stack{margin:16px 0 10px}
+#bHome small{color:var(--gold)}#pzC b{display:block}#pzC .chips{margin-top:8px}
+</style>
 
 <div id="daily" class="scr dim"><div class="wrap">
   <div class="hd"><h2>Daily run</h2></div>
@@ -300,6 +354,7 @@ button.card:active{transform:scale(.98)}
   <div class="big" id="ovStats"></div>
   <button class="btn" id="bOvDaily" hidden>Back to the daily run</button><button class="btn alt" id="bOvCopy" hidden>Copy result</button>
   <button class="btn" id="bOvNew">New run</button>
+  <button class="btn alt" id="bOvPool">Home tide pool</button>
   <button class="btn alt" id="bOvLin">Spend ancestral DNA</button>
   <button class="btn alt" id="bOvHome">Back to the surface</button>
 </div></div>
@@ -322,6 +377,9 @@ button.card:active{transform:scale(.98)}
   <div class="card"><b>Goals and encounters</b><small>A blue drop on the map marks a stage with its own goal, such as guarding a nest or surviving the night. If you fail it, you can still grow and find a mate. A purple question mark means that something happens on the way there, and you decide what to do.</small></div>
   <div class="card"><b>Read the water</b><small>Small grazers run from you, and hunters chase anything smaller than them. Stalkers are almost invisible until they strike, and golden cells flee but are worth a fortune. Shells block hits on their side, and eyes, lures and sonar help in the dark.</small></div>
   <div class="card"><b>Sea, land and sky</b><small>Ten depths in the sea, ten stages on land and ten in the sky, each with three bosses. Beat the Leviathan and your lineage crawls onto land, where legs replace flagella. Beat the Colossus and it takes to the sky, where wings do the work. The Sky Serpent waits at the very end. Your run is saved at the start of every stage, so you can continue it later.</small></div>
+  <div class="card"><b>Home tide pool</b><small>Lineages that make it out of the sea settle in your home pool. Two adults can have young, and a young one starts a run with traits from both parents. If it makes it out of the sea as well, it comes home with its traits.</small></div>
+  <div class="card"><b>A world with a memory</b><small>Creatures you hunt a lot become rare, and others take their place until they recover. Your past winners also live in the wild. Relatives of your own species swim with you, the others may be hungry. Each species has its own story with four challenges, and a final form at the end.</small></div>
+  <div class="card"><b>The story and the rift</b><small>Memory shells tell you what is poisoning the sea. After the last boss you see one of seven endings, and then you can go on into the rift, where the stages never end and mutations get strange.</small></div>
   <div class="card"><b>Roguelite</b><small>Death ends the run, but you keep the ancestral DNA you earned. Spend it on Lineage traits, and earn more from trophies.</small></div>
   <button class="btn alt" id="bHowBack">Back</button>
 </div></div>
@@ -343,6 +401,7 @@ button.card:active{transform:scale(.98)}
 
 <div id="pause" class="scr" style="background:rgba(2,16,24,.75)"><div class="wrap stack" style="margin-top:18vh">
   <div class="hd"><h2>Paused</h2></div>
+  <div class="card" id="pzC" hidden></div>
   <button class="btn" id="bResume">Resume</button>
   <button class="btn alt" id="bSetP">Settings</button>
   <button class="btn alt" id="bAbandon">End this run</button>
@@ -454,7 +513,7 @@ const ZONES=[
   {n:'Eye of the Storm',sub:'The final fight. Something long and winged circles the storm.',goal:0,arena:1350,plants:120,dark:.15,fogc:'#1b1c2e',cb:2,hp:3.85,dm:2.1,sky:1,wind:.8,storm:.35,boss:'serpent',bg:['#3d405b','#1b1c2e'],mus:'finale',en:{puff:6}},
 ];
 const REALM_START={sea:0,land:10,sky:20},REALM_N=10;
-function realmOf(zi){const z=ZONES[zi];return !z?'sea':z.sky?'sky':z.land?'land':'sea'}
+function realmOf(zi){const z=ZONES[zi];return !z?(zi>=30?'sky':'sea'):z.sky?'sky':z.land?'land':'sea'}
 const BOSSN={colony:'The Drifting Colony',maw:'The Lantern Maw',leviathan:'The Leviathan',hivequeen:'The Hive Queen',tyrant:'The Tyrant',colossus:'The Colossus',roc:'The Roc',thunderbird:'The Thunderbird',serpent:'The Sky Serpent',
   twin:'The Divided One',undertow:'The Undertow',kraken:'The Kraken',weaver:'The Weaver',burrower:'The Burrower',boulder:'The Boulder King',sunmoth:'The Sun Moth',swarm:'The Living Swarm',eclipse:'The Eclipse'};
 const MODS=[
@@ -573,6 +632,18 @@ const ACH=[
   {id:'goals5',n:'Jack of all tides',d:'Complete all five kinds of stage goals.',ad:15},
   {id:'eggs6',n:'Good parent',d:'Guard a nest without losing a single egg.',ad:10},
   {id:'events10',n:'Storyteller',d:'Make a choice in ten events.',ad:10},
+  {id:'home1',n:'A place to stay',d:'A lineage settles in your home tide pool.',ad:10},
+  {id:'breed1',n:'Next generation',d:'Raise a young one in the home tide pool.',ad:10},
+  {id:'breed2',n:'Family likeness',d:'Raise a young one with a trait of level II.',ad:10},
+  {id:'gen3',n:'Old family',d:'Get a lineage of the third generation out of the sea.',ad:20},
+  {id:'final1',n:'True shape',d:'Unlock a final form.',ad:20},
+  {id:'final5',n:'Every shape',d:'Unlock all five final forms.',ad:60},
+  {id:'lore1',n:'Whispering shell',d:'Find a memory shell.',ad:5},
+  {id:'lore15',n:'The whole story',d:'Find all 15 memory shells.',ad:40},
+  {id:'end1',n:'The end?',d:'See an ending.',ad:15},
+  {id:'ends7',n:'Seven skies',d:'See all seven endings.',ad:60},
+  {id:'rift1',n:'Beyond the sky',d:'Enter the rift.',ad:10},
+  {id:'rift10',n:'Lost in the rift',d:'Reach rift stage 10.',ad:40},
   {id:'elite',n:'Big game',d:'Defeat an elite.',ad:5},
   {id:'merge',n:'Better together',d:'Merge three parts into one.',ad:5},
   {id:'merge3',n:'Perfect form',d:'Own a level III part.',ad:10},
@@ -647,10 +718,10 @@ function layout(o){
 function stats(o){
   const st={},nc=o.cells.length,M=o.mut||{};
   st.mass=nc+o.parts.length*.3;
-  const L=!!o.land,S=!!o.sky,wm=S?.1:L?.2:1;
-  let thr=S?240:L?200:260,turn=0;
+  const L=!!o.land,S=!!o.sky,wm0=S?.1:L?.2:1,L0=L,S0=S;
+  let thr=S?240:L?200:260,turn=0;const RF0=o.kind==='player'&&inRift();
   o.parts.forEach((p,i)=>{const pl=o.pl[i],w=pw(p);let a=0,t=0;
-    if(p.type==='flagellum')a=300*(.45+.55*Math.max(0,-pl.ca))*wm;
+    const wm=RF0?1:wm0,L=RF0||L0,S=RF0||S0;if(p.type==='flagellum')a=300*(.45+.55*Math.max(0,-pl.ca))*wm;
     else if(p.type==='cilia'){a=70*wm;t=1.3*wm}
     else if(p.type==='fin'){a=150*wm;t=.7*wm}
     else if(p.type==='legs'){a=L?500*(M.stride?1.3:1):40;t=L?.9:.1}
@@ -661,19 +732,20 @@ function stats(o){
   st.acc=thr/Math.pow(st.mass,.6);
   st.turn=3.3/Math.pow(st.mass,.35)+turn;
   if(o.body&&o.bAsp){const e=o.bAsp-2.7;st.acc*=clamp(1+.07*e,.9,1.3);st.turn*=clamp(1-.08*e,.62,1.12)}
-  const pl=o.kind==='player',SPc=pl?specOf(o.sp):null;
+  const pl=o.kind==='player',SPc=pl?specFx(o):null,me=!!RUN&&o===RUN.org,RF=pl&&inRift();
   if(pl)st.acc*=(SPc.spd||1)*(twist('swift')?1.15:1);
+  if(me){st.acc*=(1+trt('swift')/100)*(1+.08*smn('over'))*Math.pow(1.2,smn('small'));st.turn*=1+trt('agile')/100;if(RUN.sm)o.s=Math.pow(1.15,smn('giant'))*Math.pow(.85,smn('small'))}
   st.cb=pl?combosOf(o):{};
-  st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+90*count(o,'antenna')+(M.lumin?130:0);st.ant=count(o,'antenna');
+  st.vision=300+110*count(o,'eye')+60*(count(o,'lure')+count(o,'sonar'))+90*count(o,'antenna')+(M.lumin?130:0)+(me?trt('keen'):0);st.ant=count(o,'antenna');
   st.fins=count(o,'fin');st.lure=count(o,'lure');st.sonar=count(o,'sonar');st.inks=count(o,'ink');
   st.eat={plant:0,meat:0};
   for(const p of o.parts){const e=PARTS[p.type].eat;if(e){st.eat.plant=Math.max(st.eat.plant,e.plant||0);st.eat.meat=Math.max(st.eat.meat,e.meat||0)}}
-  st.jets=L||S?count(o,'wings'):count(o,'jet');st.spit=countN(o,'spitter');st.sacs=count(o,'airsac');
+  st.jets=RF?count(o,'wings')+count(o,'jet'):L||S?count(o,'wings'):count(o,'jet');st.spit=countN(o,'spitter');st.sacs=count(o,'airsac');
   st.armed=o.parts.some(p=>['jaw','spike','proboscis','poison','electro','spitter','stinger','claw','horn','tail','spines','beak'].includes(p.type));
   o.st=st;
   if(!o.fixedHp){
     let mh;
-    if(o.kind==='player')mh=(40+18*(nc-1)+12*count(o,'shell')+6*count(o,'spines')+6*count(o,'airsac')+lvl('hardy')*10)*(M.membrane?1.3:1)*(SPc.hp||1);
+    if(o.kind==='player')mh=(40+18*(nc-1)+12*count(o,'shell')+6*count(o,'spines')+6*count(o,'airsac')+lvl('hardy')*10)*(M.membrane?1.3:1)*(SPc.hp||1)*(me?(1+trt('sturdy')/100)*Math.pow(.8,smn('raw'))*Math.pow(1.15,smn('giant'))*(!L&&!S&&echo('deep')?1.15:1):1);
     else mh=(20+12*(nc-1)+8*count(o,'shell')+4*count(o,'spines')+4*count(o,'airsac'))*o.hpMul;
     mh=Math.round(mh);
     const prev=o.mhp;o.mhp=mh;
@@ -1426,7 +1498,319 @@ const DE={
 'Put a rock between you and him. When he hits it, he is dizzy and takes extra damage.':'Bring einen Felsen zwischen euch. Prallt er dagegen, ist ihm schwindlig und er steckt mehr Schaden ein.',
 'Isles block the beam. When it goes out, she is tired and vulnerable.':'Inseln halten den Strahl auf. Erlischt er, ist sie erschöpft und verwundbar.',
 'The motes shield the core. Kill enough of them and it lies open for a few seconds.':'Die Motten schützen den Kern. Töte genug davon, und er liegt ein paar Sekunden frei.',
-'Every ring has one gap. After the rings and dives it rests: that is your chance.':'Jeder Ring hat eine Lücke. Nach Ringen und Sturzflügen ruht sie: deine Chance.'
+'Every ring has one gap. After the rings and dives it rests: that is your chance.':'Jeder Ring hat eine Lücke. Nach Ringen und Sturzflügen ruht sie: deine Chance.',
+// home pool, campaigns, story, rift
+'A place to stay':'Ein Ort zum Bleiben',
+'A lineage settles in your home tide pool.':'Eine Ahnenlinie zieht in deinen Heimattümpel ein.',
+'Next generation':'Nächste Generation',
+'Raise a young one in the home tide pool.':'Zieh im Heimattümpel ein Junges groß.',
+'Family likeness':'Familienähnlichkeit',
+'Raise a young one with a trait of level II.':'Zieh ein Junges mit einem Merkmal der Stufe II groß.',
+'Old family':'Alte Familie',
+'Get a lineage of the third generation out of the sea.':'Bring eine Linie der dritten Generation aus dem Meer.',
+'True shape':'Wahre Gestalt',
+'Unlock a final form.':'Schalte eine Endform frei.',
+'Every shape':'Jede Gestalt',
+'Unlock all five final forms.':'Schalte alle fünf Endformen frei.',
+'Whispering shell':'Flüsternde Muschel',
+'Find a memory shell.':'Finde eine Erinnerungsmuschel.',
+'The whole story':'Die ganze Geschichte',
+'Find all 15 memory shells.':'Finde alle 15 Erinnerungsmuscheln.',
+'The end?':'Das Ende?',
+'See an ending.':'Erlebe ein Ende.',
+'Seven skies':'Sieben Himmel',
+'See all seven endings.':'Erlebe alle sieben Enden.',
+'Beyond the sky':'Hinter dem Himmel',
+'Enter the rift.':'Betritt den Riss.',
+'Lost in the rift':'Verloren im Riss',
+'Reach rift stage 10.':'Erreiche Rissstufe 10.',
+'rift stage {0}':'Rissstufe {0}',
+'Home tide pool':'Heimattümpel',
+'Story':'Geschichte',
+'Back to the ending':'Zurück zum Ende',
+'Continue run · rift stage {0}':'Lauf fortsetzen · Rissstufe {0}',
+'This lineage beat the last boss of the sky.':'Diese Linie hat den letzten Boss des Himmels besiegt.',
+'Stage {0}':'Stufe {0}',
+'Echo of “{0}”':'Echo von „{0}“',
+'Beyond the sky, a rift opens. Every place you know drifts through it, stranger than before. All kinds of movement parts work here, and your drafts hold mutations that exist nowhere else.':'Hinter dem Himmel öffnet sich ein Riss. Jeder Ort, den du kennst, treibt darin, nur seltsamer als zuvor. Alle Arten von Bewegungsteilen funktionieren hier, und in deiner Auswahl stecken Mutationen, die es sonst nirgends gibt.',
+'Strange mutation':'Seltsame Mutation',
+'The rift closes':'Der Riss schließt sich',
+'You made it to rift stage {0}.':'Du bist bis Rissstufe {0} gekommen.',
+'That is your new record.':'Das ist dein neuer Rekord.',
+'Your record is stage {0}.':'Dein Rekord ist Stufe {0}.',
+'{0} settles in your home tide pool.':'{0} zieht in deinen Heimattümpel ein.',
+'Rift stage':'Rissstufe',
+'In the wild: {0}.':'In freier Wildbahn: {0}.',
+'The rift grows stranger: {0}':'Der Riss wird seltsamer: {0}',
+'Map of the rift':'Karte des Risses',
+'Go there':'Dorthin',
+'You push stones and your own skin into the gap until it stops. The water around you clears.':'Du schiebst Steine und deine eigene Haut in den Spalt, bis es aufhört. Das Wasser um dich wird klar.',
+'It burns, then it glows. Something in you grows: {0}.':'Es brennt, dann leuchtet es. Etwas in dir wächst: {0}.',
+'The bones have wings. How does something with wings end up at the bottom of the sea?':'Die Knochen haben Flügel. Wie kommt etwas mit Flügeln auf den Grund des Meeres?',
+'It takes all night. In the morning, a single green stalk stands between the stones.':'Es dauert die ganze Nacht. Am Morgen steht ein einzelner grüner Halm zwischen den Steinen.',
+'They won’t need them anymore. You take: {0}.':'Sie brauchen sie nicht mehr. Du nimmst: {0}.',
+'Scratches on a rib: a small cell, a walker, a flyer. Then a fall. Then a small cell again.':'Kratzer auf einer Rippe: eine kleine Zelle, ein Läufer, ein Flieger. Dann ein Sturz. Dann wieder eine kleine Zelle.',
+'You let a spark go, and with it this: {0}. Where it lands, it stays bright.':'Du lässt einen Funken los und mit ihm dies: {0}. Wo er landet, bleibt es hell.',
+'It tastes of everything at once.':'Es schmeckt nach allem auf einmal.',
+'You change: {0}.':'Du veränderst dich: {0}.',
+'The light moves in a circle, from the sea to the sky and back. Only rulers hold on to it.':'Das Licht bewegt sich im Kreis, vom Meer zum Himmel und zurück. Nur Herrscher halten es fest.',
+'{0}: chapter {1} complete':'{0}: Kapitel {1} geschafft',
+'+{0} AD':'+{0} AD',
+'New starting part: {0}':'Neues Startteil: {0}',
+'Final form: {0}':'Endform: {0}',
+'Relatives':'Verwandte',
+'{0}’s family travels with you.':'Die Familie von {0} begleitet dich.',
+'The world remembers':'Die Welt erinnert sich',
+'{0} has become rare. {1} is taking its place.':'Selten geworden: {0}. Dafür breitet sich aus: {1}.',
+'Many lives':'Viele Leben',
+'You shed five cells and fight on.':'Du wirfst fünf Zellen ab und kämpfst weiter.',
+'Young · generation {0}':'Jungtier · Generation {0}',
+'Visitor · {0}':'Besuch · {0}',
+'Generation {0}':'Generation {0}',
+'Three eggs hatched':'Drei Eier sind geschlüpft',
+'Choose the one that stays. The others swim out into the wild.':'Wähle, wer bleibt. Die anderen schwimmen hinaus in die Wildnis.',
+'Nobody lives here yet':'Hier wohnt noch niemand',
+'Every lineage that makes it out of the sea settles here. You can breed two of them, and their young start a run with traits from both parents.':'Jede Linie, die es aus dem Meer schafft, zieht hier ein. Zwei von ihnen können Junge bekommen, und die starten einen Lauf mit Merkmalen beider Eltern.',
+'Tap a creature to get to know it. Two adults can have young, and a young one can start your next run with traits from both parents.':'Tippe ein Wesen an, um es kennenzulernen. Zwei Erwachsene können Junge bekommen, und ein Junges kann deinen nächsten Lauf mit Merkmalen beider Eltern beginnen.',
+'Name':'Name',
+'Save':'Speichern',
+'Rename':'Umbenennen',
+'Start a run with {0}':'Lauf mit {0} starten',
+'Release into the wild':'In die Wildnis entlassen',
+'{0} needs rest until you have finished another run.':'{0} braucht Ruhe, bis du einen weiteren Lauf beendet hast.',
+'Four young ones are already waiting. Start a run with one of them or release it first.':'Vier Jungtiere warten schon. Starte zuerst einen Lauf mit einem davon oder entlasse es.',
+'{0} and {1} have young · {2} AD':'{0} und {1} bekommen Junge · {2} AD',
+'Now tap a partner':'Jetzt einen Partner antippen',
+'Find a partner':'Partner suchen',
+'Cancel pairing':'Paarung abbrechen',
+'Tap again to say goodbye to {0}':'Noch einmal tippen, um {0} zu verabschieden',
+'Released':'Entlassen',
+'You may meet {0}’s family in the wild.':'Vielleicht triffst du die Familie von {0} in der Wildnis.',
+'Chapter {0}':'Kapitel {0}',
+'Finish the previous chapter first.':'Beende zuerst das vorherige Kapitel.',
+'Reward: {0}':'Belohnung: {0}',
+'The final form':'Die Endform',
+'Finish all four chapters to unlock it.':'Beende alle vier Kapitel, um sie freizuschalten.',
+'Finished. Final form: {0}':'Abgeschlossen. Endform: {0}',
+'Chapter {0} of 4: {1}':'Kapitel {0} von 4: {1}',
+'Memory shell {0} of {1} · +{2} AD':'Erinnerungsmuschel {0} von {1} · +{2} AD',
+'A shell you haven’t found yet.':'Eine Muschel, die du noch nicht gefunden hast.',
+'Not seen yet':'Noch nicht erlebt',
+'Still echoing: {0}':'Hallt noch nach: {0}',
+'This ending stays with the world for a while: {0}':'Dieses Ende bleibt der Welt eine Weile erhalten: {0}',
+'ruled the sky':'beherrschte den Himmel',
+'reached the sky':'erreichte den Himmel',
+'reached the land':'erreichte das Land',
+'Seen once':'Einmal erlebt',
+'Seen {0} times':'{0}-mal erlebt',
+'Swift':'Flink',
+'+{0}% speed':'+{0} % Tempo',
+'Agile':'Wendig',
+'+{0}% turning':'+{0} % Wendigkeit',
+'Sturdy':'Robust',
+'+{0}% HP':'+{0} % LP',
+'Scaly':'Schuppig',
+'{0}% less damage taken':'{0} % weniger Schaden',
+'Sharp':'Scharf',
+'+{0}% damage':'+{0} % Schaden',
+'Toxic':'Giftig',
+'Poison and venom deal {0}% more damage':'Gift macht {0} % mehr Schaden',
+'Keen-eyed':'Scharfsichtig',
+'+{0} vision':'+{0} Sicht',
+'Hungry':'Hungrig',
+'+{0}% growth from food':'+{0} % Wachstum durch Futter',
+'Vital':'Vital',
+'Heals {0} HP per second':'Heilt {0} LP pro Sekunde',
+'Curious':'Neugierig',
+'+{0}% DNA from everything':'+{0} % DNA aus allem',
+'Big-boned':'Kräftig gebaut',
+'Extra cells at the start: {0}':'Zusätzliche Zellen am Start: {0}',
+'Thrifty':'Sparsam',
+'Starts with {0} DNA':'Startet mit {0} DNA',
+'Allform':'Allgestalt',
+'+10% speed, HP and damage. Starts with three cells.':'+10 % Tempo, LP und Schaden. Startet mit drei Zellen.',
+'Comet':'Komet',
+'+35% speed, −10% HP. Every kill readies your dash.':'+35 % Tempo, −10 % LP. Jeder Sieg lädt deinen Sprint sofort auf.',
+'Bastion':'Bastion',
+'+45% HP, −10% speed. Every blocked hit heals you.':'+45 % LP, −10 % Tempo. Jeder geblockte Treffer heilt dich.',
+'Gorgon':'Gorgone',
+'Your venom lasts twice as long, and it jumps to others when a poisoned creature dies.':'Dein Gift wirkt doppelt so lange und springt auf andere über, wenn ein vergiftetes Wesen stirbt.',
+'Tempest':'Gewitter',
+'Electro organs fire 70% more often and reach 35% farther, −5% HP.':'Elektroorgane feuern 70 % öfter und reichen 35 % weiter, −5 % LP.',
+'The open question':'Die offene Frage',
+'Most creatures know early what they are. The drifter doesn’t, and that worries the others more than it worries him.':'Die meisten Wesen wissen früh, was sie sind. Der Treiber weiß es nicht, und das beunruhigt die anderen mehr als ihn.',
+'Defeat the first boss of the sea.':'Besiege den ersten Boss des Meeres.',
+'The old ones asked what he wanted to become. “Later,” said the drifter, and swam past the reef.':'Die Alten fragten, was er werden wolle. „Später“, sagte der Treiber und schwamm am Riff vorbei.',
+'Reach three stage goals in one run.':'Erfülle drei Abschnittsziele in einem Lauf.',
+'He guarded nests that weren’t his and led herds that never learned his name. He remembered every one of them.':'Er bewachte Nester, die nicht seine waren, und führte Herden, die seinen Namen nie erfuhren. Er erinnerte sich an jede einzelne.',
+'Carry ten different kinds of parts at the same time.':'Trage zehn verschiedene Arten von Teilen gleichzeitig.',
+'A claw from one shore, an eye from another. “You look like everyone,” said a child. It was the nicest thing he had ever heard.':'Eine Klaue von der einen Küste, ein Auge von der anderen. „Du siehst aus wie alle“, sagte ein Kind. Es war das Netteste, was er je gehört hatte.',
+'Defeat the last boss of the land with three active combos.':'Besiege den letzten Boss des Landes mit drei aktiven Kombos.',
+'On the edge of the last cliff he finally had an answer. “All of it,” he said, and jumped.':'Am Rand der letzten Klippe hatte er endlich eine Antwort. „Alles davon“, sagte er und sprang.',
+'Faster than the dark':'Schneller als das Dunkel',
+'The needle hatched on the day the first black thread rose from the deep. She has been swimming ever since.':'Die Nadel schlüpfte an dem Tag, an dem der erste schwarze Faden aus der Tiefe stieg. Seitdem schwimmt sie.',
+'Clear a normal stage in under 60 seconds.':'Schaffe einen normalen Abschnitt in unter 60 Sekunden.',
+'She ate while she swam and slept while she swam. The black thread grew too, but not as fast as she did.':'Sie fraß im Schwimmen und schlief im Schwimmen. Auch der schwarze Faden wuchs, aber nicht so schnell wie sie.',
+'Clear a normal stage without taking any damage.':'Schaffe einen normalen Abschnitt, ohne Schaden zu nehmen.',
+'“Nobody can touch you,” said the others. She thought about how sad that sounded.':'„Dich kann niemand berühren“, sagten die anderen. Sie dachte darüber nach, wie traurig das klang.',
+'Reach a speed of 200 with at least twelve cells.':'Erreiche Tempo 200 mit mindestens zwölf Zellen.',
+'At this speed the water sings. For the first time she heard that it was a warning.':'Bei diesem Tempo singt das Wasser. Zum ersten Mal hörte sie, dass es eine Warnung war.',
+'Defeat the last boss of the land within 45 minutes of play.':'Besiege den letzten Boss des Landes innerhalb von 45 Spielminuten.',
+'She stopped at the edge of the sky and looked back. The dark was far behind her. So she turned around to fetch the others.':'Am Rand des Himmels hielt sie an und sah zurück. Das Dunkel war weit hinter ihr. Also kehrte sie um, um die anderen zu holen.',
+'The wall that walked':'Die Mauer, die ging',
+'When the current tore the colony apart, the bulwark stayed where he was. By morning, forty small ones were hiding behind him.':'Als die Strömung die Kolonie zerriss, blieb das Bollwerk, wo es war. Am Morgen versteckten sich vierzig Kleine hinter ihm.',
+'Block 30 hits with your shells in one run.':'Blocke in einem Lauf 30 Treffer mit deinen Panzerplatten.',
+'Every hit left a mark on his shell. The small ones gave the marks names and learned to count with them.':'Jeder Treffer hinterließ eine Spur auf seinem Panzer. Die Kleinen gaben den Spuren Namen und lernten mit ihnen zählen.',
+'Reach 400 max HP.':'Erreiche 400 maximale LP.',
+'He grew until he cast a shadow. In that shadow, the first garden appeared.':'Es wuchs, bis es einen Schatten warf. In diesem Schatten entstand der erste Garten.',
+'Guard a nest or lead a herd to the end.':'Bewache ein Nest oder führe eine Herde bis zum Ende.',
+'“Don’t you ever want to go anywhere?” they asked. “I am going,” he said. “I’m just not going alone.”':'„Willst du denn nie irgendwohin?“, fragten sie. „Ich gehe doch“, sagte es. „Nur eben nicht allein.“',
+'Defeat the last boss of the land with more than half your HP left.':'Besiege den letzten Boss des Landes und behalte dabei mehr als die Hälfte deiner LP.',
+'The mountain fell, and he was still standing. Behind him, forty had become four thousand.':'Der Berg fiel, und es stand noch immer. Hinter ihm waren aus vierzig viertausend geworden.',
+'A gentle poison':'Ein sanftes Gift',
+'Everyone who touched the medusa got hurt. So she learned to be careful, and then she learned to be precise.':'Wer die Meduse berührte, tat sich weh. Also lernte sie, vorsichtig zu sein, und dann lernte sie, genau zu sein.',
+'Defeat 25 poisoned creatures in one run.':'Besiege 25 vergiftete Wesen in einem Lauf.',
+'She only stung those who hunted others. Word got around, on both sides.':'Sie stach nur, wer andere jagte. Das sprach sich herum, auf beiden Seiten.',
+'Carry a stinger, a poison gland and a spitter at the same time.':'Trage Giftstachel, Giftdrüse und Spucker gleichzeitig.',
+'She tasted the black threads and knew them at once. It was a poison like hers, only very old and very lonely.':'Sie kostete von den schwarzen Fäden und erkannte sie sofort. Es war ein Gift wie ihres, nur sehr alt und sehr einsam.',
+'Defeat three bosses in one run while they are poisoned.':'Besiege drei Bosse in einem Lauf, während sie vergiftet sind.',
+'“Every poison has an opposite,” she told her daughters. “You find it by not looking away.”':'„Jedes Gift hat ein Gegenteil“, sagte sie zu ihren Töchtern. „Man findet es, wenn man nicht wegsieht.“',
+'Defeat the last boss of the land after 100 poisoned kills in the same run.':'Besiege den letzten Boss des Landes nach 100 vergifteten Gegnern im selben Lauf.',
+'She stung herself with the black thread and waited. In the morning she was still there, and the thread was gone.':'Sie stach sich selbst mit dem schwarzen Faden und wartete. Am Morgen war sie noch da, und der Faden war fort.',
+'A small light':'Ein kleines Licht',
+'In the lightless deep, something flickered. It was tiny, it was frightened, and it was the first light down there in a thousand years.':'In der lichtlosen Tiefe flackerte etwas. Es war winzig, es hatte Angst, und es war das erste Licht dort unten seit tausend Jahren.',
+'Defeat 20 creatures right after shocking them.':'Besiege 20 Wesen, kurz nachdem du sie geschockt hast.',
+'The first flash was an accident. The second one was an answer.':'Der erste Blitz war ein Versehen. Der zweite war eine Antwort.',
+'Merge an electro organ to level II.':'Verschmelze ein Elektroorgan zu Stufe II.',
+'Three small lights came together, and suddenly you could see the walls. There were drawings on them.':'Drei kleine Lichter kamen zusammen, und plötzlich sah man die Wände. Darauf waren Zeichnungen.',
+'Have Storm dash and Shocking ink active at the same time.':'Hab Sturmspurt und Schocktinte gleichzeitig aktiv.',
+'The drawings showed something climbing out of the sea, reaching the light and eating it. The last picture had been scratched out.':'Die Zeichnungen zeigten etwas, das aus dem Meer klettert, das Licht erreicht und es frisst. Das letzte Bild war ausgekratzt.',
+'Defeat the last boss of the land with five electro organs.':'Besiege den letzten Boss des Landes mit fünf Elektroorganen.',
+'It drew a new picture over the scratched one: a small light that goes up and comes back down.':'Es malte ein neues Bild über das ausgekratzte: ein kleines Licht, das hinaufsteigt und wieder herunterkommt.',
+'The black spring':'Die schwarze Quelle',
+'At the bottom of the trench lies a giant skeleton. Something black seeps out of its chest and drifts up into the water.':'Am Grund des Grabens liegt ein riesiges Skelett. Etwas Schwarzes sickert aus seiner Brust und treibt nach oben ins Wasser.',
+'Close the wound':'Schließ die Wunde',
+'Costs 30% HP.':'Kostet 30 % LP.',
+'A random level II part.':'Ein zufälliges Teil der Stufe II.',
+'Look closer':'Sieh genauer hin',
+'The field of the fallen':'Das Feld der Gefallenen',
+'A valley full of enormous bones. Nothing grows here. All the skulls look a little like yours.':'Ein Tal voller gewaltiger Knochen. Hier wächst nichts. Alle Schädel sehen dir ein wenig ähnlich.',
+'Bury them':'Begrabe sie',
+'Take their claws':'Nimm ihre Klauen',
+'Read the marks':'Lies die Zeichen',
+'The last light':'Das letzte Licht',
+'Above the clouds hangs the light that every ruler has eaten from. There isn’t much of it left.':'Über den Wolken hängt das Licht, von dem jeder Herrscher gegessen hat. Viel ist nicht mehr übrig.',
+'Give something back':'Gib etwas zurück',
+'You lose a random part.':'Du verlierst ein zufälliges Teil.',
+'Eat from it':'Iss davon',
+'Heal fully and get a mutation.':'Heilt dich vollständig und gibt dir eine Mutation.',
+'Follow its trail':'Folge seiner Spur',
+'The open sky':'Der offene Himmel',
+'Know the whole story: find all 15 memory shells, and look for the truth at least twice.':'Kenne die ganze Geschichte: Finde alle 15 Erinnerungsmuscheln und such mindestens zweimal nach der Wahrheit.',
+'You know how this story goes, so you don’t sit down. You gather the black threads, all of them, and carry them up past the last cloud, to where they can’t poison anything. Far below, a warm pool glitters in the sun. A small cell divides in it.':'Du weißt, wie diese Geschichte ausgeht, also setzt du dich nicht. Du sammelst die schwarzen Fäden ein, alle, und trägst sie hinauf, vorbei an der letzten Wolke, dorthin, wo sie nichts mehr vergiften können. Weit unten glitzert ein warmer Tümpel in der Sonne. Darin teilt sich eine kleine Zelle.',
+'Runs start with 20 extra DNA.':'Läufe starten mit 20 DNA extra.',
+'Back home':'Wieder zu Hause',
+'Reach the end with at least four parts made for swimming.':'Erreiche das Ende mit mindestens vier Teilen, die zum Schwimmen gemacht sind.',
+'You never quite let go of the water. You fold your wings and dive, past the trench, down to the first bones. There you stay and breathe the water clean, slowly, for all the tides to come.':'Du hast das Wasser nie ganz losgelassen. Du legst die Flügel an und tauchst, vorbei am Graben, hinab zu den ersten Knochen. Dort bleibst du und atmest das Wasser sauber, langsam, für alle Gezeiten, die noch kommen.',
+'+15% HP in the sea.':'+15 % LP im Meer.',
+'The living island':'Die lebende Insel',
+'Reach the end with a body of at least 32 cells.':'Erreiche das Ende mit einem Körper aus mindestens 32 Zellen.',
+'You have grown so big that you can no longer fly. You sink gently into the sea and lie still. Things begin to grow on you. Nobody remembers that the island once had eyes.':'Du bist so groß geworden, dass du nicht mehr fliegen kannst. Sanft sinkst du ins Meer und liegst still. Auf dir beginnt etwas zu wachsen. Niemand weiß mehr, dass die Insel einmal Augen hatte.',
+'Runs start with one extra cell.':'Läufe starten mit einer zusätzlichen Zelle.',
+'The quiet one':'Der Leise',
+'Reach the end with no more than 100 kills.':'Erreiche das Ende mit höchstens 100 Beutetieren.',
+'Nobody runs when you come. They have watched you pass by and leave them alone. Together you carry the black threads out of the sea, a thousand small mouths and you.':'Niemand flieht, wenn du kommst. Sie haben gesehen, wie du vorbeigezogen bist und sie in Ruhe gelassen hast. Gemeinsam tragt ihr die schwarzen Fäden aus dem Meer, tausend kleine Münder und du.',
+'Hunters notice you 15% later.':'Jäger bemerken dich 15 % später.',
+'Sweet water':'Süßes Wasser',
+'Choose to heal or give at least twice.':'Entscheide dich mindestens zweimal dafür, zu heilen oder zu geben.',
+'You give the light back, piece by piece. It rains for a hundred days, and the rain glows. On the last day, your grandchildren can see the ground from the surface.':'Du gibst das Licht zurück, Stück für Stück. Es regnet hundert Tage lang, und der Regen leuchtet. Am letzten Tag können deine Enkel von der Oberfläche aus den Grund sehen.',
+'20% more plants everywhere.':'20 % mehr Pflanzen überall.',
+'The hunger':'Der Hunger',
+'Choose power at least twice.':'Entscheide dich mindestens zweimal für die Macht.',
+'You eat the light until the sky is dark, and still it isn’t enough. When you finally fall, you fall for a long time. The sea is very black where you land.':'Du frisst das Licht, bis der Himmel dunkel ist, und noch immer reicht es nicht. Als du endlich fällst, fällst du sehr lange. Wo du landest, ist das Meer ganz schwarz.',
+'More elites, and 10% more DNA.':'Mehr Elite-Gegner und 10 % mehr DNA.',
+'The next ruler':'Der nächste Herrscher',
+'Win a run in any other way.':'Gewinne einen Lauf auf irgendeine andere Weise.',
+'You sit where all the others sat. The view is beautiful. Far below, a thin black thread rises from the sea. You look down once, and then never again.':'Du sitzt, wo alle anderen saßen. Die Aussicht ist wunderschön. Weit unten steigt ein dünner schwarzer Faden aus dem Meer. Du siehst einmal hinunter und dann nie wieder.',
+'+5% damage.':'+5 % Schaden.',
+'The Rift':'Der Riss',
+'Alpha rift':'Alphariss',
+'Dark rift':'Dunkler Riss',
+'Swift rift':'Schneller Riss',
+'Glass rift':'Glasriss',
+'Crowded rift':'Überfüllter Riss',
+'30% more creatures everywhere.':'30 % mehr Wesen überall.',
+'Windy rift':'Windiger Riss',
+'A strong wind blows in every stage.':'In jedem Abschnitt weht starker Wind.',
+'Stormy rift':'Stürmischer Riss',
+'Lightning strikes in every stage.':'In jedem Abschnitt schlagen Blitze ein.',
+'Barren rift':'Karger Riss',
+'A third less food.':'Ein Drittel weniger Futter.',
+'Boundless growth':'Grenzenloses Wachstum',
+'Your whole body is 15% bigger, with 15% more HP.':'Dein ganzer Körper ist 15 % größer und hat 15 % mehr LP.',
+'Shrinking':'Schrumpfen',
+'Your body shrinks by 15%, but you are 20% faster.':'Dein Körper schrumpft um 15 %, aber du bist 20 % schneller.',
+'Red thirst':'Roter Durst',
+'Every kill heals 4% of your HP.':'Jeder Sieg heilt 4 % deiner LP.',
+'Bursting':'Zerplatzen',
+'Whatever you defeat explodes and hurts everything around it.':'Was du besiegst, explodiert und verletzt alles ringsum.',
+'Ghost body':'Geisterkörper',
+'You pass straight through rocks, trees and isles.':'Du gleitest einfach durch Felsen, Bäume und Inseln hindurch.',
+'Echoing blows':'Nachhallende Hiebe',
+'25% of your hits land twice.':'25 % deiner Treffer zählen doppelt.',
+'Hungry void':'Hungrige Leere',
+'Food flies to you from far away.':'Futter fliegt dir von weit her zu.',
+'Heavy time':'Schwere Zeit',
+'Everything except you is 12% slower.':'Alles außer dir ist 12 % langsamer.',
+'Mirror skin':'Spiegelhaut',
+'Shots bounce off you and fly back.':'Geschosse prallen von dir ab und fliegen zurück.',
+'Overgrowth':'Wucherung',
+'+20% damage and +8% speed.':'+20 % Schaden und +8 % Tempo.',
+'Raw nerves':'Blanke Nerven',
+'+50% damage, but −20% HP.':'+50 % Schaden, aber −20 % LP.',
+'Star halo':'Sternenkranz',
+'A shock wave leaves your body every four seconds.':'Alle vier Sekunden geht eine Schockwelle von deinem Körper aus.',
+'Instead of dying, you lose five cells and heal to half. Works as long as you have more than five.':'Statt zu sterben, verlierst du fünf Zellen und heilst auf die Hälfte. Das klappt, solange du mehr als fünf hast.',
+'The water was sweet once. My grandmothers could see the ground from the surface.':'Das Wasser war einmal süß. Meine Großmütter konnten von der Oberfläche aus den Grund sehen.',
+'A black thread came up from the deep. We swam around it. The next day there were two.':'Ein schwarzer Faden stieg aus der Tiefe auf. Wir schwammen um ihn herum. Am nächsten Tag waren es zwei.',
+'It doesn’t come from below. It only sinks there. I followed it up as far as I could.':'Es kommt nicht von unten. Es sinkt nur dorthin. Ich bin ihm nach oben gefolgt, so weit ich konnte.',
+'The old ones say: whoever rules the sky looks down only once, and then never again.':'Die Alten sagen: Wer den Himmel beherrscht, sieht nur ein einziges Mal hinunter und dann nie wieder.',
+'I found bones in the trench. They had wings.':'Ich habe im Graben Knochen gefunden. Sie hatten Flügel.',
+'We left the sea because it was sick. Nobody said it out loud.':'Wir haben das Meer verlassen, weil es krank war. Niemand hat es laut gesagt.',
+'When the rulers of the sky die, they fall. Where they fall, nothing grows for a hundred tides.':'Wenn die Herrscher des Himmels sterben, fallen sie. Wo sie hinfallen, wächst hundert Gezeiten lang nichts.',
+'They eat the light itself up there. It has to go somewhere when they are gone.':'Dort oben fressen sie das Licht selbst. Irgendwo muss es hin, wenn sie nicht mehr sind.',
+'I climbed the highest rock and shouted up to them. One of them looked like me.':'Ich bin auf den höchsten Felsen geklettert und habe zu ihnen hinaufgerufen. Einer von ihnen sah aus wie ich.',
+'Every ruler was small once. Every ruler came out of the same warm pool.':'Jeder Herrscher war einmal klein. Jeder Herrscher kam aus demselben warmen Tümpel.',
+'It is quiet up here. I have eaten so much light that I glow in my sleep.':'Es ist still hier oben. Ich habe so viel Licht gefressen, dass ich im Schlaf leuchte.',
+'From above I can see the black threads. They all start underneath me.':'Von oben sehe ich die schwarzen Fäden. Sie beginnen alle unter mir.',
+'The one before me left claw marks in the clouds. They say: don’t stay.':'Wer vor mir hier war, hat Klauenspuren in den Wolken hinterlassen. Da steht: Bleib nicht.',
+'Light that is given back doesn’t turn black. I tried it with one small spark.':'Licht, das man zurückgibt, wird nicht schwarz. Ich habe es mit einem kleinen Funken versucht.',
+'If you find this, you are me again. Do it differently this time.':'Wenn du das hier findest, bist du wieder ich. Mach es diesmal anders.',
+'+8 AD':'+8 AD',
+'A second starting part':'Ein zweites Startteil',
+'+15 AD':'+15 AD',
+'If it makes it out of the sea, it comes home again. If not, this line ends here.':'Wenn es das Meer hinter sich lässt, kommt es wieder nach Hause. Wenn nicht, endet diese Linie hier.',
+'Choose a species instead':'Lieber eine Art wählen',
+'The sea is sick, and nobody remembers why. Memory shells hold the voices of those who came before you. A pale arrow points to them during a stage.':'Das Meer ist krank, und niemand weiß mehr, warum. In den Erinnerungsmuscheln stecken die Stimmen derer, die vor dir kamen. Ein heller blauer Pfeil zeigt dir im Abschnitt den Weg zu ihnen.',
+'Endings':'Enden',
+'How the story ends depends on what you became and what you chose. The last ending you saw echoes through your next runs.':'Wie die Geschichte ausgeht, hängt davon ab, was aus dir geworden ist und wie du dich entschieden hast. Das letzte Ende, das du erlebt hast, hallt in deinen nächsten Läufen nach.',
+'Go on into the rift':'Weiter in den Riss',
+'Finish the run here':'Den Lauf hier beenden',
+'The rift never ends and gets harder with every stage. Your win counts either way.':'Der Riss endet nie und wird mit jedem Abschnitt schwerer. Dein Sieg zählt so oder so.',
+'Lineages that make it out of the sea settle in your home pool. Two adults can have young, and a young one starts a run with traits from both parents. If it makes it out of the sea as well, it comes home with its traits.':'Linien, die es aus dem Meer schaffen, ziehen in deinen Heimattümpel ein. Zwei Erwachsene können Junge bekommen, und ein Junges startet einen Lauf mit Merkmalen beider Eltern. Schafft es auch den Weg aus dem Meer, kommt es mit seinen Merkmalen nach Hause.',
+'A world with a memory':'Eine Welt mit Gedächtnis',
+'Creatures you hunt a lot become rare, and others take their place until they recover. Your past winners also live in the wild. Relatives of your own species swim with you, the others may be hungry. Each species has its own story with four challenges, and a final form at the end.':'Wesen, die du viel jagst, werden selten, und andere nehmen ihren Platz ein, bis sie sich erholt haben. Auch deine früheren Sieger leben in freier Wildbahn. Verwandte deiner eigenen Art schwimmen mit dir, die anderen haben vielleicht Hunger. Jede Art hat ihre eigene Geschichte mit vier Aufgaben und am Ende eine Endform.',
+'The story and the rift':'Die Geschichte und der Riss',
+'Memory shells tell you what is poisoning the sea. After the last boss you see one of seven endings, and then you can go on into the rift, where the stages never end and mutations get strange.':'Erinnerungsmuscheln erzählen dir, was das Meer vergiftet. Nach dem letzten Boss siehst du eins von sieben Enden, und danach kannst du in den Riss weiterziehen, wo die Abschnitte nie aufhören und die Mutationen seltsam werden.',
+'Common':'häufig',
+'Fewer than usual':'weniger als sonst',
+'Rare':'selten',
+'Nearly gone':'fast verschwunden',
+'Rift':'Riss',
+'Ending':'Ende',
+'Strange mutations':'Seltsame Mutationen',
+'Final form: on':'Endform: an',
+'Final form: off':'Endform: aus'
 };
 function T(s,...a){let r=(LANG==='de'&&DE[s]!==undefined)?DE[s]:s;for(let i=0;i<a.length;i++)r=r.split('{'+i+'}').join(a[i]);return r}
 const ORIG=new WeakMap();
@@ -1500,7 +1884,7 @@ const TWISTS=[
   {id:'swift',n:'Swift day',d:'Everything moves 15% faster, you too.'},
   {id:'big',n:'Big day',d:'You start with four cells.'},
 ];
-const twist=id=>!!RUN&&RUN.tw===id;
+const twist=id=>!!RUN&&(RUN.tw===id||!!RUN.en&&!!RUN.rf&&RUN.rf.includes(id));
 function dailyConf(k){return withSeed(k+'conf',()=>({k,sp:pick(SPECIES).id,diet:pick(['herb','carn','omni']),tw:pick(TWISTS).id}))}
 function dailyScore(win){return RUN.zi*100+RUN.kills*5+(RUN.elites||0)*25+(RUN.sides||0)*75+RUN.org.cells.length*10+(win?1500:0)}
 
@@ -1557,8 +1941,9 @@ const LOOK=['rocks','trees','coral','isles','carrion','haz','wind','storm','curr
 function placeOf(zi,b){
   if(b===undefined||b===null||b===zi)return ZONES[zi];
   const P=ZONES[zi],B=typeof b==='number'?ZONES[b]:XB[b];if(!B)return P;const Z=Object.assign({},P);for(const k of LOOK)delete Z[k];
-  return Object.assign(Z,B,{goal:P.goal,arena:P.arena,cb:P.cb,hp:P.hp,dm:P.dm,land:P.land,sky:P.sky,bid:b});
+  return Object.assign(Z,B,{goal:P.goal,arena:P.arena,cb:P.cb,hp:P.hp,dm:P.dm,land:P.land,sky:P.sky,bid:b},P.rift?riftLook(b,Z,B,P):null);
 }
+function riftLook(b,Z,B,P){const r=realmOfPlace(b),L={rift:P.rift,land:r==='land'?1:undefined,sky:r==='sky'?1:undefined};if(P.boss)L.arena=(typeof b==='number'?B.arena:0)||1300;if(twist('gale'))L.wind=Math.max(B.wind||0,.8);if(twist('bolt'))L.storm=Math.max(B.storm||0,.45);return L}
 const isBoss=zi=>!!ZONES[zi].boss;
 // ---------- map generation: ten rows, single stages at the start and at bosses, two or three in between ----------
 function genMap(r,upTo){return runSeed('map'+r,()=>genMap0(r,upTo))}
@@ -1727,6 +2112,205 @@ const EVENTS=[
     {l:'Follow them',h:'Twice as much food in the next stage.',f:()=>{RUN.eff={feast:1};return T('They lead you to a place where everything grows.')}},
     {l:'Snap at them',h:()=>T('+{0} DNA.',D$(12)),f:()=>{dna(D$(12));return T('Your belly glows for a while. +{0} DNA.',D$(12))}}]},
 ];
+// ---------- inherited traits ----------
+// s: how strongly a body suggests the trait, used when a lineage settles in the home pool
+const cnt=(o,...t)=>o.parts.filter(p=>t.includes(p.type)).length;
+const TRAITS={
+  swift:{n:'Swift',d:'+{0}% speed',v:[7,14],s:o=>cnt(o,'flagellum','jet','legs','wings')*.9},
+  agile:{n:'Agile',d:'+{0}% turning',v:[15,30],s:o=>cnt(o,'cilia','fin','tailfan')*2},
+  sturdy:{n:'Sturdy',d:'+{0}% HP',v:[10,20],s:o=>o.cells.length*.35},
+  scaly:{n:'Scaly',d:'{0}% less damage taken',v:[6,12],s:o=>cnt(o,'shell','spines')*1.6},
+  sharp:{n:'Sharp',d:'+{0}% damage',v:[8,16],s:o=>cnt(o,'spike','claw','horn','tail','jaw','beak')*.9},
+  toxic:{n:'Toxic',d:'Poison and venom deal {0}% more damage',v:[20,40],s:o=>cnt(o,'stinger','poison','spitter')*1.8},
+  keen:{n:'Keen-eyed',d:'+{0} vision',v:[70,140],s:o=>cnt(o,'eye','sonar','antenna','lure')*1.7},
+  hungry:{n:'Hungry',d:'+{0}% growth from food',v:[12,24],s:o=>cnt(o,'filter','proboscis')*2.2},
+  vital:{n:'Vital',d:'Heals {0} HP per second',v:[.4,.8],s:o=>3+cnt(o,'filter')},
+  curious:{n:'Curious',d:'+{0}% DNA from everything',v:[10,20],s:o=>new Set(o.parts.map(p=>p.type)).size*.55},
+  big:{n:'Big-boned',d:'Extra cells at the start: {0}',v:[1,2],s:o=>o.cells.length*.28},
+  thrifty:{n:'Thrifty',d:'Starts with {0} DNA',v:[12,24],s:()=>3.2},
+};
+const trt=id=>RUN&&RUN.tr&&RUN.tr[id]?TRAITS[id].v[RUN.tr[id]-1]:0;
+const trName=(id,l)=>T(TRAITS[id].n)+(l>1?' II':''),trDesc=(id,l)=>T(TRAITS[id].d,String(TRAITS[id].v[l-1]).replace('.',LANG==='de'?',':'.'));
+// ---------- the home tide pool ----------
+if(!save.pool)save.pool=[];if(!save.wild)save.wild=[];
+const POOLMAX=10;
+const SYL=['mi','ru','lo','ka','ne','su','ti','vo','ba','li','no','ra','zu','fe','pi','mo','da','shi','ol','wen'];
+const newName=()=>{let s='';const n=2+(Math.random()<.45?1:0);for(let i=0;i<n;i++)s+=pick(SYL);return s[0].toUpperCase()+s.slice(1)};
+const mixName=(a,b)=>{const x=a.slice(0,Math.ceil(a.length/2)),y=b.slice(Math.floor(b.length/2)).toLowerCase(),s=(x+y).slice(0,10);return s===a||s===b||s.length<3?newName():s};
+function poolOrg(e,ex){const o=makeOrg(Object.assign({kind:'mate',col:e.col||specOf(e.sp).col,cells:Array.from({length:e.c},()=>({q:0,r:0})),parts:unpackParts(e.p,true),fixedHp:true,ff:e.ff},ex||{}));o.body=cloneBody(e.b);layout(o);return o}
+function topTraits(o,n,have){const r=Object.assign({},have),S=Object.keys(TRAITS).filter(k=>!r[k]).map(k=>[k,TRAITS[k].s(o)+Math.random()*1.2]).sort((a,b)=>b[1]-a[1]);for(const [k] of S){if(Object.keys(r).length>=n)break;r[k]=1}return r}
+function toPool(e){save.pool.unshift(e);while(save.pool.filter(x=>!x.ch).length>POOLMAX){const i=save.pool.map((x,i)=>x.ch?-1:i).filter(i=>i>=0).pop(),x=save.pool.splice(i,1)[0];toWild(x)}}
+function toWild(e){save.wild.unshift(Object.assign({},e,{ch:0}));save.wild=save.wild.slice(0,8)}
+// lineages that made it out of the sea settle in the pool
+function settle(win){
+  const o=RUN.org,y=RUN.yg||{},n=win?3:RUN.zi>=20?2:1;if(!o.body)return null;
+  const e={id:Date.now(),n:y.n||newName(),g:(y.g||1),sp:RUN.sp,col:o.col,ff:RUN.ff?1:0,tr:topTraits(o,Math.min(3,Math.max(n,Object.keys(RUN.tr||{}).length+(win?1:0))),RUN.tr),c:o.cells.length,p:packParts(o),b:cloneBody(o.body),d:RUN.diet,w:win?1:0,z:RUN.zi,rt:-1};
+  toPool(e);ach('home1');if(e.g>=3)ach('gen3');return e;
+}
+if(!save.poolInit){save.poolInit=1;for(const f of (save.fossils||[]).filter(f=>!f.dy&&(f.w||f.lw||f.z>=10)).slice(0,6).reverse())try{const o=makeOrg({kind:'mate',col:specOf(f.s).col,cells:f.c.map(([q,r])=>({q,r})),parts:unpackParts(f.p,!!f.b),fixedHp:true});if(f.b)o.body=cloneBody(f.b);else bodyFromCells(o);layout(o);
+  withSeed('mig'+f.t,()=>toPool({id:f.t||Math.floor(Math.random()*1e9),n:newName(),g:1,sp:f.s||'drifter',col:o.col,tr:topTraits(o,f.w?3:f.z>=20?2:1,{}),c:o.cells.length,p:packParts(o),b:cloneBody(o.body),d:f.d||'omni',w:f.w?1:0,z:f.z,rt:-1}))}catch(e){}persist()}
+const breedCost=(a,b)=>10+5*Math.max(a.g,b.g);
+function mixCol(a,b){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b),t=rand(.25,.75);return '#'+x.map((v,i)=>clamp(Math.round(v*t+y[i]*(1-t)+rand(-14,14)),30,250).toString(16).padStart(2,'0')).join('')}
+// what both parents have comes out stronger; the rest is a matter of luck
+function makeYoung(a,b){
+  const tr={},rest=[];for(const k of new Set([...Object.keys(a.tr),...Object.keys(b.tr)])){const x=a.tr[k]||0,y=b.tr[k]||0;if(x&&y)tr[k]=2;else rest.push([k,x||y])}
+  rest.sort(()=>Math.random()-.5);for(const [k,l] of rest)if(Object.keys(tr).length<3&&Math.random()<.7)tr[k]=l;
+  for(const k of Object.keys(tr).slice(3))delete tr[k];if(!Object.keys(tr).length)tr[pick(Object.keys(TRAITS))]=1;
+  const body={sym:1,nodes:a.b.nodes.map((n,i)=>{const m=b.b.nodes[i]||n,t=rand(.2,.8),w=lerp((m.wl+m.wr)/2,(n.wl+n.wr)/2,t);return {x:lerp(m.x,n.x,t),y:0,wl:w,wr:w}})};
+  const ok=e=>e.p.map(r=>r[0]).filter(t=>PARTS[t]&&!PARTS[t].land&&!PARTS[t].sky&&!PARTS[t].eat&&t!=='flagellum'),pr=[a,b].map(e=>pick(ok(e).concat(ok(e).length?[]:['eye'])));
+  return {id:Math.floor(Math.random()*1e12),n:mixName(a.n,b.n),g:Math.max(a.g,b.g)+1,sp:pick([a.sp,b.sp]),col:mixCol(a.col||'#5ef2c2',b.col||'#5ef2c2'),tr,c:1,b:body,pr,d:pick([a.d,b.d]),ch:1,
+    p:[[{herb:'filter',carn:'jaw',omni:'proboscis'}[a.d]||'jaw',0],['flagellum',.5],[pr[0],.2],[pr[1],.8]]};
+}
+function visitor(){return withSeed('visit'+save.runs,()=>{const s=pick(SPECIES),o=specOrg(s);o.cells=Array.from({length:randi(4,9)},()=>({q:0,r:0}));const L=['spike','eye','shell','cilia','fin','stinger','flagellum','lure'];for(let i=0;i<randi(3,6);i++){const u=rand(.08,.42),t=pick(L);o.parts.push({type:t,u},{type:t,u:1-u})}layout(o);
+  return {id:-1,vis:1,n:newName(),g:1,sp:s.id,col:s.col,tr:topTraits(o,Math.random()<.35?2:1,{}),c:o.cells.length,p:packParts(o),b:cloneBody(o.body),d:pick(['herb','carn']),rt:-1}})}
+// ---------- a world that remembers: hunted kinds get rarer, others move in ----------
+if(!save.eco)save.eco={};
+const ecoF=k=>save.eco[k]===undefined?1:save.eco[k];
+const ECOHEAVY=['giant','stomper','skyray','brood'];
+function ecoKill(k){if(RUN.daily||!BEAST[k]||!(PRED.includes(k)||GRAZERS.includes(k)))return;save.eco[k]=Math.max(GRAZERS.includes(k)?.45:.3,+(ecoF(k)-(GRAZERS.includes(k)?.003:.011)).toFixed(3))}
+function ecoRest(){for(const k in save.eco){save.eco[k]=+(save.eco[k]+.17).toFixed(3);if(save.eco[k]>=1)delete save.eco[k]}}
+const ecoWord=k=>{const f=ecoF(k);return f<.45?'Nearly gone':f<.7?'Rare':f<.9?'Fewer than usual':'Common'};
+function ecoShift(tg,realm){ // moves part of a rare kind's numbers over to one that is doing well
+  const near=[];for(let i=REALM_START[realm];i<REALM_START[realm]+10;i++)if(Math.abs(i-W.zi)<=4||W.Z.rift)for(const k in ZONES[i].en)if(PRED.includes(k)&&!ECOHEAVY.includes(k)&&!near.includes(k))near.push(k);
+  for(const k of Object.keys(tg)){if(!PRED.includes(k)||ecoF(k)>=.7||!tg[k])continue;const lost=Math.round(tg[k]*(1-ecoF(k)));if(!lost)continue;const c=near.filter(q=>q!==k&&ecoF(q)>=.85);tg[k]-=lost;if(c.length){const q=pick(c);tg[q]=(tg[q]||0)+Math.max(1,Math.round(lost*.8));if(!W.shift)W.shift=[k,q]}}
+}
+// ---------- final forms ----------
+const FINAL={
+  drifter:{n:'Allform',d:'+10% speed, HP and damage. Starts with three cells.',col:'#9dffb0',spd:1.1,hp:1.1,dmg:1.1,cells:3},
+  needle:{n:'Comet',d:'+35% speed, −10% HP. Every kill readies your dash.',col:'#9fd0ff',spd:1.35,hp:.9},
+  bulwark:{n:'Bastion',d:'+45% HP, −10% speed. Every blocked hit heals you.',col:'#ffe08a',spd:.9,hp:1.45},
+  medusa:{n:'Gorgon',d:'Your venom lasts twice as long, and it jumps to others when a poisoned creature dies.',col:'#ff9df0'},
+  spark:{n:'Tempest',d:'Electro organs fire 70% more often and reach 35% farther, −5% HP.',col:'#7fe6ff',hp:.95},
+};
+const specFx=o=>{const s=specOf(o.sp);return o.ff?Object.assign({},s,FINAL[s.id]):s};
+const ffOn=id=>!!(save.camp&&save.camp[id]>=4&&!(save.ffOff&&save.ffOff[id]));
+// ---------- species campaigns ----------
+if(!save.camp)save.camp={};
+const CS=k=>RUN.cs&&RUN.cs[k]||0;
+const CAMP={
+  drifter:{t:'The open question',i:'Most creatures know early what they are. The drifter doesn’t, and that worries the others more than it worries him.',c:[
+    {d:'Defeat the first boss of the sea.',n:1,v:()=>RUN.clr>=3?1:0,s:'The old ones asked what he wanted to become. “Later,” said the drifter, and swam past the reef.'},
+    {d:'Reach three stage goals in one run.',n:3,v:()=>RUN.goals||0,s:'He guarded nests that weren’t his and led herds that never learned his name. He remembered every one of them.'},
+    {d:'Carry ten different kinds of parts at the same time.',n:10,v:()=>new Set(RUN.org.parts.map(p=>p.type)).size,s:'A claw from one shore, an eye from another. “You look like everyone,” said a child. It was the nicest thing he had ever heard.'},
+    {d:'Defeat the last boss of the land with three active combos.',n:1,v:()=>RUN.clr===19&&Object.keys(RUN.org.st.cb||{}).length>=3?1:0,s:'On the edge of the last cliff he finally had an answer. “All of it,” he said, and jumped.'}]},
+  needle:{t:'Faster than the dark',i:'The needle hatched on the day the first black thread rose from the deep. She has been swimming ever since.',c:[
+    {d:'Clear a normal stage in under 60 seconds.',n:1,v:()=>CS('fast'),s:'She ate while she swam and slept while she swam. The black thread grew too, but not as fast as she did.'},
+    {d:'Clear a normal stage without taking any damage.',n:1,v:()=>CS('clean'),s:'“Nobody can touch you,” said the others. She thought about how sad that sounded.'},
+    {d:'Reach a speed of 200 with at least twelve cells.',n:200,v:()=>RUN.org.cells.length<12?0:Math.round(RUN.org.st.acc/3*Math.sqrt(RUN.org.s)),s:'At this speed the water sings. For the first time she heard that it was a warning.'},
+    {d:'Defeat the last boss of the land within 45 minutes of play.',n:1,v:()=>RUN.clr>=19&&(RUN.tm||0)<2700?1:0,s:'She stopped at the edge of the sky and looked back. The dark was far behind her. So she turned around to fetch the others.'}]},
+  bulwark:{t:'The wall that walked',i:'When the current tore the colony apart, the bulwark stayed where he was. By morning, forty small ones were hiding behind him.',c:[
+    {d:'Block 30 hits with your shells in one run.',n:30,v:()=>CS('blk'),s:'Every hit left a mark on his shell. The small ones gave the marks names and learned to count with them.'},
+    {d:'Reach 400 max HP.',n:400,v:()=>RUN.org.mhp,s:'He grew until he cast a shadow. In that shadow, the first garden appeared.'},
+    {d:'Guard a nest or lead a herd to the end.',n:1,v:()=>CS('gd'),s:'“Don’t you ever want to go anywhere?” they asked. “I am going,” he said. “I’m just not going alone.”'},
+    {d:'Defeat the last boss of the land with more than half your HP left.',n:1,v:()=>CS('hp19'),s:'The mountain fell, and he was still standing. Behind him, forty had become four thousand.'}]},
+  medusa:{t:'A gentle poison',i:'Everyone who touched the medusa got hurt. So she learned to be careful, and then she learned to be precise.',c:[
+    {d:'Defeat 25 poisoned creatures in one run.',n:25,v:()=>CS('psn'),s:'She only stung those who hunted others. Word got around, on both sides.'},
+    {d:'Carry a stinger, a poison gland and a spitter at the same time.',n:3,v:()=>['stinger','poison','spitter'].filter(t=>RUN.org.parts.some(p=>p.type===t)).length,s:'She tasted the black threads and knew them at once. It was a poison like hers, only very old and very lonely.'},
+    {d:'Defeat three bosses in one run while they are poisoned.',n:3,v:()=>CS('psnB'),s:'“Every poison has an opposite,” she told her daughters. “You find it by not looking away.”'},
+    {d:'Defeat the last boss of the land after 100 poisoned kills in the same run.',n:100,v:()=>RUN.clr>=19?CS('psn'):Math.min(99,CS('psn')),s:'She stung herself with the black thread and waited. In the morning she was still there, and the thread was gone.'}]},
+  spark:{t:'A small light',i:'In the lightless deep, something flickered. It was tiny, it was frightened, and it was the first light down there in a thousand years.',c:[
+    {d:'Defeat 20 creatures right after shocking them.',n:20,v:()=>CS('zap'),s:'The first flash was an accident. The second one was an answer.'},
+    {d:'Merge an electro organ to level II.',n:2,v:()=>Math.max(0,...RUN.org.parts.filter(p=>p.type==='electro').map(p=>p.l||1)),s:'Three small lights came together, and suddenly you could see the walls. There were drawings on them.'},
+    {d:'Have Storm dash and Shocking ink active at the same time.',n:2,v:()=>{const c=RUN.org.st.cb||{};return (c.storm?1:0)+(c.shockink?1:0)},s:'The drawings showed something climbing out of the sea, reaching the light and eating it. The last picture had been scratched out.'},
+    {d:'Defeat the last boss of the land with five electro organs.',n:1,v:()=>RUN.clr===19&&RUN.org.parts.filter(p=>p.type==='electro').length>=5?1:0,s:'It drew a new picture over the scratched one: a small light that goes up and comes back down.'}]},
+};
+const CAMPR=['+8 AD','A second starting part','+15 AD','The final form'];
+const CEXTRA={drifter:'eye',needle:'cilia',bulwark:'shell',medusa:'lure',spark:'eye'};
+// ---------- the story: memory shells ----------
+if(!save.lore)save.lore=[];if(!save.ends)save.ends={};
+const LORE={sea:[
+  'The water was sweet once. My grandmothers could see the ground from the surface.',
+  'A black thread came up from the deep. We swam around it. The next day there were two.',
+  'It doesn’t come from below. It only sinks there. I followed it up as far as I could.',
+  'The old ones say: whoever rules the sky looks down only once, and then never again.',
+  'I found bones in the trench. They had wings.'],
+ land:[
+  'We left the sea because it was sick. Nobody said it out loud.',
+  'When the rulers of the sky die, they fall. Where they fall, nothing grows for a hundred tides.',
+  'They eat the light itself up there. It has to go somewhere when they are gone.',
+  'I climbed the highest rock and shouted up to them. One of them looked like me.',
+  'Every ruler was small once. Every ruler came out of the same warm pool.'],
+ sky:[
+  'It is quiet up here. I have eaten so much light that I glow in my sleep.',
+  'From above I can see the black threads. They all start underneath me.',
+  'The one before me left claw marks in the clouds. They say: don’t stay.',
+  'Light that is given back doesn’t turn black. I tried it with one small spark.',
+  'If you find this, you are me again. Do it differently this time.']};
+const loreId=(r,i)=>r+i,loreN=()=>save.lore.length,LORE_ALL=15;
+const nextLore=r=>{for(let i=0;i<5;i++)if(!save.lore.includes(loreId(r,i)))return i;return -1};
+// three decisions that shape the ending; they always come up at the same places
+const STORY=[
+  {id:'st1',zi:9,n:'The black spring',a:'fossil',d:'At the bottom of the trench lies a giant skeleton. Something black seeps out of its chest and drifts up into the water.',o:[
+    {l:'Close the wound',h:'Costs 30% HP.',k:'m',f:()=>{pct(RUN.org,-.3);return T('You push stones and your own skin into the gap until it stops. The water around you clears.')}},
+    {l:'Drink from it',h:'A random level II part.',k:'p',f:()=>T('It burns, then it glows. Something in you grows: {0}.',evPart(2))},
+    {l:'Look closer',h:()=>T('+{0} DNA.',D$(14)),k:'t',f:()=>{dna(D$(14));return T('The bones have wings. How does something with wings end up at the bottom of the sea?')}}]},
+  {id:'st2',zi:19,n:'The field of the fallen',a:'fossil',d:'A valley full of enormous bones. Nothing grows here. All the skulls look a little like yours.',o:[
+    {l:'Bury them',h:'Costs 30% HP.',k:'m',f:()=>{pct(RUN.org,-.3);return T('It takes all night. In the morning, a single green stalk stands between the stones.')}},
+    {l:'Take their claws',h:'A random level II part.',k:'p',f:()=>T('They won’t need them anymore. You take: {0}.',evPart(2))},
+    {l:'Read the marks',h:()=>T('+{0} DNA.',D$(14)),k:'t',f:()=>{dna(D$(14));return T('Scratches on a rib: a small cell, a walker, a flyer. Then a fall. Then a small cell again.')}}]},
+  {id:'st3',zi:26,n:'The last light',a:'self',d:'Above the clouds hangs the light that every ruler has eaten from. There isn’t much of it left.',o:[
+    {l:'Give something back',h:'You lose a random part.',k:'m',f:()=>{const l=loseParts(1);return T('You let a spark go, and with it this: {0}. Where it lands, it stays bright.',l.join(', ')||'–')}},
+    {l:'Eat from it',h:'Heal fully and get a mutation.',k:'p',f:()=>{pct(RUN.org,1);const m=evMut();return T('It tastes of everything at once.')+(m?' '+T('You change: {0}.',m):'')}},
+    {l:'Follow its trail',h:()=>T('+{0} DNA.',D$(14)),k:'t',f:()=>{dna(D$(14));return T('The light moves in a circle, from the sea to the sky and back. Only rulers hold on to it.')}}]},
+];
+const tale=k=>STORY.filter(s=>RUN.sto&&RUN.sto[s.id]===k).length;
+const ENDS=[
+  {id:'star',n:'The open sky',c:['#1b2a5e','#070b1e'],w:'Know the whole story: find all 15 memory shells, and look for the truth at least twice.',if:()=>loreN()>=LORE_ALL&&tale('t')>=2,
+    d:'You know how this story goes, so you don’t sit down. You gather the black threads, all of them, and carry them up past the last cloud, to where they can’t poison anything. Far below, a warm pool glitters in the sun. A small cell divides in it.',e:'Runs start with 20 extra DNA.'},
+  {id:'deep',n:'Back home',c:['#1d6f8a','#04202e'],w:'Reach the end with at least four parts made for swimming.',if:()=>cnt(RUN.org,...WATERMOVE)>=4,
+    d:'You never quite let go of the water. You fold your wings and dive, past the trench, down to the first bones. There you stay and breathe the water clean, slowly, for all the tides to come.',e:'+15% HP in the sea.'},
+  {id:'reef',n:'The living island',c:['#4f9a6a','#12362c'],w:'Reach the end with a body of at least 32 cells.',if:()=>RUN.org.cells.length>=32,
+    d:'You have grown so big that you can no longer fly. You sink gently into the sea and lie still. Things begin to grow on you. Nobody remembers that the island once had eyes.',e:'Runs start with one extra cell.'},
+  {id:'quiet',n:'The quiet one',c:['#9a8fc4','#2c2648'],w:'Reach the end with no more than 100 kills.',if:()=>RUN.kills<=100,
+    d:'Nobody runs when you come. They have watched you pass by and leave them alone. Together you carry the black threads out of the sea, a thousand small mouths and you.',e:'Hunters notice you 15% later.'},
+  {id:'healer',n:'Sweet water',c:['#5ec2b2','#0f4a4e'],w:'Choose to heal or give at least twice.',if:()=>tale('m')>=2,
+    d:'You give the light back, piece by piece. It rains for a hundred days, and the rain glows. On the last day, your grandchildren can see the ground from the surface.',e:'20% more plants everywhere.'},
+  {id:'tyrant',n:'The hunger',c:['#7a1f2e','#16050a'],w:'Choose power at least twice.',if:()=>tale('p')>=2,
+    d:'You eat the light until the sky is dark, and still it isn’t enough. When you finally fall, you fall for a long time. The sea is very black where you land.',e:'More elites, and 10% more DNA.'},
+  {id:'crown',n:'The next ruler',c:['#c99a3c','#3a2408'],w:'Win a run in any other way.',if:()=>true,
+    d:'You sit where all the others sat. The view is beautiful. Far below, a thin black thread rises from the sea. You look down once, and then never again.',e:'+5% damage.'},
+];
+const endOf=()=>ENDS.find(e=>e.if());
+const echo=id=>!!RUN&&!RUN.daily&&RUN.echo===id;
+// ---------- the rift: endless stages after the ending ----------
+const NZ=ZONES.length;
+const riftK=zi=>zi-NZ+1,inRift=()=>!!(RUN&&RUN.en);
+function riftZone(zi){const k=riftK(zi),bs=k%5===0;return {n:'The Rift',sub:'',rift:k,goal:bs?0:82+Math.min(60,k*2),arena:bs?1300:1650,plants:130,dark:0,cb:2+Math.floor(k/6),hp:+(3.85*Math.pow(1.09,k)).toFixed(2),dm:+(2.35*Math.pow(1.065,k)).toFixed(2),sky:1,bg:['#5a3f8a','#160c2e'],mus:bs?'finale':'aurora',boss:bs?'serpent':undefined,en:{puff:7,darter:3}}}
+function ensureRift(zi){while(ZONES.length<=zi+6)ZONES.push(riftZone(ZONES.length))}
+const realmOfPlace=b=>typeof b==='number'?(b>=NZ?'sky':ZONES[b].sky?'sky':ZONES[b].land?'land':'sea'):ALT[b]?ALT[b].r:Object.keys(POOL).find(r=>POOL[r].some(l=>l.includes(b)))||'sky';
+const RIFT=[
+  {id:'alpha',n:'Alpha rift',d:'Elites show up three times as often.'},{id:'dark',n:'Dark rift',d:'Every stage is darker.'},{id:'swift',n:'Swift rift',d:'Everything moves 15% faster, you too.'},
+  {id:'glass',n:'Glass rift',d:'You deal and take 40% more damage.'},{id:'crowd',n:'Crowded rift',d:'30% more creatures everywhere.'},{id:'gale',n:'Windy rift',d:'A strong wind blows in every stage.'},
+  {id:'bolt',n:'Stormy rift',d:'Lightning strikes in every stage.'},{id:'lean',n:'Barren rift',d:'A third less food.'}];
+function genRift(b0){
+  ensureRift(b0+5);const nb=[...Array(NZ).keys()].filter(i=>!ZONES[i].boss).concat(Object.keys(XB).filter(k=>!XB[k].boss)),bb=[...Array(NZ).keys()].filter(i=>ZONES[i].boss).concat(Object.values(ALTOF)).filter(b=>b0>NZ||b!==NZ-1&&b!==ALTOF[NZ-1]);
+  const deck=nb.slice().sort(()=>Math.random()-.5),rows=[];
+  for(let i=0;i<4;i++)rows.push([0,1,2].map(j=>{const b=deck[i*3+j],r=realmOfPlace(b),n={b,m:pick(r==='sky'?SMODS:r==='land'?LMODS:MODS).id,e:i<3?[j-1,j,j+1].filter(q=>q>=0&&q<3):[0]};
+    if(Math.random()<.45){const c=Object.keys(GOALS).filter(g=>goalFits(g,b0+i,b));if(c.length)n.g=pick(c)}if(Math.random()<.3)n.v=1;if(Math.random()<.3)n.d=1;return n}));
+  rows.push([{b:pick(bb),m:null,e:[]}]);
+  RUN.rf=RUN.rf||[];const c=RIFT.filter(r=>!RUN.rf.includes(r.id));if(c.length)RUN.rf.push(pick(c).id);
+  return {r:'sky',rift:1,b0,rows,path:[],v:2};
+}
+const mapB0=M=>M.b0!==undefined?M.b0:REALM_START[M.r];
+function mapFits(M){if(!M)return false;const z=RUN.zi+1;return M.rift?z>=M.b0&&z<M.b0+5:z<NZ&&M.r===realmOf(z)}
+// ---------- strange mutations: only in the rift, and they stack ----------
+const STR={
+  giant:{n:'Boundless growth',d:'Your whole body is 15% bigger, with 15% more HP.',m:4},
+  small:{n:'Shrinking',d:'Your body shrinks by 15%, but you are 20% faster.',m:4},
+  blood:{n:'Red thirst',d:'Every kill heals 4% of your HP.',m:5},
+  burst:{n:'Bursting',d:'Whatever you defeat explodes and hurts everything around it.',m:5},
+  ghost:{n:'Ghost body',d:'You pass straight through rocks, trees and isles.',m:1},
+  twice:{n:'Echoing blows',d:'25% of your hits land twice.',m:4},
+  pull:{n:'Hungry void',d:'Food flies to you from far away.',m:3},
+  slow:{n:'Heavy time',d:'Everything except you is 12% slower.',m:4},
+  mirror:{n:'Mirror skin',d:'Shots bounce off you and fly back.',m:1},
+  over:{n:'Overgrowth',d:'+20% damage and +8% speed.',m:9},
+  raw:{n:'Raw nerves',d:'+50% damage, but −20% HP.',m:4},
+  halo:{n:'Star halo',d:'A shock wave leaves your body every four seconds.',m:4},
+  hydra:{n:'Many lives',d:'Instead of dying, you lose five cells and heal to half. Works as long as you have more than five.',m:1},
+};
+const smn=id=>RUN&&RUN.sm&&RUN.sm[id]||0;
+const strList=()=>Object.keys(STR).filter(k=>smn(k)<STR[k].m);
 
 // ---------- world ----------
 let W=null,RUN=null;
@@ -1736,7 +2320,7 @@ function newWorld0(zi,mod,attract,Zo){
   const Z=Zo||ZONES[zi],M=mod||{};
   W={zi,Z,M,t:0,orgs:[],food:[],proj:[],clouds:[],fx:[],texts:[],rings:[],vents:[],arena:Z.arena,player:null,mate:null,boss:null,
     biomass:0,goal:Z.goal,attract:!!attract,spawnT:0,plantT:0,deadT:0,done:false,sym:{a:0,cd:{}},shake:0,inks:[],goldT:rand(15,45),goldN:M.gold?3:1,k0:RUN?RUN.kills:0,
-    plantTarget:Math.round(Z.plants*(M.plant||1)*(!attract&&tier(2)?.75:1)),dark:Math.min(.94,Z.dark+(M.dark||0)+(!attract&&twist('dark')?.3:0)),dnaMul:(M.dna||1)*(!attract&&twist('rich')?1.5:1),drops:[],eggs:null,side:null,rival:null,eliteN:0,gl:null,eff:null};
+    plantTarget:Math.round(Z.plants*(M.plant||1)*(!attract&&tier(2)?.75:1)*(!attract&&twist('lean')?.67:1)*(!attract&&echo('healer')?1.2:1)),dark:Math.min(.94,Z.dark+(M.dark||0)+(!attract&&twist('dark')?.3:0)),dnaMul:(M.dna||1)*(!attract&&twist('rich')?1.5:1)*(attract?1:(1+trt('curious')/100)*(echo('tyrant')?1.1:1)),drops:[],eggs:null,side:null,rival:null,eliteN:0,gl:null,eff:null};
   const gt=!attract&&RUN&&!Z.side&&!Z.boss&&GOALS[RUN.goal]?RUN.goal:null;if(!attract&&RUN&&!Z.side&&!Z.boss&&RUN.eff){W.eff=Object.assign({},RUN.eff);if(W.eff.feast)W.plantTarget=Math.round(W.plantTarget*2)}
   W.land=!!Z.land;W.sky=!!Z.sky;W.realm=W.sky?'sky':W.land?'land':'sea';W.obs=[];W.bolts=[];W.boltT=rand(1,2);
   W.wind={x:0,y:0,a:rand(0,TAU),s:0};W.wox=0;W.woy=0;
@@ -1752,7 +2336,8 @@ function newWorld0(zi,mod,attract,Zo){
       W.vents.push({x:p.x,y:p.y,r,ph:rand(0,4.5),k:H.k,on:H.k!=='lava'&&H.k!=='geyser'});i++}}
   for(let i=0;i<W.plantTarget;i++)spawnFood('plant');
   const tg={};
-  for(const k in Z.en){let n=Z.en[k];if(PRED.includes(k))n*=(M.pred||1)*(gt?GOALS[gt].pred:1);if(GRAZERS.includes(k))n*=M.graz||1;tg[k]=Math.round(n)}
+  for(const k in Z.en){let n=Z.en[k];if(PRED.includes(k))n*=(M.pred||1)*(gt?GOALS[gt].pred:1);if(GRAZERS.includes(k))n*=M.graz||1;if(!attract&&twist('crowd'))n*=1.3;tg[k]=Math.round(n)}
+  if(!attract&&RUN&&!RUN.daily&&!Z.side&&!Z.boss)ecoShift(tg,W.realm);
   if(M.swarm)tg[W.sky?'gnat':W.land?'ant':'minnow']=10;
   if(W.eff&&W.eff.feast)for(let i=0;i<14;i++){spawnFood('meat');W.food[W.food.length-1].life=1e9}
   if(Z.carrion)for(let i=0;i<Z.carrion;i++){spawnFood('meat');W.food[W.food.length-1].life=1e9}
@@ -1763,10 +2348,10 @@ function newWorld0(zi,mod,attract,Zo){
     P.mut=RUN.mut;P.land=W.land;P.sky=W.sky;layout(P);W.player=P;W.orgs.push(P);
   }
   for(const k in tg)for(let i=0;i<tg[k];i++)spawnEnemy(k);
-  if(Z.boss&&!attract){const b=buildBoss(Z.boss);b.x=0;b.y=-450;xform(b);if(tier(1)){b.mhp=Math.round(b.mhp*1.2);b.hp=b.mhp}W.orgs.push(b);W.boss=b}
+  if(Z.boss&&!attract){const b=buildBoss(Z.boss);b.x=0;b.y=-450;xform(b);if(Z.rift){W.bk=Math.pow(1.1,Z.rift);b.mhp=b.hp=Math.round(Math.max(b.mhp,1550)*W.bk);b.dmg=Math.max(b.dmg,1.35)*Math.pow(1.04,Z.rift)}if(tier(1)){b.mhp=Math.round(b.mhp*1.2);b.hp=b.mhp}W.orgs.push(b);W.boss=b}
   if(!attract&&RUN&&Z.loot)placeLoot(Z.loot);
   if(!attract&&RUN&&RUN.den&&!Z.boss&&!Z.side){W.dnaMul*=1.25;const c=W.orgs.filter(o=>PRED.includes(o.kind)&&!o.elite);for(let i=0;i<3&&c.length;i++)makeElite(c.splice(Math.floor(Math.random()*c.length),1)[0])}
-  if(!attract&&RUN){if(Z.side)setupSide(Z.side);else if(gt)setupGoal(gt);else rivalPlan(zi)}
+  if(!attract&&RUN){if(Z.side)setupSide(Z.side);else if(gt)setupGoal(gt);else rivalPlan(zi);setupArc(gt)}
 }
 function farPoint(min){
   const P=W.player;
@@ -1788,7 +2373,7 @@ function buildEnemy(kind){
   o.s=K.s?rand(K.s[0],K.s[1]):rand(.88,1.1);
   o.hpMul=K.hp*Z.hp*(M.hp||1)*(!W.attract&&tier(1)?1.2:1);o.dmg=Z.dm;
   o.accMul=K.acc*(['hunter','minnow','raptor','ant','darter','gnat','packer'].includes(kind)?(M.fast||1):1)*(!W.attract&&twist('swift')?1.15:1);o.land=W.land;o.sky=W.sky;
-  if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(K.ai==='golden')o.life=55;
+  if(!W.attract&&GRAZERS.includes(kind)&&RUN&&!RUN.daily&&ecoF(kind)<.7)o.accMul*=1.12;if(K.alpha)o._alpha=K.alpha;if(kind==='brood')o.team='brood'+o.id;if(K.ai==='golden')o.life=55;
   layout(o);o.hp=o.mhp;o.a=rand(0,TAU);
   return o;
 }
@@ -1942,7 +2527,7 @@ function tryDash(o){
   if(o.kind==='player'){sfx('dash');if(o.st.cb.ram)o.ramT=W.t+1;if(o.st.cb.storm)pulse(o,{x:o.x,y:o.y})}
 }
 function regenP(P,dt){
-  let r=0;if(P.mut.regen)r+=1.2;if(P.mut.chloro&&Math.hypot(P.vx,P.vy)<45)r+=3;
+  let r=trt('vital');if(P.mut.regen)r+=1.2;if(P.mut.chloro&&Math.hypot(P.vx,P.vy)<45)r+=3;
   if(r)P.hp=Math.min(P.mhp,P.hp+r*dt);
 }
 function move(o,dt){
@@ -1950,6 +2535,7 @@ function move(o,dt){
   if(o.thr>0){
     const d=angDiff(o.a,o.want),tr=st.turn*dt*(o.turnMul||1);o.a+=clamp(d,-tr,tr);
     const al=Math.max(.25,Math.cos(d));let acc=st.acc*o.thr*al*o.accMul*Math.sqrt(o.s);
+    if(RUN&&RUN.sm&&o!==W.player&&smn('slow'))acc*=Math.pow(.88,smn('slow'));
     if(o.liftT>W.t)acc*=o.mut&&o.mut.gale?1.9:1.6;
     o.vx+=Math.cos(o.a)*acc*dt;o.vy+=Math.sin(o.a)*acc*dt;
   }
@@ -1959,7 +2545,7 @@ function move(o,dt){
   if(o.held>0){o.held-=dt;const h=Math.exp(-9*dt);o.vx*=h;o.vy*=h}
   if(W.Z.current){const f=flow(o.x,o.y),k=2/Math.sqrt(o.s)/(1+.6*(o.st.fins||0));o.vx+=f.x*dt*k;o.vy+=f.y*dt*k}
   o.x+=o.vx*dt;o.y+=o.vy*dt;
-  if(W.obs&&W.obs.length){const ca=Math.cos(o.a),sa=Math.sin(o.a);for(const b of W.obs){if(Math.hypot(o.x-b.x,o.y-b.y)>b.r+o.br0*o.s)continue;
+  if(W.obs&&W.obs.length&&!(o===W.player&&smn('ghost'))){const ca=Math.cos(o.a),sa=Math.sin(o.a);for(const b of W.obs){if(Math.hypot(o.x-b.x,o.y-b.y)>b.r+o.br0*o.s)continue;
     const mn=b.r+R*o.s*.9;for(let it=0;it<3;it++){let bd=mn,nx=0,ny=0;
       for(const p of o.cl){const dx=o.x+(p.x*ca-p.y*sa)*o.s-b.x,dy=o.y+(p.x*sa+p.y*ca)*o.s-b.y,dd=Math.hypot(dx,dy);if(dd<bd){bd=dd;nx=dx;ny=dy}}
       if(bd>=mn)break;if(bd<.01){nx=1;ny=0}else{nx/=bd;ny/=bd}
@@ -1995,11 +2581,13 @@ function think(o,dt){
   let d=1e9,dx=0,dy=0;
   if(P){dx=P.x-o.x;dy=P.y-o.y;d=Math.hypot(dx,dy)}
   const pm=P?massOf(P):0,mm=massOf(o);
-  const camo=P&&P.mut.camo?.65:1;
+  const camo=(P&&P.mut.camo?.65:1)*(P&&echo('quiet')?.85:1);
   const scared=P&&d<240+o.br*o.s&&P.st.armed&&pm>mm*.55;
   o.aiT-=dt;if(o.mark&&thinkMark(o,dt,P))return;
   switch(o.ai){
     case 'herd':case 'raid':case 'prowl':case 'guard':thinkGoal(o,dt,P,d);break;
+    case 'home':thinkHome(o,dt);break;
+    case 'kin':thinkKin(o,dt,P,d);break;
     case 'alt':ALT[o.alt].th(o,dt,P,d);break;
     case 'rival':thinkRival(o,dt,P);break;
     case 'graze':{
@@ -2231,8 +2819,8 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
   if(B.link){if(B.link.dead)return;if(!quiet)B.flash=1;else dmg*=.6;B=B.link}
   if(B.alt&&ALT[B.alt].arm){const m=ALT[B.alt].arm(B);dmg*=m;if(m<.4)blocked=1}
   const byMe=src===W.player&&src;
-  if(B===W.player){if(B.mut.thick)dmg*=.85;if(tier(4))dmg*=1.15;if(twist('glass'))dmg*=1.4}
-  else if(byMe){if(byMe.st.cb.echo)dmg*=1.15;if(twist('glass'))dmg*=1.4}
+  if(B===W.player){if(B.mut.thick)dmg*=.85;if(tier(4))dmg*=1.15;if(twist('glass'))dmg*=1.4;dmg*=1-trt('scaly')/100;if(dmg>0)W.hurtN=(W.hurtN||0)+1;if(blocked&&!quiet){csAdd('blk');if(B.ff&&B.sp==='bulwark')B.hp=Math.min(B.mhp,B.hp+3)}}
+  else if(byMe){dmg*=outMul(quiet);if(quiet)B.pzT=W.t;if(byMe.st.cb.echo)dmg*=1.15;if(twist('glass'))dmg*=1.4}
   B.hp-=dmg;B.lastHit=src;
   if(dmg>=6&&B.st.inks&&B.ai!=='golden')inkBurst(B);
   if(quiet)return;
@@ -2245,6 +2833,7 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
 function die(o){
   const P=W.player;
   if(o===P){
+    if(hydra(P))return;
     if(P.mut.mitosis&&!P.mitoUsed){P.mitoUsed=true;P.hp=P.mhp*.5;delete P.mut.mitosis;banner(T('Mitosis!'),T('You split and survive.'),1.6);ach('mitosis');
       W.rings.push({x:P.x,y:P.y,r:160,life:.8,ml:.8,c:'#5ef2c2'});
       for(const b of W.orgs)if(b!==P){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy)||1;if(d<260){b.vx+=dx/d*400;b.vy+=dy/d*400}}
@@ -2257,19 +2846,19 @@ function die(o){
   const src=o.lastHit,byP=src===P||(src&&src.owner===P)||o===W.boss;
   if(byP&&P&&!o.noDna){
     const g=Math.round((2+o.cells.length*2)*o.s*W.dnaMul*(P.mut.hoard?1.35:1)*(o.kind==='boss'?8:o.ai==='golden'?7:o.kind==='rival'||o.mark?3:o.elite?2.5:1));
-    RUN.dna+=g;RUN.kills++;ach('first_kill');beastKill(o.boss||o.kind);
+    RUN.dna+=g;RUN.kills++;ach('first_kill');beastKill(o.boss||o.kind);arcKill(o);
     if(o.elite){RUN.elites=(RUN.elites||0)+1;ach('elite');if(!o.noDrop)dropPart(o,1)}
     if(o.kind==='rival'){ach('rival');dropPart(o,2,o.x-26,o.y);dropPart(o,1,o.x+26,o.y);banner(T('Your ancestor rests'),T('It leaves two of its parts to you.'),2)}
     if(o.ai==='golden')ach('golden');if(RUN.kills>=100)ach('kills100');W.texts.push({x:o.x,y:o.y-20,s:'+'+g+' DNA',c:'#ff8fd0',life:1.2});sfx('kill');
   }
   if(o===W.boss){W.bossDead=true;const bt=o.boss;banner(T('{0} falls',T(BOSSN[bt])),'',2.4);ach(bt);if(ALT[bt])ach('altboss');if(BEASTS.boss.every(k=>save.seen[k]&&save.seen[k][1]))ach('boss18');
     for(const b of W.orgs)if(b.summoned&&!b.dead)b.hp=0;
-    W.after={t:2.6,fn:()=>{if(W.zi===ZONES.length-1)endRun(true);else if(!W.done){W.done=true;zoneDone()}}}}
+    W.after={t:2.6,fn:()=>{if(W.zi===NZ-1){RUN.clr=W.zi;finale()}else if(!W.done){W.done=true;zoneDone()}}}}
 }
 function burst(o,n){if(!inView(o.x,o.y,o.br*o.s+80))return;for(const c of o.wc)for(let i=0;i<(n/o.wc.length+2)*G.particles;i++)W.fx.push({x:c.x,y:c.y,vx:rand(-200,200),vy:rand(-200,200),life:rand(.4,.9),ml:.9,r:rand(2,5),c:o.col})}
 function feed(o,t,v,x,y){
   const M=o.mut;
-  W.biomass+=v*(M.digest?1.3:1);
+  W.biomass+=v*(M.digest?1.3:1)*(1+trt('hungry')/100);
   RUN.dna+=v*W.dnaMul*(M.hoard?1.35:1);
   o.hp=Math.min(o.mhp,o.hp+1.5*v*(tier(6)?.5:1));
   for(let i=0;i<4;i++)W.fx.push({x,y,vx:rand(-60,60),vy:rand(-60,60),life:.35,ml:.35,r:rand(1.5,3),c:t==='plant'?'#b9ff8a':'#ff9a9a'});
@@ -2299,15 +2888,15 @@ function organs(dt){
       const w=o.wp[i];if(p.tm===undefined)p.tm=rand(0,1.5);p.tm-=dt;
       if(t==='poison'){if(p.tm<=0&&Math.hypot(o.vx,o.vy)>35){p.tm=.28;const big=o.mut.toxin?1.6:1;
           W.clouds.push({x:w.tx,y:w.ty,r:R*o.s*1.2*big*pk(p),life:2.6,ml:2.6,owner:o,dps:(o.kind==='player'?11:8)*dmgMul(o,'poison')*pw(p)})}}
-      else if(t==='electro'){if(o.boss==='colony')continue;if(p.tm<=0){p.tm=(o.mut.capac?1.2:2.4)*(o===P&&o.sp==='spark'?.7:1);if(o===P||nearP)pulse(o,w,p)}}
+      else if(t==='electro'){if(o.boss==='colony')continue;if(p.tm<=0){p.tm=(o.mut.capac?1.2:2.4)*(o===P&&o.sp==='spark'?(o.ff?.58:.7):1);if(o===P||nearP)pulse(o,w,p)}}
       else if(t==='spitter'){if(o!==P&&!nearP){p.tm=Math.max(p.tm,.3);continue}if(p.tm<=0){const tg=aim(o,w);if(tg){p.tm=o.kind==='boss'?.8:o===P?1.1*Math.pow(o.st.spit||1,.55):1.1;fire(o,w,tg,p)}else p.tm=.2}}
     }}
 }
 function pulse(o,w,p){
-  const rad=90*o.s*(p?pk(p):1.3),dm=12*dmgMul(o,'electro')*(p?pw(p):1);
+  const rad=90*(o.ff&&o.sp==='spark'?1.35:1)*o.s*(p?pk(p):1.3),dm=12*dmgMul(o,'electro')*(p?pw(p):1);
   W.rings.push({x:w.x,y:w.y,r:rad,life:.35,ml:.35,c:'#7fe9ff'});
   for(const b of W.orgs){if(b===o||b.dead||friendly(o,b))continue;
-    if(Math.hypot(b.x-w.x,b.y-w.y)<rad+b.br0*b.s*.7)hurt(b,dm,o,b.x,b.y,false)}
+    if(Math.hypot(b.x-w.x,b.y-w.y)<rad+b.br0*b.s*.7){if(o===W.player)b.zapT=W.t;hurt(b,dm,o,b.x,b.y,false)}}
   const P=W.player;if(P&&(o===P||Math.hypot(P.x-o.x,P.y-o.y)<500))sfx('zap');
 }
 function aim(o,w){
@@ -2328,7 +2917,7 @@ function updProj(dt){
   for(const p of W.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(W.obs.length&&inObs(p.x,p.y,0)){p.life=0;continue}
     for(const b of W.orgs){if(b===p.owner||b.dead||friendly(p.owner,b))continue;
       if(Math.hypot(b.x-p.x,b.y-p.y)>b.br*b.s+10)continue;
-      for(const c of b.wc){if((c.x-p.x)**2+(c.y-p.y)**2<(R*b.s+p.r)**2){const bl=shielded(b,p.x,p.y);hurt(b,p.dmg*[1,.25,.15,.08][bl],p.owner,p.x,p.y,bl);if(p.tox&&!bl)envenom(b,p.owner,p.tox,4);p.life=0;break}}
+      for(const c of b.wc){if((c.x-p.x)**2+(c.y-p.y)**2<(R*b.s+p.r)**2){if(b===W.player&&smn('mirror')&&!p.mir){p.mir=1;p.owner=b;p.vx*=-1.1;p.vy*=-1.1;p.life=1.6;sfx('block');break}const bl=shielded(b,p.x,p.y);hurt(b,p.dmg*[1,.25,.15,.08][bl],p.owner,p.x,p.y,bl);if(p.tox&&!bl)envenom(b,p.owner,p.tox,4);p.life=0;break}}
       if(p.life<=0)break}}
   W.proj=W.proj.filter(p=>p.life>0);
 }
@@ -2384,7 +2973,7 @@ function updMate(dt){
 }
 // ---------- elites ----------
 const MOVERS=['flagellum','cilia','fin','jet','legs','wings','airsac','tailfan'];
-function eliteChance(){return .06*(tier(3)?2:1)*(twist('alpha')?3:1)}
+function eliteChance(){return .06*(echo('tyrant')?1.5:1)*(tier(3)?2:1)*(twist('alpha')?3:1)}
 function makeElite(o){
   o.elite=1;o.s*=1.28;o.hpMul*=2;o.dmg*=1.15;
   attach(o,pick(['spike','shell',W.land||W.sky?'spines':'eye']),pick([0,30,330,90,270]));
@@ -2438,7 +3027,7 @@ function thinkRival(o,dt,P){
 }
 // ---------- side rooms ----------
 function sideZone(type){
-  let zi=Math.min(RUN.zi+1,ZONES.length-1);const r=realmOf(zi);while(ZONES[zi].boss&&zi>REALM_START[r])zi--;while(ZONES[zi].boss)zi++;
+  let zi=Math.min(RUN.zi+1,NZ-1);const r=realmOf(zi);while(ZONES[zi].boss&&zi>REALM_START[r])zi--;while(ZONES[zi].boss)zi++;
   const b=ZONES[zi],S=SIDES.find(s=>s.id===type),A={nest:950,escape:2000,duel:800}[type];
   const ob=type==='escape'?34:type==='nest'?8:4,sky=r==='sky',land=r==='land';
   return Object.assign({},b,{n:S.n,sub:S.d,side:type,goal:0,boss:undefined,arena:A,dark:Math.min(b.dark,.3),fogc:undefined,plants:type==='escape'?60:35,en:{},haz:null,wind:0,storm:0,current:0,carrion:0,coral:!sky&&!land?ob:0,rocks:land?ob:0,trees:0,isles:sky?ob:0,mus:sky?'skyboss':'boss',src:b.en});
@@ -2486,7 +3075,7 @@ function updSide(dt){
 function envenom(B,A,v,t){if(!B.venom||B.venom.t<1||B.venom.dps<v)B.venom={t,dps:v,src:A};else B.venom.t=t}
 function updMore(dt){
   const P=W.player;
-  updDrops(dt);if(W.side)updSide(dt);updGoal(dt);updWebs(dt);
+  updDrops(dt);if(W.side)updSide(dt);updGoal(dt);updWebs(dt);updArc(dt);
   if(W.rivT>0&&!W.done){W.rivT-=dt;if(W.rivT<=0)spawnRival()}
   if(P.st.cb.shockink)for(const k of W.inks){if(!k.mine)continue;k.zt=(k.zt||0)-dt;if(k.zt>0)continue;k.zt=.5;let hit=0;
     for(const b of W.orgs)if(b!==P&&!b.dead&&Math.hypot(b.x-k.x,b.y-k.y)<k.r*1.3+b.br0*b.s*.6){hurt(b,7*dmgMul(P,'electro'),P,b.x,b.y,false);hit=1}
@@ -2508,7 +3097,7 @@ function drawExtras(c,tm){
     for(const e of W.eggs){if(e.got)continue;const y=e.y+Math.sin(e.ph*2.4)*2;c.save();c.translate(e.x,y);c.rotate(Math.sin(e.ph*1.7)*.12);
       c.fillStyle='rgba(255,220,140,.25)';c.beginPath();circ(c,0,0,24);c.fill();c.fillStyle='#f7e6c4';c.strokeStyle='#8a6a3a';c.lineWidth=2;c.beginPath();c.ellipse(0,0,12,16,0,0,TAU);c.fill();c.stroke();
       c.fillStyle='#d99a5b';c.beginPath();circ(c,-4,-5,2.2);circ(c,4,1,2.6);circ(c,-2,7,1.8);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-4,-9,3,2,-.5,0,TAU);c.fill();c.restore()}}
-  drawGoal(c,tm);drawBossFx(c,tm);
+  drawGoal(c,tm);drawBossFx(c,tm);drawArc(c,tm);
   c.textAlign='center';
   for(const o of W.orgs){if(o.dead||!(o.elite||o.kind==='rival')||!inView(o.x,o.y,o.br*o.s))continue;const r=o.br*o.s*1.02,col=o.elite?'255,209,102':'201,184,255';
     if(W.dark>.4&&W.player&&Math.hypot(o.x-W.player.x,o.y-W.player.y)>W.player.st.vision)continue;
@@ -2520,7 +3109,7 @@ function drawExtras(c,tm){
   if(state!=='play'&&state!=='pause')return;
   if(S&&S.type==='escape')arrowTo(c,S.exit.x,S.exit.y,'#ffe08a','#5a4300',tm);
   if(S&&S.type==='nest'){let b=null,bd=1e9;for(const e of W.eggs){const q=Math.hypot(e.x-W.player.x,e.y-W.player.y);if(!e.got&&q<bd){bd=q;b=e}}if(b)arrowTo(c,b.x,b.y,'#ffe08a','#5a4300',tm)}
-  goalArrows(c,tm);
+  goalArrows(c,tm);arcArrows(c,tm);
   for(const d of W.drops)arrowTo(c,d.x,d.y,'#ffd166','#5a4300',tm,.7);
 }
 function arrowTo(c,x,y,col,edge,tm,k0){
@@ -2536,7 +3125,7 @@ const bossRing=(x,y,r,l,c)=>W.rings.push({x,y,r,life:l,ml:l,c});
 function hitP(b,dm,kx,ky){const P=W.player;if(!P||P.dead||W.done||W.bossDead)return;hurt(P,dm*b.dmg,b,P.x,P.y,false);if(kx||ky){P.vx+=kx||0;P.vy+=ky||0}}
 const inP=()=>{const P=W.player;return P&&!P.dead?P:null};
 const pSpeed=P=>P.st.acc/3;
-function limb(b,o){const a=makeOrg(Object.assign({team:'boss',ai:'none',arm:1,summoned:true,noDna:1,fixedHp:true,dmg:b.dmg,land:b.land,sky:b.sky},o));layout(a);a.mhp=a.hp=Math.round(o.hp0*(tier(1)?1.2:1));a.x=b.x;a.y=b.y;xform(a);W.orgs.push(a);return a}
+function limb(b,o){const a=makeOrg(Object.assign({team:'boss',ai:'none',arm:1,summoned:true,noDna:1,fixedHp:true,dmg:b.dmg,land:b.land,sky:b.sky},o));layout(a);a.mhp=a.hp=Math.round(o.hp0*(tier(1)?1.2:1)*(W.bk||1));a.x=b.x;a.y=b.y;xform(a);W.orgs.push(a);return a}
 function orbitP(o,P,r,thr,w,dt){o.orbit=(o.orbit===undefined?Math.atan2(o.y-P.y,o.x-P.x):o.orbit)+dt*w;steer(o,P.x+Math.cos(o.orbit)*r,P.y+Math.sin(o.orbit)*r,thr)}
 const ALT={
   // splits in two and then three bodies that share one life; only one of them attacks at a time
@@ -2838,6 +3427,103 @@ function goalHud(L){ // bar fill and text
   if(L.type==='night')return [L.t/L.T,T('Dawn in {0} s',Math.ceil(Math.max(0,L.T-L.t)))];
   return [L.got/L.need,L.carry?T('Bring the egg home ({0} / {1})',L.got,L.need):T('Eggs {0} / {1}',L.got,L.need)];
 }
+// ---------- the larger arc inside a stage ----------
+const campOn=()=>!!RUN&&!RUN.daily&&CAMP[RUN.sp]&&(save.camp[RUN.sp]||0)<4;
+function campNow(){const i=save.camp[RUN.sp]||0;return CAMP[RUN.sp].c[i]}
+function campCheck(){
+  if(!campOn())return;const c=campNow();let v=0;try{v=c.v()}catch(e){}if(v<c.n)return;
+  const i=save.camp[RUN.sp]=(save.camp[RUN.sp]||0)+1;if(i===1)save.ad+=8;if(i===3)save.ad+=15;persist();
+  toast(T('{0}: chapter {1} complete',T(specOf(RUN.sp).n),i),i===1?T('+{0} AD',8):i===3?T('+{0} AD',15):i===2?T('New starting part: {0}',T(PARTS[CEXTRA[RUN.sp]].n)):T('Final form: {0}',T(FINAL[RUN.sp].n)));sfx('evolve');
+  if(i===4){ach('final1');if(SPECIES.every(s=>save.camp[s.id]>=4))ach('final5')}
+}
+const csAdd=(k,n)=>{if(!RUN)return;if(!RUN.cs)RUN.cs={};RUN.cs[k]=(RUN.cs[k]||0)+(n||1)};
+// how much more damage you deal, and how much of a hit reaches you
+function outMul(q){let m=(1+trt('sharp')/100)*(RUN.org.ff&&FINAL[RUN.sp].dmg||1)*(1+.2*smn('over'))*(1+.5*smn('raw'));if(echo('crown'))m*=1.05;if(q)m*=1+trt('toxic')/100;else if(smn('twice')&&Math.random()<.25*smn('twice'))m*=2;return m}
+// ---------- setting up a stage ----------
+function setupArc(gt){
+  const Z=W.Z;W.wildN=0;W.shell=null;if(RUN.daily)return;
+  if(W.shift&&W.zi<NZ&&!Z.boss)W.shiftT=3.4;
+  if(Z.boss||Z.side)return;
+  const li=nextLore(W.realm);if(li>=0&&W.zi<NZ&&RUN.shellAt!==W.zi-1&&Math.random()<.5){let p=farPoint(520);RUN.shellAt=W.zi;W.shell={x:p.x,y:p.y,i:li,ph:rand(0,9)}}
+  if(!gt&&W.zi>=2&&Math.random()<.4)spawnWild();
+}
+// takes an old body along and fits it to this place and your size
+function adaptOrg(o,lo,hi,wmax){
+  const mv=W.sky?'wings':W.land?'legs':'flagellum',bad=W.sky?['flagellum','cilia','fin','jet','legs']:W.land?['flagellum','cilia','fin','jet']:['legs','wings','airsac','tailfan'];
+  const n=clamp(o.cells.length,lo,hi);while(o.cells.length<n)o.cells.push({q:0,r:0});o.cells.length=n;
+  o.parts.forEach(p=>{if(bad.includes(p.type))p.type=mv;delete p.l});let wp=0;o.parts=o.parts.filter(p=>{if(!WPN[p.type]&&!['spitter','electro','poison'].includes(p.type))return true;return ++wp<=wmax});
+  while(o.parts.length>2*n+3)o.parts.splice(Math.floor(Math.random()*o.parts.length),1);if(!o.parts.some(p=>p.type===mv))o.parts.push({type:mv,u:.5});o.land=W.land;o.sky=W.sky;layout(o);
+}
+const wildPool=()=>save.wild.concat(save.pool.filter(e=>!e.ch));
+function spawnWild(){
+  const L=wildPool();if(!L.length)return;const e=pick(L),n0=W.player.cells.length,kin=e.sp===RUN.sp,herb=e.d==='herb',N=randi(2,3),p=farPoint(700);
+  for(let i=0;i<N;i++){let o;try{o=poolOrg(e)}catch(x){return}
+    o.kind='wild';o.wn=e.n;o.kin=kin;adaptOrg(o,Math.max(1,Math.ceil(n0*.4)),Math.max(2,Math.ceil(n0*.8)),herb?1:3);
+    o.ai=kin?'kin':herb?'graze':'hunt';o.team=kin?'kin':'wild';if(!kin&&!herb&&!o.parts.some(q=>PARTS[q.type].eat&&PARTS[q.type].eat.meat))o.parts.push({type:'jaw',u:0});layout(o);
+    o.mhp=o.hp=Math.round((20+12*(o.cells.length-1))*W.Z.hp*.85);o.dmg=W.Z.dm*.8;o.accMul=clamp(.72*W.player.st.acc/Math.max(1,o.st.acc),.2,1.5);o.summoned=true;
+    o.x=p.x+rand(-90,90);o.y=p.y+rand(-90,90);xform(o);W.orgs.push(o);W.wildN++}
+  if(kin)W.player.team='kin';W.wild=[e.n,kin];
+}
+// relatives keep you company and bite what bites you
+function thinkKin(o,dt,P,d){
+  if(!P){wander(o,dt,.4);return}
+  let t=null;if(P.lastHit&&!P.lastHit.dead&&P.lastHit.x!==undefined&&Math.hypot(P.lastHit.x-P.x,P.lastHit.y-P.y)<420)t=P.lastHit;
+  if(!t&&o.st.armed)t=nearest(o,b=>PRED.includes(b.kind)&&!b.dead&&massOf(b)<massOf(o)*2.2&&Math.hypot(b.x-P.x,b.y-P.y)<330,260);
+  if(d<620&&!o.met){o.met=1;if(!W.kinMet){W.kinMet=1;toast(T('Relatives'),T('{0}’s family travels with you.',o.wn))}}
+  if(t&&d<520)steer(o,t.x,t.y,1);else if(d>170&&d<900)steer(o,P.x+Math.cos(o.id)*120,P.y+Math.sin(o.id)*120,d>380?1:.7);else wander(o,dt,.4);
+}
+// ---------- every frame ----------
+function updArc(dt){
+  const P=W.player;RUN.tm=(RUN.tm||0)+dt;
+  if(W.shiftT>0){W.shiftT-=dt;if(W.shiftT<=0)toast(T('The world remembers'),T('{0} has become rare. {1} is taking its place.',T(BEAST[W.shift[0]][0]),T(BEAST[W.shift[1]][0])))}
+  if((W.campT=(W.campT||0)-dt)<=0){W.campT=1;campCheck()}
+  const s=W.shell;if(s&&!s.got){s.ph+=dt;if(Math.hypot(s.x-P.x,s.y-P.y)<P.br0*P.s*.7+26){s.got=1;openLore(W.realm,s.i);return}}
+  if(!RUN.sm)return;
+  const pu=smn('pull');if(pu){const r=160+130*pu;foodNear(P.x,P.y,r,f=>{if(!P.st.eat[f.t])return;const dx=P.x-f.x,dy=P.y-f.y,q=Math.hypot(dx,dy)||1;if(q<r){f.x+=dx/q*150*dt;f.y+=dy/q*150*dt}})}
+  const h=smn('halo');if(h&&(P.haloT=(P.haloT||4)-dt)<=0){P.haloT=4/h;const r=P.br0*P.s+130;W.rings.push({x:P.x,y:P.y,r,life:.5,ml:.5,c:'#ffe9a8'});for(const b of W.orgs)if(b!==P&&!b.dead&&!friendly(P,b)&&Math.hypot(b.x-P.x,b.y-P.y)<r+b.br0*b.s*.6)hurt(b,9*dmgMul(P,'halo'),P,b.x,b.y,false)}
+}
+// ---------- kills ----------
+function arcKill(o,byBoss){
+  const P=W.player,psn=o.venom&&o.venom.src===P||o.pzT>W.t-2;
+  if(psn)csAdd(o===W.boss?'psnB':'psn');if(o.zapT>W.t-1.5)csAdd('zap');if(o===W.boss&&W.zi===19&&P.hp>P.mhp*.5)csAdd('hp19');
+  ecoKill(o.kind);
+  if(RUN.org.ff){if(RUN.sp==='needle')P.dashT=0;
+    if(RUN.sp==='medusa'&&o.venom&&o.venom.src===P){W.rings.push({x:o.x,y:o.y,r:170,life:.45,ml:.45,c:'#ff9df0'});for(const b of W.orgs)if(b!==P&&b!==o&&!b.dead&&!friendly(P,b)&&Math.hypot(b.x-o.x,b.y-o.y)<170+b.br0*b.s)envenom(b,P,o.venom.dps*.8,6)}}
+  const bl=smn('blood');if(bl)P.hp=Math.min(P.mhp,P.hp+P.mhp*.04*bl);
+  const bu=smn('burst');if(bu){W.rings.push({x:o.x,y:o.y,r:140,life:.4,ml:.4,c:'#ff9a5a'});for(const b of W.orgs)if(b!==P&&b!==o&&!b.dead&&!friendly(P,b)&&Math.hypot(b.x-o.x,b.y-o.y)<140+b.br0*b.s*.7)hurt(b,8*bu*dmgMul(P,'burst')*.7,null,b.x,b.y,false),b.lastHit=P}
+}
+function arcStageDone(){
+  if(!RUN||W.side)return;const b=W.Z.boss;if(!b){if(W.t<60)RUN.cs=Object.assign({},RUN.cs,{fast:1});if(!W.hurtN)RUN.cs=Object.assign({},RUN.cs,{clean:1})}
+  if(W.gl&&W.gl.won&&(W.gl.type==='defend'||W.gl.type==='herd'))csAdd('gd');RUN.clr=RUN.zi;campCheck();
+}
+// one last body: gives up cells instead of dying
+function hydra(P){if(!smn('hydra')||P.cells.length<6)return false;P.cells.length-=5;layout(P);P.hp=P.mhp*.5;banner(T('Many lives'),T('You shed five cells and fight on.'),1.6);W.rings.push({x:P.x,y:P.y,r:180,life:.8,ml:.8,c:'#ff9dd0'});sfx('evolve');
+  for(const b of W.orgs)if(b!==P){const dx=b.x-P.x,dy=b.y-P.y,d=Math.hypot(dx,dy)||1;if(d<260){b.vx+=dx/d*400;b.vy+=dy/d*400}}return true}
+// ---------- drawing ----------
+function drawShell(c,x,y,ph,k){c.save();c.translate(x,y+Math.sin(ph*2)*4);const g=c.createRadialGradient(0,0,0,0,0,62);g.addColorStop(0,'rgba(160,235,255,.75)');g.addColorStop(.5,'rgba(120,190,255,.25)');g.addColorStop(1,'rgba(120,190,255,0)');c.fillStyle=g;c.beginPath();circ(c,0,0,62);c.fill();
+  c.scale(k||1,k||1);c.rotate(Math.sin(ph*1.1)*.18-.4);c.fillStyle='#fff3e0';c.strokeStyle='#7a5a8a';c.lineWidth=2;c.beginPath();c.moveTo(24,4);c.bezierCurveTo(24,-20,-4,-26,-16,-12);c.bezierCurveTo(-26,2,-16,20,2,18);c.bezierCurveTo(12,17,20,14,24,4);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#b98fc4';c.lineWidth=2.4;c.beginPath();for(let i=0;i<=34;i++){const a=i*.34,q=14.5*(1-i/36);const X=-3+Math.cos(a)*q,Y=-2+Math.sin(a)*q;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke();c.restore()}
+function drawArc(c,tm){
+  const s=W.shell;if(s&&!s.got&&inView(s.x,s.y,70))drawShell(c,s.x,s.y,s.ph);
+  if(W.wildN){c.textAlign='center';for(const o of W.orgs){if(o.kind!=='wild'||o.dead||!inView(o.x,o.y,o.br*o.s))continue;if(W.dark>.4&&W.player&&Math.hypot(o.x-W.player.x,o.y-W.player.y)>W.player.st.vision)continue;
+    const col=o.kin?'150,255,190':'255,190,150',r=o.br0*o.s+20;c.font='600 '+(11.5/cam.z*.9).toFixed(1)+'px Fredoka,system-ui';c.fillStyle='#000a';c.fillText(o.wn,o.x+1,o.y-r+1);c.fillStyle='rgb('+col+')';c.fillText(o.wn,o.x,o.y-r)}}
+  const P=W.player;if(P&&P.ff&&!P.dead&&state!=='home'){const col=FINAL[RUN.sp].col;for(let i=0;i<5;i++){const a=tm*1.1+i*TAU/5,r=P.br0*P.s+16+4*Math.sin(tm*2+i*2);c.globalAlpha=.75;c.fillStyle=col;c.beginPath();circ(c,P.x+Math.cos(a)*r,P.y+Math.sin(a)*r,3.4);c.fill();c.globalAlpha=.22;c.beginPath();circ(c,P.x+Math.cos(a)*r,P.y+Math.sin(a)*r,9);c.fill()}c.globalAlpha=1}
+  if(state==='home')drawHome(c,tm);
+}
+function arcArrows(c,tm){const s=W.shell;if(s&&!s.got)arrowTo(c,s.x,s.y,'#a8e6ff','#1b3a5a',tm,.75)}
+// ---------- the home tide pool as a small living world ----------
+const HOMEZ={n:'Home tide pool',sub:'',goal:0,arena:300,plants:26,dark:0,cb:0,hp:1,dm:1,bg:['#2fb6bd','#0f6f86'],mus:'menu',en:{},ground:'sand'};
+function homeWorld(){
+  newWorld0(0,null,true,HOMEZ);W.home=1;W.obs=[];for(let i=0;i<15;i++){const a=i*TAU/15+.1*Math.sin(i*7);W.obs.push({x:Math.cos(a)*(292+8*Math.sin(i*3)),y:Math.sin(a)*(292+8*Math.sin(i*3)),r:25+9*Math.abs(Math.sin(i*2.7)),rot:i*1.3,sd:(i*.37)%1})}
+  const L=homeList();L.forEach((e,i)=>{let o;try{o=poolOrg(e)}catch(x){return}o.ai='home';o.team='home';o.he=e;o.s=(e.ch?26:clamp(24+Math.sqrt(e.c)*4.2,28,50))/o.br0;o.accMul=.9*110/Math.max(40,o.st.acc*Math.sqrt(o.s));const a=i*2.4,r=60+(i*47)%150;o.x=Math.cos(a)*r;o.y=Math.sin(a)*r;o.a=o.want=rand(0,TAU);o.mhp=o.hp=99999;xform(o);W.orgs.push(o)});
+}
+const homeList=()=>save.pool.concat(save.pool.some(e=>!e.ch)?[visitor()]:[]);
+function thinkHome(o,dt){const d=Math.hypot(o.x,o.y);o.hp=o.mhp;if(d>205)steer(o,0,0,.6);else wander(o,dt,HM.sel===o.he.id?.18:.42)}
+function drawHome(c,tm){
+  c.textAlign='center';for(const o of W.orgs){const e=o.he;if(!e)continue;const r=o.br0*o.s+7,on=HM.sel===e.id,pa=HM.pa===e.id;
+    if(on||pa){c.strokeStyle=on?'#ffffff':'#ff8fd0';c.lineWidth=3;c.setLineDash([9,7]);c.beginPath();c.arc(o.x,o.y,r,tm,tm+TAU);c.stroke();c.setLineDash([])}
+    c.font='600 '+(12.5/cam.z).toFixed(1)+'px Fredoka,system-ui';c.fillStyle='#0009';c.fillText(e.n,o.x+1,o.y-r-4);c.fillStyle=e.vis?'#ffe3a3':e.ch?'#b5ffe6':'#ffffff';c.fillText(e.n,o.x,o.y-r-5)}
+}
 
 // ---------- canvas & camera ----------
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -2851,7 +3537,7 @@ function updCam(dt){
   if(P&&!W.attract){
     const tz=base*clamp(115/(P.br*P.s+60),.55,1.25);
     cam.x=lerp(cam.x,P.x,1-Math.exp(-dt*6));cam.y=lerp(cam.y,P.y,1-Math.exp(-dt*6));cam.z=lerp(cam.z,tz,1-Math.exp(-dt*2));
-  }else{const t=W.t*.05;cam.x=Math.cos(t)*450;cam.y=Math.sin(t*1.3)*350;cam.z=base*.95}
+  }else if(W.home){cam.x=0;cam.z=Math.min(VW/610,VH*.46/590);cam.y=(.5-.3)*VH/cam.z}else{const t=W.t*.05;cam.x=Math.cos(t)*450;cam.y=Math.sin(t*1.3)*350;cam.z=base*.95}
 }
 
 // ---------- drawing ----------
@@ -3068,7 +3754,7 @@ function render(){
   if(W.mate&&P&&!P.dead){const m=W.mate,sx=(m.x-cam.x)*cam.z+VW/2,sy=(m.y-cam.y)*cam.z+VH/2;
     if(W.dark>0){c.fillStyle='rgba(255,143,208,.35)';c.beginPath();circ(c,sx,sy,m.br*m.s*cam.z*1.4);c.fill()}
     arrowTo(c,m.x,m.y,'#ff8fd0','#5a0d3a',tm)}
-  if(!W.attract)drawExtras(c,tm);
+  if(!W.attract||W.home)drawExtras(c,tm);
   // joystick
   if(input.joy&&state==='play'){const j=input.joy;let dx=j.x-j.x0,dy=j.y-j.y0;const d=Math.hypot(dx,dy);if(d>60){dx*=60/d;dy*=60/d}
     c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.beginPath();circ(c,j.x0,j.y0,60);c.stroke();
@@ -3909,13 +4595,13 @@ function obs3D(tm){
 }
 // ---------- new run screen: species and difficulty ----------
 let pickTier=0;
-function specOrg(s,mouth){const o=makeOrg({kind:'player',col:s.col,sp:s.id});o.body=specBody(s);o.parts=[{type:mouth||'jaw',u:0},{type:'flagellum',u:.5}].concat(s.parts.map(([type,u])=>({type,u})));return o}
+function specOrg(s,mouth,arc){const o=makeOrg({kind:'player',col:s.col,sp:s.id});o.body=specBody(s);o.parts=[{type:mouth||'jaw',u:0},{type:'flagellum',u:.5}].concat(s.parts.map(([type,u])=>({type,u})));if(arc){if((save.camp[s.id]||0)>=2)o.parts.push({type:CEXTRA[s.id],u:.3});if(ffOn(s.id)){o.ff=1;o.col=FINAL[s.id].col;while(o.cells.length<(FINAL[s.id].cells||1))o.cells.push({q:0,r:0})}}return o}
 function curSpec(){const s=specOf(save.spec);return specOpen(s)?s:SPECIES[0]}
 function renderSpecies(){
   const cur=curSpec();
   $('specList').innerHTML=SPECIES.map(s=>{const op=specOpen(s);return '<button class="spc'+(s===cur?' sel':'')+(op?'':' lock')+'" data-sp="'+s.id+'" aria-pressed="'+(s===cur)+'"><canvas width="152" height="152"></canvas><b>'+esc(op?T(s.n):'???')+'</b></button>'}).join('');
-  [...$('specList').children].forEach((b,i)=>{const s=SPECIES[i],o=specOrg(s);layout(o);const cn=b.firstChild;try{drawThumb(cn,o,.95);if(!specOpen(s))darken(cn)}catch(e){}});
-  $('specD').textContent=T(cur.d);
+  [...$('specList').children].forEach((b,i)=>{const s=SPECIES[i],o=specOrg(s,null,1);layout(o);const cn=b.firstChild;try{drawThumb(cn,o,.95);if(!specOpen(s))darken(cn)}catch(e){}});
+  $('specD').textContent=ffOn(cur.id)?T(FINAL[cur.id].n)+': '+T(FINAL[cur.id].d):T(cur.d);renderCampLine();renderYoung();
 }
 function darken(cn){const c=cn.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='#1f5a6e';c.fillRect(0,0,cn.width,cn.height);c.globalCompositeOperation='source-over'}
 $('specList').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const s=specOf(b.dataset.sp);
@@ -3993,7 +4679,7 @@ function renderBeasts(){
 }
 function renderBeastD(){const k=bsSel,s=k&&save.seen[k];let t=T('Meet a creature to add it here, and defeat it to learn how it fights.');
   if(k&&!s)t=T('You haven’t met this one yet.');else if(k&&!s[1])t=T('Defeat it to learn how it fights.');
-  else if(k)t=(BOSSN[k]?T(BTIP[k])+' '+T('{0} was defeated {1} times.',T(BOSSN[k]),s[1]):T(BEAST[k][1])+' '+(s[1]<BSTUDY?T('Defeat {0} more to study it fully.',BSTUDY-s[1]):T('Fully studied.')));
+  else if(k)t=(BOSSN[k]?T(BTIP[k])+' '+T('{0} was defeated {1} times.',T(BOSSN[k]),s[1]):T(BEAST[k][1])+' '+(s[1]<BSTUDY?T('Defeat {0} more to study it fully.',BSTUDY-s[1]):T('Fully studied.')))+(!BOSSN[k]&&(PRED.includes(k)||GRAZERS.includes(k))?' '+T('In the wild: {0}.',T(ecoWord(k))):'');
   $('bsD').textContent=t}
 $('bsTabs').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){bsTab=b.dataset.bt;bsSel=null;renderBeasts()}});
 $('bsList').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bsSel=b.dataset.b;[...$('bsList').children].forEach(x=>x.classList.toggle('sel',x===b));renderBeastD()});
@@ -4002,19 +4688,20 @@ $('bBeast').onclick=()=>{bsSel=null;renderBeasts();show('beasts');$('beasts').sc
 let mapSel=null;
 const XLEAD={seacave:'stalker',jellybloom:'jelly',wreck:'eel',maelstrom:'hunter',mushcave:'beetle',geysers:'crab',boneyard:'packer',plains:'raptor',hollow:'bat',feathers:'puff',plume:'harrier',tornado:'zephyr'};
 function leadOf(zi,b){if(isBoss(zi))return placeOf(zi,b).boss;if(XLEAD[b])return XLEAD[b];const Z=placeOf(zi,b),k=Object.keys(Z.en);return ['grazer','hunter','eel','jelly','zapper','jelly','','stalker','leech','','hopper','frog','raptor','','scorp','beetle','','packer','raptor','','puff','darter','zephyr','','skyray','zephyr','','harrier','bat',''][b]||k[k.length-1]}
-const mapLi=()=>RUN.zi+1-REALM_START[nextRealm()];
-function reachable(){const li=mapLi(),M=RUN.map;if(li===0)return [0];const p=M.path[li-1],r=M.rows[li-1][p===undefined?0:p]||M.rows[li-1][0];return r.e}
+const mapLi=()=>RUN.zi+1-mapB0(RUN.map);
+function reachable(){const li=mapLi(),M=RUN.map;if(li===0)return M.rows[0].map((_,i)=>i);const p=M.path[li-1],r=M.rows[li-1][p===undefined?0:p]||M.rows[li-1][0];return r.e}
 function openCurrent(){openMap()}
 function openMap(){
-  const nr=nextRealm();if(!RUN.map||RUN.map.r!==nr)RUN.map=genMap(nr);
+  const sd=storyDue();if(sd){startStory(sd);return}
+  if(!mapFits(RUN.map))RUN.map=RUN.zi+1>=NZ?genRift(RUN.zi+1):genMap(nextRealm());
   const li=mapLi(),R=reachable();mapSel=[li,R[Math.floor((R.length-1)/2)]];
   saveRun('current');renderMap();show('current');
   const el=document.querySelector('#map .nd.go');if(el){const c=$('current');c.scrollTop=Math.max(0,el.closest('.mr').offsetTop-c.clientHeight*.32)}
 }
 function renderMap(){
-  const M=RUN.map,li=mapLi(),b0=REALM_START[M.r],R=reachable(),rev=M.r==='sky',H=92,n=M.rows.length,Y=i=>(rev?n-1-i:i)*H+H*.42,X=(i,j)=>(j+.5)/M.rows[i].length*100;
-  $('curH').textContent=T(M.r==='sky'?'Map of the sky':M.r==='land'?'Map of the land':'Map of the sea');
-  $('curSub').textContent=T(R.length>1?'Choose where to go next. Each path leads to different places.':'There is only one way from here.');
+  const M=RUN.map,li=mapLi(),b0=mapB0(M),R=reachable(),rev=M.r==='sky',H=92,n=M.rows.length,Y=i=>(rev?n-1-i:i)*H+H*.42,X=(i,j)=>(j+.5)/M.rows[i].length*100;
+  $('curH').textContent=T(M.rift?'Map of the rift':M.r==='sky'?'Map of the sky':M.r==='land'?'Map of the land':'Map of the sea');
+  $('curSub').textContent=T(R.length>1?'Choose where to go next. Each path leads to different places.':'There is only one way from here.')+(M.rift?' '+T('The rift grows stranger: {0}',(RUN.rf||[]).map(id=>T(RIFT.find(r=>r.id===id).d)).join(' ')):'');
   let L='';
   for(let i=0;i<n-1;i++)M.rows[i].forEach((x,a)=>{for(const b of x.e){const done=i+1<li&&M.path[i]===a&&M.path[i+1]===b,cur=i===li-1&&(M.path[i]===undefined?0:M.path[i])===a,past=i<li-1||(i===li-1&&!cur);
     const y1=Y(i),y2=Y(i+1),m=(y1+y2)/2;L+='<path d="M'+X(i,a)+' '+y1+' C'+X(i,a)+' '+m+' '+X(i+1,b)+' '+m+' '+X(i+1,b)+' '+y2+'" class="'+(done?'dn':cur?'cu':past?'ps':'')+'"/>'}});
@@ -4027,12 +4714,12 @@ function renderMap(){
 }
 const BTH={};function beastThumb(k){return BTH[k]||(BTH[k]=beastOrg(k))}
 function renderNode(){
-  const M=RUN.map,[i,j]=mapSel,x=M.rows[i][j],zi=REALM_START[M.r]+i,Z=placeOf(zi,x.b),li=mapLi(),go=i===li&&reachable().includes(j),mod=x.m&&ALLMODS.find(m=>m.id===x.m),sd=x.s&&SIDES.find(s=>s.id===x.s);
+  const M=RUN.map,[i,j]=mapSel,x=M.rows[i][j],zi=mapB0(M)+i,Z=placeOf(zi,x.b),li=mapLi(),go=i===li&&reachable().includes(j),mod=x.m&&ALLMODS.find(m=>m.id===x.m),sd=x.s&&SIDES.find(s=>s.id===x.s);
   $('ndT').textContent=Z.boss?T(BOSSN[Z.boss]):T(Z.n);$('ndS').textContent=Z.boss?T(Z.n)+'. '+T(Z.sub):T(Z.sub);
   $('ndG').hidden=!x.g;if(x.g)$('ndG').innerHTML='<b>'+esc(T('Goal: {0}',T(GOALS[x.g].n)))+'</b> '+esc(T(GOALS[x.g].d));
   const C=[];if(x.v&&!(go&&RUN.evDone===RUN.zi))C.push(T('Encounter on the way'));if(Z.maze)C.push(T('Maze'));if(Z.loot)C.push(T('{0} parts to find',Z.loot));if(x.d)C.push(T('Elite den: more elites, 25% more DNA'));if(mod)C.push(T(mod.n)+': '+T(mod.d));
   $('ndC').innerHTML=C.map((t,q)=>'<span class="chip'+(x.d&&t===T('Elite den: more elites, 25% more DNA')?' mut':'')+'">'+esc(t)+'</span>').join('')+(Z.boss?'':Object.keys(Z.en).filter(k=>PRED.includes(k)&&save.seen[k]).slice(0,5).map(k=>'<span class="chip dim">'+esc(T(BEAST[k][0]))+'</span>').join(''));
-  $('mapGo').hidden=!go;$('mapGo').textContent=Z.boss?T('Face {0}',bossMid(T(BOSSN[Z.boss]))):T(M.r==='sky'?'Fly there':M.r==='land'?'Walk there':'Swim there');
+  $('mapGo').hidden=!go;$('mapGo').textContent=Z.boss?T('Face {0}',bossMid(T(BOSSN[Z.boss]))):T(M.rift?'Go there':M.r==='sky'?'Fly there':M.r==='land'?'Walk there':'Swim there');
   const via=go&&sd&&RUN.sideUsed!==RUN.zi;$('mapSide').hidden=!via;if(via)$('mapSide').innerHTML=esc(T('First: {0}',T(sd.n)))+'<small>'+esc(T(sd.d)+' '+T('Prize: a level II part.'))+'</small>';
   $('ndN').textContent=go?'':i<li?T('Already behind you.'):i===li?T('You can’t get there from here.'):sd?T('Side room on the way: {0}',T(sd.n)):'';
 }
@@ -4041,7 +4728,7 @@ $('map').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b
 $('mapGo').onclick=()=>goNode();
 $('mapSide').onclick=()=>{const [i,j]=mapSel,x=RUN.map.rows[i][j];if(i===mapLi()&&x.s&&RUN.sideUsed!==RUN.zi)startSide(x.s)};
 // ---------- events between stages ----------
-const evNow=()=>RUN&&RUN.ev&&EVENTS.find(e=>e.id===RUN.ev.id);
+const evNow=()=>RUN&&RUN.ev&&(EVENTS.find(e=>e.id===RUN.ev.id)||STORY.find(e=>e.id===RUN.ev.id));
 function evText(h){return typeof h==='function'?h():T(h)}
 function startEvent(i,j){
   if(!RUN.evs)RUN.evs=[];let c=EVENTS.filter(e=>!RUN.evs.includes(e.id)&&!(e.id==='bones'&&(!save.fossils.length||RUN.daily)));if(!c.length){RUN.evs=[];c=EVENTS.filter(e=>e.id!=='bones')}
@@ -4057,20 +4744,129 @@ function openEvent(){
   saveRun('event');show('event');$('event').scrollTop=0;
 }
 $('evO').addEventListener('click',x=>{const b=x.target.closest('[data-ev]'),e=evNow();if(!b||!e||RUN.ev.res)return;const o=e.o[+b.dataset.ev];if(o.ok&&!o.ok())return;
-  RUN.org.land=nextLand();RUN.org.sky=nextRealm()==='sky';layout(RUN.org);RUN.eff=null;RUN.ev.res=runSeed('o'+RUN.zi,()=>o.f());layout(RUN.org);RUN.events=(RUN.events||0)+1;save.evN=(save.evN||0)+1;if(save.evN>=10)ach('events10');sfx('evolve');openEvent()});
-$('evGo').onclick=()=>{const v=RUN.ev;if(!v||!v.res)return;RUN.ev=null;if(RUN.hand.length>v.h){openEvolve(true);RUN.sel=RUN.hand.length-1;renderEvolve()}else{mapSel=[v.i,v.j];goNode();if(state==='event')openCurrent()}};
+  RUN.org.land=nextLand();RUN.org.sky=nextRealm()==='sky';layout(RUN.org);if(!RUN.ev.story)RUN.eff=null;RUN.ev.res=runSeed('o'+RUN.zi,()=>o.f());if(RUN.ev.story)RUN.sto=Object.assign({},RUN.sto,{[RUN.ev.id]:o.k});layout(RUN.org);RUN.events=(RUN.events||0)+1;save.evN=(save.evN||0)+1;if(save.evN>=10)ach('events10');sfx('evolve');openEvent()});
+$('evGo').onclick=()=>{const v=RUN.ev;if(!v||!v.res)return;RUN.ev=null;if(RUN.hand.length>v.h){openEvolve(true);RUN.sel=RUN.hand.length-1;renderEvolve()}else if(v.story)openCurrent();else{mapSel=[v.i,v.j];goNode();if(state==='event')openCurrent()}};
+// ---------- home tide pool ----------
+const HM={sel:null,pa:null,eggs:null,ed:0};
+const homeE=id=>homeList().find(e=>e.id===id);
+function openHome(){HM.sel=null;HM.pa=null;HM.eggs=null;HM.ed=0;homeWorld();show('home');translateStatic();renderHome()}
+const eLine=e=>e.ch?T('Young · generation {0}',e.g):e.vis?T('Visitor · {0}',T(specOf(e.sp).n)):T('Generation {0}',e.g)+' · '+T(specOf(e.sp).n)+' · '+T(e.w?'ruled the sky':e.z>=20?'reached the sky':'reached the land');
+const trChips=tr=>Object.keys(tr).filter(k=>TRAITS[k]).map(k=>'<span class="chip'+(tr[k]>1?' mut':'')+'"><b>'+esc(trName(k,tr[k]))+'</b> '+esc(trDesc(k,tr[k]))+'</span>').join('');
+const rested=e=>e.vis||e.rt===undefined||e.rt<save.runs;
+function renderHome(){
+  const L=homeList(),e=HM.sel!==null&&L.find(x=>x.id===HM.sel),pa=HM.pa!==null&&L.find(x=>x.id===HM.pa);if(!pa)HM.pa=null;
+  $('hmN').textContent=save.ad+' AD';
+  $('hmList').innerHTML=L.map(x=>'<button data-hm="'+x.id+'" class="hmb'+(x.id===HM.sel?' sel':'')+(x.id===HM.pa?' pa':'')+'"><canvas width="96" height="96"></canvas><span>'+esc(x.n)+'</span></button>').join('');
+  [...$('hmList').children].forEach((b,i)=>{try{drawThumb(b.firstChild,poolOrg(L[i]),.95)}catch(x){}});
+  let h='';
+  if(HM.eggs){h='<b class="t">'+esc(T('Three eggs hatched'))+'</b><p>'+esc(T('Choose the one that stays. The others swim out into the wild.'))+'</p>'+HM.eggs.map((y,i)=>'<button class="card egg" data-egg="'+i+'"><canvas width="120" height="120"></canvas><b>'+esc(y.n)+' · '+esc(T(specOf(y.sp).n))+'</b><div class="chips">'+trChips(y.tr)+'</div></button>').join('')}
+  else if(!L.length)h='<b class="t">'+esc(T('Nobody lives here yet'))+'</b><p>'+esc(T('Every lineage that makes it out of the sea settles here. You can breed two of them, and their young start a run with traits from both parents.'))+'</p>';
+  else if(!e)h='<p>'+esc(T('Tap a creature to get to know it. Two adults can have young, and a young one can start your next run with traits from both parents.'))+'</p>';
+  else{
+    h='<div class="hr">'+(HM.ed?'<input id="hmIn" maxlength="12" value="'+esc(e.n)+'" aria-label="'+esc(T('Name'))+'"><button class="mini" data-ha="save">'+esc(T('Save'))+'</button>':'<b class="t">'+esc(e.n)+'</b>'+(e.vis?'':'<button class="mini" data-ha="name">'+esc(T('Rename'))+'</button>'))+'</div><p class="l">'+esc(eLine(e))+'</p><div class="chips">'+trChips(e.tr)+'</div>';
+    if(e.ch)h+='<button class="btn" data-ha="run">'+esc(T('Start a run with {0}',e.n))+'</button><button class="btn alt" data-ha="free">'+esc(T('Release into the wild'))+'</button>';
+    else{
+      if(pa&&pa!==e){const c=breedCost(pa,e),two=pa.vis&&e.vis,bad=!rested(e)?e:!rested(pa)?pa:null,ful=save.pool.filter(x=>x.ch).length>=4;
+        h+=bad?'<p class="w">'+esc(T('{0} needs rest until you have finished another run.',bad.n))+'</p>':ful?'<p class="w">'+esc(T('Four young ones are already waiting. Start a run with one of them or release it first.'))+'</p>':two?'':'<button class="btn" data-ha="breed"'+(save.ad<c?' disabled':'')+'>'+esc(T('{0} and {1} have young · {2} AD',pa.n,e.n,c))+'</button>'}
+      if(!pa||pa===e)h+=rested(e)?'<button class="btn alt'+(pa===e?' on':'')+'" data-ha="pair">'+esc(pa===e?T('Now tap a partner'):T('Find a partner'))+'</button>':'<p class="w">'+esc(T('{0} needs rest until you have finished another run.',e.n))+'</p>';
+      else h+='<button class="btn alt" data-ha="unpair">'+esc(T('Cancel pairing'))+'</button>';
+      if(!e.vis&&!pa)h+='<button class="btn alt" data-ha="free">'+esc(T('Release into the wild'))+'</button>'}
+  }
+  $('hmP').innerHTML=h;if(HM.eggs)$('hmP').querySelectorAll('.egg').forEach((b,i)=>{try{drawThumb(b.firstChild,poolOrg(HM.eggs[i]),.95)}catch(x){}});
+}
+function homeSel(id){if(HM.eggs)return;HM.sel=id;HM.ed=0;sfx('eat');renderHome();$('hmP').scrollTop=0}
+$('hmList').addEventListener('click',x=>{const b=x.target.closest('[data-hm]');if(b)homeSel(+b.dataset.hm)});
+$('home').addEventListener('click',x=>{if(state!=='home'||x.target.closest('#hmBox,.hd'))return;const wx=(x.clientX-VW/2)/cam.z+cam.x+SHX,wy=(x.clientY-VH/2)/cam.z+cam.y+SHY;let b=null,bd=1e9;for(const o of W.orgs){if(!o.he)continue;const d=Math.hypot(o.x-wx,o.y-wy);if(d<o.br0*o.s+22&&d<bd){bd=d;b=o}}if(b)homeSel(b.he.id)});
+$('hmP').addEventListener('click',x=>{
+  const g=x.target.closest('[data-egg]');
+  if(g&&HM.eggs){const i=+g.dataset.egg,y=HM.eggs[i];HM.eggs.forEach((q,j)=>{if(j!==i&&j===(i?0:1))toWild(Object.assign({},q,{c:4}))});save.pool.unshift(y);HM.eggs=null;save.eggs=null;HM.pa=null;HM.sel=y.id;ach('breed1');if(Object.values(y.tr).some(l=>l>1))ach('breed2');persist();sfx('mate');homeWorld();renderHome();return}
+  const b=x.target.closest('[data-ha]');if(!b||b.disabled)return;const e=homeE(HM.sel),a=b.dataset.ha;if(!e)return;
+  if(a==='pair'){HM.pa=HM.pa===e.id?null:e.id}else if(a==='unpair')HM.pa=null;
+  else if(a==='name'){HM.ed=1;renderHome();const i=$('hmIn');i.focus();i.select();return}
+  else if(a==='save'){const v=$('hmIn').value.trim().slice(0,12);if(v){e.n=v;for(const o of W.orgs)if(o.he&&o.he.id===e.id)o.he.n=v}HM.ed=0;persist()}
+  else if(a==='free'){if(HM.fr!==e.id){HM.fr=e.id;b.textContent=T('Tap again to say goodbye to {0}',e.n);return}HM.fr=null;save.pool=save.pool.filter(q=>q.id!==e.id);toWild(e);HM.sel=null;persist();toast(T('Released'),T('You may meet {0}’s family in the wild.',e.n));homeWorld()}
+  else if(a==='run'){pickYoung=e.id;pickTier=save.tier||0;unlockAudio();renderDiet();show('diet');$('diet').scrollTop=0;return}
+  else if(a==='breed'){const p=homeE(HM.pa);if(!p||p.id===e.id)return;const c=breedCost(p,e);if(save.ad<c||!rested(p)||!rested(e))return;save.ad-=c;for(const q of [p,e])if(!q.vis)q.rt=save.runs;HM.eggs=[0,1,2].map(()=>makeYoung(p,e));save.eggs=HM.eggs;persist();sfx('evolve')}
+  renderHome()});
+$('hmP').addEventListener('keydown',x=>{x.stopPropagation();if(x.key==='Enter'&&x.target.id==='hmIn')$('hmP').querySelector('[data-ha=save]').click()});
+$('bHome').onclick=()=>{unlockAudio();openHome();if(save.eggs){HM.eggs=save.eggs;renderHome()}};$('bHmBack').onclick=()=>toTitle();
+// ---------- a young one starts a run ----------
+let pickYoung=null;const youngE=()=>pickYoung!==null?save.pool.find(e=>e.id===pickYoung&&e.ch):null;
+function renderYoung(){const y=youngE();if(!y)pickYoung=null;$('spBox').hidden=!!y;$('ygBox').hidden=!y;if(!y)return;
+  $('ygN').textContent=y.n;$('ygS').textContent=eLine(y)+' · '+T(specOf(y.sp).n);$('ygT').innerHTML=trChips(y.tr);try{drawThumb($('ygC'),poolOrg(y),.95)}catch(e){}}
+$('bYgX').onclick=()=>{pickYoung=null;renderDiet()};
+// ---------- species campaigns ----------
+let cpSel=null;
+function campProg(c,i,done){if(i<done)return T('Done');return ''}
+function openCamp(id){cpSel=id;const s=specOf(id),C=CAMP[id],done=save.camp[id]||0;$('cpT').textContent=T(s.n)+': '+T(C.t);$('cpI').textContent=T(C.i);
+  $('cpL').innerHTML=C.c.map((c,i)=>'<div class="card cp'+(i<done?' got':i===done?' sel':' lock2')+'"><span class="tag">'+esc(i<done?T('Done'):T('Chapter {0}',i+1))+'</span><b>'+esc(i<=done?T(c.d):T('Finish the previous chapter first.'))+'</b>'+(i<done?'<p>'+esc(T(c.s))+'</p>':'<small>'+esc(T('Reward: {0}',T(CAMPR[i])))+'</small>')+'</div>').join('')+
+    '<div class="card cp'+(done>=4?' got':' lock2')+'"><span class="tag">'+esc(T('The final form'))+'</span><b>'+esc(done>=4?T(FINAL[id].n):'???')+'</b><small>'+esc(done>=4?T(FINAL[id].d):T('Finish all four chapters to unlock it.'))+'</small></div>';
+  $('bCpFf').hidden=done<4;$('bCpFf').textContent=T(ffOn(id)?'Final form: on':'Final form: off');show('camp');$('camp').scrollTop=0}
+$('bCamp').onclick=()=>openCamp(curSpec().id);$('bCpBack').onclick=()=>{renderDiet();show('diet')};
+$('bCpFf').onclick=()=>{if(!save.ffOff)save.ffOff={};save.ffOff[cpSel]=save.ffOff[cpSel]?0:1;persist();openCamp(cpSel)};
+function renderCampLine(){const s=curSpec(),d=save.camp[s.id]||0;$('bCamp').innerHTML='<b>'+esc(T(CAMP[s.id].t))+'</b><small>'+esc(d>=4?T('Finished. Final form: {0}',T(FINAL[s.id].n)):T('Chapter {0} of 4: {1}',d+1,T(CAMP[s.id].c[d].d)))+'</small>'}
+function pauseInfo(){const el=$('pzC');if(!RUN){el.hidden=true;return}let h='';
+  if(campOn()){const c=campNow();let v=0;try{v=Math.min(c.n,c.v())}catch(e){}h+='<b>'+esc(T(specOf(RUN.sp).n)+' · '+T('Chapter {0}',(save.camp[RUN.sp]||0)+1))+'</b><small>'+esc(T(c.d))+(c.n>1?' ('+v+' / '+c.n+')':'')+'</small>'}
+  if(RUN.tr&&Object.keys(RUN.tr).length)h+='<div class="chips">'+trChips(RUN.tr)+'</div>';
+  if(RUN.en){h+='<div class="chips">'+(RUN.rf||[]).map(id=>RIFT.find(r=>r.id===id)).map(r=>'<span class="chip">'+esc(T(r.d))+'</span>').join('')+Object.keys(RUN.sm||{}).map(k=>'<span class="chip mut">'+esc(T(STR[k].n)+(RUN.sm[k]>1?' ×'+RUN.sm[k]:''))+'</span>').join('')+'</div>'}
+  el.hidden=!h;el.innerHTML=h}
+// ---------- memory shells and the chronicle ----------
+let loreBack='play';
+function openLore(r,i){
+  const id=loreId(r,i);if(!save.lore.includes(id)){save.lore.push(id);save.ad+=3;persist()}sfx('mate');if(loreN()===1)ach('lore1');if(loreN()>=LORE_ALL)ach('lore15');
+  loreBack=state;$('loT').textContent=T(LORE[r][i]);$('loN').textContent=T('Memory shell {0} of {1} · +{2} AD',loreN(),LORE_ALL,3);show('lore');
+}
+$('bLoGo').onclick=()=>{if(loreBack==='play'&&RUN&&W)show('play');else toTitle()};
+function drawLore(dt){const cn=$('loC'),c=cn.getContext('2d');loreT+=dt;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cn.width,cn.height);c.translate(150,150);c.scale(2.4,2.4);drawShell(c,0,0,loreT,1)}
+let loreT=0;
+function openStory(){
+  const n=loreN(),en=Object.keys(save.ends).length;$('stN').textContent=n+' / '+LORE_ALL;
+  $('stL').innerHTML=['sea','land','sky'].map(r=>'<h3>'+esc(T(r==='sea'?'Sea':r==='land'?'Land':'Sky'))+'</h3>'+LORE[r].map((t,i)=>save.lore.includes(loreId(r,i))?'<p class="lo">'+(LANG==='de'?'„':'“')+esc(T(t))+(LANG==='de'?'“':'”')+'</p>':'<p class="lo no">'+esc(T('A shell you haven’t found yet.'))+'</p>').join('')).join('');
+  $('stE').innerHTML=ENDS.map(e=>{const k=save.ends[e.id];return '<div class="card cp'+(k?' got':' lock2')+'"><span class="tag">'+esc(k?T(k===1?'Seen once':'Seen {0} times',k):T('Not seen yet'))+'</span><b>'+esc(k?T(e.n):'???')+'</b><small>'+esc(T(k?e.d:e.w))+'</small>'+(save.echo===e.id?'<small class="ec">'+esc(T('Still echoing: {0}',T(e.e)))+'</small>':'')+'</div>'}).join('');
+  $('stEn').textContent=en+' / '+ENDS.length;show('story');$('story').scrollTop=0;
+}
+$('bStory').onclick=openStory;$('bStBack').onclick=()=>toTitle();
+// ---------- story decisions ----------
+function storyDue(){if(!RUN||RUN.daily||RUN.en)return null;return STORY.find(s=>s.zi===RUN.zi&&!(RUN.sto&&RUN.sto[s.id]))}
+function startStory(s){RUN.ev={id:s.id,story:1,res:null,h:RUN.hand.length};openEvent()}
+// ---------- endings ----------
+function finale(){
+  if(RUN.daily||RUN.won){endRun(true);return}
+  const e=endOf();RUN.won=e.id;save.ends[e.id]=(save.ends[e.id]||0)+1;save.echo=e.id;ach('end1');if(ENDS.every(x=>save.ends[x.id]))ach('ends7');persist();openEnding();
+}
+function openEnding(){
+  const e=ENDS.find(x=>x.id===RUN.won);if(!e){endRun(true);return}
+  saveRun('ending');$('enT').textContent=T(e.n);$('enD').textContent=T(e.d);$('enE').textContent=T('This ending stays with the world for a while: {0}',T(e.e));
+  $('ending').style.background='radial-gradient(120% 80% at 50% 22%,'+e.c[0]+','+e.c[1]+')';RUN.org.land=false;RUN.org.sky=true;layout(RUN.org);show('ending');$('ending').scrollTop=0;enT=0;
+}
+let enT=0;
+function drawEnding(dt){ // a small moving picture behind the creature, different for every ending
+  const cn=$('enC'),c=cn.getContext('2d'),w=cn.width,h=cn.height,id=RUN&&RUN.won;if(!id)return;enT+=dt;const t=enT;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
+  const P=(i,k)=>((Math.sin(i*127.1+k*311.7)*43758.5)%1+1)%1,dot=(x,y,r,s)=>{c.fillStyle=s;c.beginPath();circ(c,x,y,r);c.fill()};
+  if(id==='star'){for(let i=0;i<70;i++)dot(P(i,1)*w,P(i,2)*h,1+2*P(i,3),'rgba(255,255,255,'+(.35+.4*Math.sin(t*2+i)).toFixed(2)+')');c.strokeStyle='#05060f';c.lineWidth=4;c.lineCap='round';for(let i=0;i<9;i++){c.beginPath();for(let s=0;s<=14;s++){const y=h*.55+s*16,x=w/2+(i-4)*(6+s*1.6)+Math.sin(t*2+s*.5+i)*5;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+  else if(id==='deep'||id==='healer'||id==='quiet'){for(let i=0;i<46;i++){const up=id==='healer'?1:-1,y=((P(i,2)+up*t*(.04+.05*P(i,4)))%1+1)%1*h;dot(P(i,1)*w+Math.sin(t+i)*6,y,id==='healer'?3:2+5*P(i,3),id==='healer'?'rgba(255,240,170,.75)':'rgba(200,245,255,.3)')}
+    if(id==='quiet')for(let i=0;i<16;i++){const a=t*.25+i*TAU/16,r=170+14*Math.sin(t+i*2),x=w/2+Math.cos(a)*r*1.15,y=h/2+Math.sin(a)*r*.8;dot(x,y,9+4*P(i,5),['#a8e66b','#ffb27a','#8fd0ff','#d9a6ff'][i%4]);dot(x+3,y-2,2.4,'#102030')}}
+  else if(id==='reef'){dot(w/2,h*1.32,h*.72,'#1d6b4d');for(let i=0;i<22;i++){const a=-Math.PI*(.12+.76*i/21),x=w/2+Math.cos(a)*h*.72,y=h*1.32+Math.sin(a)*h*.72,q=16+20*P(i,3);c.strokeStyle='#7a5a3a';c.lineWidth=4;c.beginPath();c.moveTo(x,y+4);c.lineTo(x+Math.sin(t+i)*3,y-q);c.stroke();dot(x+Math.sin(t+i)*3,y-q,8+8*P(i,4),['#5fd08a','#8fe07a','#ffb3d0'][i%3])}}
+  else if(id==='tyrant'){for(let i=0;i<30;i++){const y=(P(i,2)+t*(.1+.1*P(i,4)))%1*h;dot(P(i,1)*w,y,2+4*P(i,3),'rgba(0,0,0,.6)')}const g=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);g.addColorStop(0,'rgba(255,90,60,.55)');g.addColorStop(1,'rgba(255,60,40,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+  else{for(let i=0;i<14;i++){const a=i*TAU/14+t*.12;c.strokeStyle='rgba(255,225,150,.28)';c.lineWidth=14;c.beginPath();c.moveTo(w/2+Math.cos(a)*120,h/2+Math.sin(a)*120);c.lineTo(w/2+Math.cos(a)*230,h/2+Math.sin(a)*230);c.stroke()}}
+  const o=RUN.org;let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));const k=Math.min(w,h)*(id==='reef'?.2:.29)/ext;c.save();c.translate(w/2,h/2+Math.sin(t*1.3)*8+(id==='reef'?26:0));c.scale(k,k);c.rotate(id==='deep'||id==='tyrant'?Math.PI/2:-Math.PI/2);drawOrg(c,viewOf(o),t,0);c.restore();
+}
+$('bEnRest').onclick=()=>endRun(true);
+$('bEnGo').onclick=()=>{bankWin();RUN.en=1;RUN.sm=RUN.sm||{};RUN.rf=[];RUN.map=null;RUN.k1=RUN.kills;ensureRift(NZ);RUN.org.hp=RUN.org.mhp;ach('rift1');openEvolve()};
+// ---------- strange mutations ----------
+const riftDraft=n=>{const L=strList().sort(()=>Math.random()-.5).slice(0,n);return L.map(id=>({k:'str',id}))};
 
 // ---------- screens ----------
-let state='title',linBack='title';
-const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings','ach','fossil','reward','daily','beasts','event'];
+let state='title',linBack='title',banTm=0;
+const SCR=['title','evolve','current','diet','over','lineage','how','pause','settings','ach','fossil','reward','daily','beasts','event','home','story','camp','lore','ending'];
 function show(n){
   state=n;for(const s of SCR)$(s).classList.toggle('on',s===n);
   $('hud').classList.toggle('on',n==='play'||n==='pause');
   $('bDash').classList.toggle('on',n==='play'&&!!W&&!!W.player&&W.player.st.jets>0);
+  if(n!=='play'&&n!=='pause'){clearTimeout(banTm);$('banner').classList.remove('on')}
   if(n!=='play'){input.joy=null;input.mouse=null;input.dash=false}
   if(n==='play'&&W)setMusic(W.Z.mus);else if(n!=='pause'&&n!=='settings')setMusic('menu');
 }
-let banTm=0;
 function banner(t,s,d){$('banT').textContent=t;$('banS').textContent=s||'';$('banner').classList.add('on');clearTimeout(banTm);banTm=setTimeout(()=>$('banner').classList.remove('on'),(d||2)*1000)}
 const toastQ=[];let toastOn=false;
 function toast(h,t){toastQ.push([h,t]);if(!toastOn)nextToast()}
@@ -4089,14 +4885,14 @@ function drawThumb(canvas,o,pad){
 }
 function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':specOf(f.s).col,cells:f.c.map(([q,r])=>({q,r})),parts:unpackParts(f.p,!!f.b),fixedHp:true});if(f.b)o.body=cloneBody(f.b);layout(o);return o}
 
-const stageN=zi=>zi-REALM_START[realmOf(zi)]+1;
-const whereTxt=zi=>{const r=realmOf(zi);return T(r==='sky'?'sky stage {0} of {1}':r==='land'?'land stage {0} of {1}':'depth {0} of {1}',stageN(zi),REALM_N)};
+const stageN=zi=>zi>=NZ?riftK(zi):zi-REALM_START[realmOf(zi)]+1;
+const whereTxt=zi=>{if(zi>=NZ)return T('rift stage {0}',riftK(zi));const r=realmOf(zi);return T(r==='sky'?'sky stage {0} of {1}':r==='land'?'land stage {0} of {1}':'depth {0} of {1}',stageN(zi),REALM_N)};
 function toTitle(){
-  RUN=null;newWorld(0,null,true);show('title');translateStatic();
+  RUN=null;newWorld(0,null,true);show('title');translateStatic();const hn=save.pool.length;$('bHome').innerHTML=esc(T('Home tide pool'))+(hn?' <small>'+hn+'</small>':'');$('bStory').textContent=T('Story');
   $('bLin').textContent=T('Lineage');
   const sr=save.run;$('bDaily').innerHTML=esc(T('Daily run'))+(dailyRec().best?' <small>'+esc(T('best {0}',save.daily.best))+'</small>':'');
   $('bCont2').hidden=!sr;$('bNew').classList.toggle('alt2',!!sr);
-  if(sr){const r=realmOf(sr.zi);$('bCont2').textContent=T(r==='sky'?'Continue run · sky stage {0}':r==='land'?'Continue run · land stage {0}':'Continue run · depth {0}',stageN(sr.zi))}
+  if(sr){const r=realmOf(sr.zi);$('bCont2').textContent=sr.zi>=NZ||sr.phase==='ending'?(sr.phase==='ending'?T('Back to the ending'):T('Continue run · rift stage {0}',riftK(sr.zi))):T(r==='sky'?'Continue run · sky stage {0}':r==='land'?'Continue run · land stage {0}':'Continue run · depth {0}',stageN(sr.zi))}
   const fl=$('fossils');fl.innerHTML='';
   $('fosL').textContent=save.fossils.length?T('Fossil record · {0} runs · {1} AD',save.runs,save.ad):T('Every run you finish leaves a fossil here.');
   save.fossils.forEach(f=>{const d=document.createElement('div');d.className='fo';const cn=document.createElement('canvas');cn.width=cn.height=152;d.appendChild(cn);
@@ -4109,10 +4905,10 @@ function openFossil(i){const f=save.fossils[i];if(!f)return;const o=fossilOrg(f)
   if(E3.ready)E3.grp.quaternion.identity();fosDrag=null;
   $('fosT').textContent=fossilLabel(f);
   const zn=placeOf(Math.min(f.z,ZONES.length-1),f.bi);
-  $('fosSub').textContent=f.w?T('This lineage beat the Sky Serpent.'):T('Died in {0}.',T(zn.n));
+  $('fosSub').textContent=f.w?T('This lineage beat the last boss of the sky.'):T('Died in {0}.',T(zn.n));
   const cnt={};unpackParts(f.p,!!f.b).forEach(p=>{const k=p.type+'|'+(p.l||1);cnt[k]=(cnt[k]||0)+1});
   const S=[['Cells',f.c.length],['Parts',f.p.length],['Kills',f.k||0]];
-  if(f.s)S.push(['Species',T(specOf(f.s).n)]);if(f.r)S.push(['Difficulty',T('Tier {0}',f.r)]);if(f.dy)S.push(['Daily run',f.dy]);
+  if(f.s)S.push(['Species',T(specOf(f.s).n)]);if(f.r)S.push(['Difficulty',T('Tier {0}',f.r)]);if(f.e)S.push(['Rift',T('Stage {0}',f.e)]);if(f.w&&f.en)S.push(['Ending',T((ENDS.find(e=>e.id===f.en)||ENDS[6]).n)]);if(f.dy)S.push(['Daily run',f.dy]);
   if(f.d)S.push(['Diet',T({herb:'Herbivore',carn:'Carnivore',omni:'Omnivore'}[f.d]||f.d)]);
   if(f.t)S.push(['Date',new Date(f.t).toLocaleDateString(LANG==='de'?'de-DE':'en-GB')]);
   $('fosStats').innerHTML=S.map(([a,b])=>'<div>'+esc(T(a))+'<b>'+esc(String(b))+'</b></div>').join('');
@@ -4138,40 +4934,47 @@ function renderDiet(){
     {id:'omni',n:'Omnivore',m:'Proboscis',d:'Eat anything at 70% and drain HP from what you pierce.',lock:!own('omni')}];renderSpecies();renderTier();
   $('dietList').innerHTML=D.map(x=>'<button class="card'+(x.lock?' lock':'')+'" data-d="'+x.id+'"'+(x.lock?' disabled':'')+'><span class="tag">'+esc(x.lock?T('Lineage unlock'):T(x.m))+'</span><b>'+esc(T(x.n))+'</b><small>'+esc(T(x.d))+'</small></button>').join('');
 }
-$('dietList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled)startRun(b.dataset.d,{sp:curSpec().id,tier:pickTier})});
+$('dietList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled){const y=youngE();startRun(b.dataset.d,y?{sp:y.sp,tier:pickTier,yg:y}:{sp:curSpec().id,tier:pickTier})}});
 
 function startRun(diet,opt){
-  opt=opt||{};const mouth={herb:'filter',carn:'jaw',omni:'proboscis'}[diet],org=specOrg(specOf(opt.sp),mouth);
-  RUN={zi:0,dna:0,org,mut:{},hand:[],kills:0,diet,sel:null,sp:org.sp,tier:opt.tier||0,daily:opt.daily||null,tw:opt.tw||null,elites:0,sides:0,biome:0,den:0};
+  opt=opt||{};const mouth={herb:'filter',carn:'jaw',omni:'proboscis'}[diet],org=specOrg(specOf(opt.sp),mouth,!opt.daily),Y=opt.yg;
+  if(Y){org.body=cloneBody(Y.b);org.col=Y.col;(Y.pr||[]).forEach((t,i)=>org.parts.push({type:t,u:i?.8:.2}));save.pool=save.pool.filter(e=>e.id!==Y.id);pickYoung=null}
+  RUN={zi:0,dna:0,org,mut:{},hand:[],kills:0,diet,sel:null,sp:org.sp,tier:opt.tier||0,daily:opt.daily||null,tw:opt.tw||null,elites:0,sides:0,biome:0,den:0,tm:0,clr:-1,ff:org.ff?1:0,col:org.col,echo:opt.daily?null:save.echo||null,tr:Y?Object.assign({},Y.tr):null,yg:Y?{n:Y.n,g:Y.g}:null};
+  for(let i=0;i<trt('big')+(echo('reef')?1:0);i++)org.cells.push({q:0,r:0});
   if(lvl('twin'))org.cells.push({q:-1,r:0});if(twist('big'))while(org.cells.length<4)org.cells.push({q:0,r:0});
-  RUN.dna=15*lvl('rich');if(lvl('mito'))RUN.mut.mitosis=1;
+  RUN.dna=15*lvl('rich')+trt('thrifty')+(echo('star')?20:0);if(lvl('mito'))RUN.mut.mitosis=1;
   if(RUN.daily)dailyRec().tries++;
   RUN.map=genMap('sea');RUN.map.path=[0];
   org.mut=RUN.mut;layout(org);org.hp=org.mhp;
   startZone(0,null);
+  if(RUN.echo&&!RUN.daily){const e=ENDS.find(x=>x.id===RUN.echo);if(e)setTimeout(()=>{if(RUN&&state==='play')toast(T('Echo of “{0}”',T(e.n)),T(e.e))},3200)}
 }
 // ---------- run checkpoint ----------
 function saveRun(phase,extra){
   if(!RUN)return;const o=RUN.org;
   save[RUN.daily?'runD':'run']=Object.assign({v:1,phase,zi:RUN.zi,dna:RUN.dna,kills:RUN.kills,diet:RUN.diet,mut:Object.assign({},RUN.mut),hand:RUN.hand.slice(),
     c:o.cells.map(c=>[c.q,c.r]),p:packParts(o),b:o.body?cloneBody(o.body):undefined,hp:o.hp,mito:!!o.mitoUsed,
-    sp:o.sp,tier:RUN.tier,daily:RUN.daily,tw:RUN.tw,elites:RUN.elites,sides:RUN.sides,sideUsed:RUN.sideUsed,goal:RUN.goal||null,eff:RUN.eff||null,evs:RUN.evs||[],evDone:RUN.evDone,ev:RUN.ev||null,events:RUN.events||0,goals:RUN.goals||0,lastRiv:RUN.lastRiv,rr:RUN.rr,map:RUN.map,biome:RUN.biome,den:RUN.den,
+    sp:o.sp,tier:RUN.tier,daily:RUN.daily,tw:RUN.tw,elites:RUN.elites,sides:RUN.sides,sideUsed:RUN.sideUsed,goal:RUN.goal||null,eff:RUN.eff||null,evs:RUN.evs||[],evDone:RUN.evDone,ev:RUN.ev||null,events:RUN.events||0,goals:RUN.goals||0,lastRiv:RUN.lastRiv,rr:RUN.rr,map:RUN.map,biome:RUN.biome,den:RUN.den,arc:arcSave(),
     draft:RUN.draft,shop:RUN.shop,drafted:RUN.drafted,picked:RUN.picked},extra||{});persist();
 }
+const ARCK=['tm','clr','ff','col','echo','tr','yg','cs','sto','won','en','sm','rf','k1','fid','pid','shellAt'];
+const arcSave=()=>{const r={};for(const k of ARCK)if(RUN[k]!==undefined&&RUN[k]!==null)r[k]=RUN[k];return JSON.parse(JSON.stringify(r))};
 function resumeRun(slot){
   slot=slot||'run';const s=save[slot];if(!s)return;
   try{
-    const org=makeOrg({kind:'player',col:specOf(s.sp).col,sp:s.sp||'drifter',cells:s.c.map(([q,r])=>({q,r})),parts:unpackParts(s.p,!!s.b)});
+    const X=s.arc||{};if(s.zi+1>=NZ)ensureRift(s.zi+1);
+    const org=makeOrg({kind:'player',ff:X.ff||0,col:X.col||specOf(s.sp).col,sp:s.sp||'drifter',cells:s.c.map(([q,r])=>({q,r})),parts:unpackParts(s.p,!!s.b)});
     if(s.b)org.body=cloneBody(s.b);else bodyFromCells(org);
     RUN={zi:s.zi,dna:s.dna,org,mut:s.mut||{},hand:(s.hand||[]).filter(h=>h.k==='cell'||PARTS[h.t]),kills:s.kills||0,diet:s.diet,sel:null,
-      sp:org.sp,tier:s.tier||0,daily:s.daily||null,tw:s.tw||null,elites:s.elites||0,sides:s.sides||0,sideUsed:s.sideUsed,goal:s.goal||null,eff:s.eff||null,evs:s.evs||[],evDone:s.evDone,ev:s.ev||null,events:s.events||0,goals:s.goals||0,lastRiv:s.lastRiv,rr:s.rr||0,draft:s.draft,shop:s.shop,drafted:!!s.drafted,picked:s.picked,map:s.map,biome:s.biome===undefined?s.zi:s.biome,den:s.den||0};
-    if(!RUN.map||!RUN.map.rows)RUN.map=genMap(realmOf(s.zi),s.zi-REALM_START[realmOf(s.zi)]);
-    if(RUN.map.v!==2)addGoals(RUN.map,s.zi+1-REALM_START[RUN.map.r]);
+      sp:org.sp,tier:s.tier||0,daily:s.daily||null,tw:s.tw||null,elites:s.elites||0,sides:s.sides||0,sideUsed:s.sideUsed,goal:s.goal||null,eff:s.eff||null,evs:s.evs||[],evDone:s.evDone,ev:s.ev||null,events:s.events||0,goals:s.goals||0,lastRiv:s.lastRiv,rr:s.rr||0,draft:s.draft,shop:s.shop,drafted:!!s.drafted,picked:s.picked,map:s.map,biome:s.biome===undefined?s.zi:s.biome,den:s.den||0};Object.assign(RUN,JSON.parse(JSON.stringify(X)));if(RUN.clr===undefined)RUN.clr=s.phase==='zone'?s.zi-1:s.zi;
+    if(!RUN.en&&(!RUN.map||!RUN.map.rows))RUN.map=genMap(realmOf(s.zi),s.zi-REALM_START[realmOf(s.zi)]);
+    if(RUN.map&&RUN.map.v!==2)addGoals(RUN.map,s.zi+1-REALM_START[RUN.map.r]);
     org.mut=RUN.mut;org.mitoUsed=s.mito;layout(org);org.hp=Math.min(org.mhp,s.hp||org.mhp);
     if(s.phase==='zone')startZone(s.zi,s.mod?ALLMODS.find(m=>m.id===s.mod)||null:null,true,RUN.biome,RUN.den,RUN.goal);
     else if(s.phase==='side')startSide(s.side);
     else{newWorld(s.zi,null,true);
-      if(s.phase==='current')openCurrent();
+      if(s.phase==='ending')openEnding();
+      else if(s.phase==='current')openCurrent();
       else if(s.phase==='event')openEvent();
       else if(s.phase==='reward'){RUN.reward=s.reward;openReward()}
       else{RUN.draft=s.draft||genDraft();RUN.shop=s.shop||genShop();openEvolve(true)}}
@@ -4190,18 +4993,19 @@ function startZone(zi,mod,resumed,b,den,g){
   if(zi>=2)ach('depth3');if(RUN.biome===7)ach('abyss');if(Z.land)ach('land');if(Z.sky)ach('sky');
 }
 function zoneDone(){
+  arcStageDone();
   if(!W.Z.boss)RUN.eff=null;
   RUN.dna+=10;sfx('evolve');const P=RUN.org;for(const d of W.drops)if(!d.loot)takeDrop(d);W.drops=[];P.hp=Math.min(P.mhp,P.hp+P.mhp*.35);
   if(RUN.kills===W.k0)ach('pacifist');if(RUN.zi===0&&W.t<75)ach('speedy');
   const nr=realmOf(RUN.zi+1);
   if(nr!==realmOf(RUN.zi)){const sky=nr==='sky',src=sky?['legs']:['flagellum','cilia','fin','jet'],n=Math.max(4,RUN.org.parts.filter(p=>src.includes(p.type)).length);for(let i=0;i<n;i++)RUN.hand.push({k:'part',t:sky?'wings':'legs'});
     banner(T(sky?'Skyfall!':'Landfall!'),T(sky?'Your lineage takes to the air.':'Your lineage crawls out of the sea.'),2.2);W.after={t:2.3,fn:()=>openEvolve()};return}
-  banner(realmOf(RUN.zi)!=='sea'?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);W.after={t:.9,fn:()=>openEvolve()};
+  if(RUN.en&&stageN(RUN.zi)>=10)ach('rift10');banner(realmOf(RUN.zi)!=='sea'?T('Stage {0} cleared',stageN(RUN.zi)):T('Depth {0} cleared',RUN.zi+1),'+10 DNA',1.2);W.after={t:.9,fn:()=>openEvolve()};
 }
 // ---------- evolve ----------
 function nextRealm(){return RUN?realmOf(RUN.zi+1):'sea'}
 function nextLand(){return nextRealm()==='land'}
-function partPool(all){const r=nextRealm();return Object.keys(PARTS).filter(t=>{const P=PARTS[t],l=P.lock;if(l&&!all&&!RUN.daily&&!lvl(l))return false;
+function partPool(all){if(inRift())return Object.keys(PARTS).filter(t=>all||!PARTS[t].lock||lvl(PARTS[t].lock));const r=nextRealm();return Object.keys(PARTS).filter(t=>{const P=PARTS[t],l=P.lock;if(l&&!all&&!RUN.daily&&!lvl(l))return false;
   if(P.land&&r==='sea')return false;if(P.sky&&r!=='sky')return false;if(r!=='sea'&&WATERMOVE.includes(t))return false;if(r==='sky'&&t==='legs')return false;return true})}
 function owned(t){return RUN.org.parts.some(p=>p.type===t)||RUN.hand.some(h=>h.k==='part'&&h.t===t)}
 function mutList(){return Object.keys(MUTS).filter(m=>!RUN.mut[m]&&!(m==='mitosis'&&RUN.org.mitoUsed)&&(!MUTS[m].req||owned(MUTS[m].req)))}
@@ -4210,7 +5014,8 @@ function genDraft(){return runSeed('d'+RUN.zi+'r'+(RUN.rr||0),genDraft0)}
 function genDraft0(){
   const n=(lvl('draft4')?4:3)-(tier(8)?1:0),out=[],seen=new Set(),pool=partPool();let ml=mutList();
   const add=o=>{const k=o.k+(o.id||'')+(o.n||'');if(seen.has(k))return false;seen.add(k);out.push(o);return true};
-  if(ml.length){const m=pick(ml);ml=ml.filter(x=>x!==m);add({k:'mut',id:m})}
+  if(inRift())riftDraft(2).forEach(add);
+  if(ml.length&&!inRift()){const m=pick(ml);ml=ml.filter(x=>x!==m);add({k:'mut',id:m})}
   let guard=0;
   while(out.length<n&&guard++<50){const r=Math.random();
     if(r<.4&&ml.length){const m=pick(ml);ml=ml.filter(x=>x!==m);add({k:'mut',id:m})}
@@ -4229,8 +5034,8 @@ function openEvolve(resumed){
   if(!resumed){RUN.drafted=false;RUN.rr=0;RUN.draft=genDraft();RUN.shop=genShop()}
   RUN.sel=null;RUN.warned=false;RUN.warnedD=false;edZoomReset();edPtr.clear();edPinch=null;edDrag=null;
   show('evolve');$('evolve').scrollTop=0;
-  const cr=realmOf(RUN.zi),nr=nextRealm(),nz=RUN.zi+1,nb=isBoss(nz)&&RUN.map&&RUN.map.r===nr&&RUN.map.rows[nz-REALM_START[nr]],fx=isBoss(nz)?' '+T('Next comes {0}.',T(placeOf(nz,nb?nb[0].b:nz).n)):'';
-  $('evSub').textContent=nr!==cr?(nr==='sky'?T('You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.'):T('You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every water movement part you had, at least four. Place them, and sell water parts you no longer need.'))
+  const cr=realmOf(RUN.zi),nr=nextRealm(),nz=RUN.zi+1,nb=isBoss(nz)&&mapFits(RUN.map)&&RUN.map.rows[nz-mapB0(RUN.map)],fx=isBoss(nz)&&(nb||nz<NZ)?' '+T('Next comes {0}.',T(placeOf(nz,nb?nb[0].b:nz).n)):'';
+  $('evSub').textContent=RUN.en&&nz===NZ?T('Beyond the sky, a rift opens. Every place you know drifts through it, stranger than before. All kinds of movement parts work here, and your drafts hold mutations that exist nowhere else.'):nr!==cr?(nr==='sky'?T('You took to the sky! Legs barely help up here. You get one free wing for every leg you had. Place them, and sell parts you no longer need.'):T('You made it onto land! Flagella, cilia, fins and jets barely work here. You get one free leg for every water movement part you had, at least four. Place them, and sell water parts you no longer need.'))
     :(cr==='sea'?T('Depth {0} cleared. Front is on the right.',nz):T('Stage {0} cleared. Front is on the right.',stageN(RUN.zi)))+fx;
   $('bCont').textContent=T(nr==='sky'?'Fly on':nr==='land'?'Walk on':'Swim on');
   renderEvolve();
@@ -4248,7 +5053,8 @@ function renderEvolve(){
   $('stats').innerHTML=S.map(([a,b])=>'<div>'+esc(T(a))+'<b>'+esc(a==='Diet'?T(b):b)+'</b></div>').join('');
   $('drL').textContent=RUN.drafted?T('· picked'):T('· free, pick one');
   $('draft').innerHTML=RUN.draft.map((d,i)=>{let tag,n,ds;
-    if(d.k==='mut'){tag=T('Mutation');n=T(MUTS[d.id].n);ds=T(MUTS[d.id].d)}
+    if(d.k==='str'){tag=T('Strange mutation')+(smn(d.id)?' ×'+(smn(d.id)+1):'');n=T(STR[d.id].n);ds=T(STR[d.id].d)}
+    else if(d.k==='mut'){tag=T('Mutation');n=T(MUTS[d.id].n);ds=T(MUTS[d.id].d)}
     else if(d.k==='part'){tag=T(PARTS[d.id].c);n=T(PARTS[d.id].n)+(d.n>1?' ×2':'');ds=T(PARTS[d.id].d)}
     else{tag=T('Body');n=d.n>1?T('Cell cluster ×2'):T('New cell');ds=T('More HP and more room for parts, but heavier.')}
     const dis=RUN.drafted;return '<button class="card'+(dis&&RUN.picked!==i?' lock':'')+(dis&&RUN.picked===i?' sel':'')+'" data-dr="'+i+'"'+(dis?' disabled':'')+'><span class="tag">'+esc(tag)+'</span><b>'+esc(n)+'</b><small>'+esc(ds)+'</small></button>'}).join('');
@@ -4265,12 +5071,12 @@ function renderEvolve(){
   $('edHint').textContent=sel?T('Tap a glowing slot to place: {0}.',itemName(sel))+(bo&&bo.sym&&RUN.hand.filter(h=>h.k==='part'&&h.t===sel.t&&(h.l||1)===(sel.l||1)).length>1?' '+T('Mirror places a pair.'):''):bo?T('Drag the white dots to stretch and bend, the yellow ones to make it wider. Tap a part to pick it up.'):H.length?T('Pick something from your hand, then tap a slot. Tap a placed part to move it.'):T('Tap a placed part to pick it up and move it.');
   edShapeTools();
   $('edHint').textContent+=' '+T(is3D()?'Drag to turn it around, pinch or scroll to zoom.':'Pinch or scroll to zoom.');
-  renderSwap();renderMerge();renderCombos();
+  renderSwap();renderMerge();renderCombos();campCheck();
   $('warn').textContent='';
 }
 function sellVal(h){return h.k==='cell'?5:Math.round(PARTS[h.t].cost*.4*[1,1,3,9][h.l||1])}
 const AQUA=['flagellum','cilia','fin','jet'];
-function swapPlan(){const nr=nextRealm();if(nr==='sea')return null;const o=RUN.org,nu=nr==='sky'?'wings':'legs',old=nr==='sky'?AQUA.concat(['legs']):AQUA;
+function swapPlan(){const nr=nextRealm();if(nr==='sea'||inRift())return null;const o=RUN.org,nu=nr==='sky'?'wings':'legs',old=nr==='sky'?AQUA.concat(['legs']):AQUA;
   const bad=o.parts.filter(p=>old.includes(p.type)).length,free=RUN.hand.filter(h=>h.k==='part'&&h.t===nu).length;
   if(!bad&&!(free&&freeEdges(o).length))return null;return {nr,nu,old,bad,free}}
 function renderSwap(){const P=swapPlan(),b=$('bSwap');b.hidden=!P;if(!P)return;
@@ -4293,7 +5099,8 @@ $('hand').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!
   RUN.sel=RUN.sel===i?null:i;renderEvolve()});
 function growBody(n){const o=RUN.org;for(let k=0;k<n;k++)o.cells.push({q:0,r:0});layout(o);toast(T('Your body grew'),T('{0} cells',o.cells.length))}
 $('draft').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(!b||RUN.drafted)return;const i=+b.dataset.dr,d=RUN.draft[i];
-  if(d.k==='mut'){RUN.mut[d.id]=1}
+  if(d.k==='str'){RUN.sm=RUN.sm||{};RUN.sm[d.id]=(RUN.sm[d.id]||0)+1}
+  else if(d.k==='mut'){RUN.mut[d.id]=1}
   else if(d.k==='part'){for(let k=0;k<d.n;k++)RUN.hand.push({k:'part',t:d.id});RUN.sel=RUN.hand.length-1}
   else growBody(d.n);
   RUN.drafted=true;RUN.picked=i;sfx('evolve');renderEvolve()});
@@ -4412,21 +5219,35 @@ $('bMirror').addEventListener('click',()=>{const o=RUN.org,b=o.body;if(!b)return
 $('bShapeReset').addEventListener('click',()=>{const o=RUN.org;if(!o.body)return;o.body=newBody();layout(o);sfx('evolve');renderEvolve()});
 // ---------- currents ----------
 // ---------- end ----------
-function endRun(win){
-  if(!RUN||state==='over')return;
-  const NZ=ZONES.length,zc=win?NZ:RUN.zi,ad=Math.max(2,Math.round((zc*3+Math.min(RUN.kills,200)*.2+(win?60:0))*(1+.15*(RUN.tier||0))));
-  save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save[RUN.daily?'runD':'run']=null;
-  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),s:RUN.sp,bi:RUN.biome,r:RUN.tier||0,dy:RUN.daily||undefined,p:packParts(RUN.org),b:RUN.org.body?cloneBody(RUN.org.body):undefined,z:RUN.zi,w:win?1:0,k:RUN.kills,d:RUN.diet,m:Object.keys(RUN.mut||{}).filter(k=>MUTS[k]),t:Date.now()});
-  save.fossils=save.fossils.slice(0,12);persist();
+// everything a finished run leaves behind; a win is banked before you go on into the rift
+function bankWin(){return bankRun(true)}
+function bankRun(win){
+  const zc=win?NZ:RUN.zi,ad=Math.max(2,Math.round((zc*3+Math.min(RUN.kills,200)*.2+(win?60:0))*(1+.15*(RUN.tier||0))));
+  save.ad+=ad;save.runs++;save.best=Math.max(save.best,win?NZ+1:RUN.zi+1);save[RUN.daily?'runD':'run']=null;RUN.fid=Date.now();
+  save.fossils.unshift({c:RUN.org.cells.map(c=>[c.q,c.r]),s:RUN.sp,bi:RUN.biome,r:RUN.tier||0,dy:RUN.daily||undefined,p:packParts(RUN.org),b:RUN.org.body?cloneBody(RUN.org.body):undefined,z:RUN.zi,w:win?1:0,en:win?RUN.won:undefined,k:RUN.kills,d:RUN.diet,m:Object.keys(RUN.mut||{}).filter(k=>MUTS[k]),t:RUN.fid});
+  save.fossils=save.fossils.slice(0,12);if(!RUN.daily){ecoRest();RUN.settled=null;if(win||RUN.zi>=10){const e=settle(win);RUN.settled=e&&e.n;RUN.pid=e&&e.id}}persist();
   if(win)ach({herb:'herb_win',carn:'carn_win',omni:'omni_win'}[RUN.diet]);
+  if(win&&!RUN.daily){if(RUN.tier>=1)ach('tier1');if((save.tier||0)<=RUN.tier&&save.tier<TIERS.length){save.tier=RUN.tier+1;toast(T('New difficulty unlocked'),T('Tier {0}',save.tier)+': '+T(TIERS[save.tier-1].n))}}
+  return ad;
+}
+function endRift(){ // the win is already banked, so this only adds what the rift brought
+  const k=riftK(RUN.zi),ad=Math.round(Math.max(0,k)*4*(1+.15*(RUN.tier||0))),o=RUN.org;save.ad+=ad;save.run=null;const best=k>(save.endBest||0);save.endBest=Math.max(save.endBest||0,k);
+  const f=save.fossils.find(x=>x.t===RUN.fid);if(f)Object.assign(f,{c:o.cells.map(c=>[c.q,c.r]),p:packParts(o),b:o.body?cloneBody(o.body):undefined,k:RUN.kills,e:k});
+  const e=save.pool.find(x=>x.id===RUN.pid);if(e&&o.body)Object.assign(e,{c:o.cells.length,p:packParts(o),b:cloneBody(o.body),e:k});
+  $('ovT').textContent=T('The rift closes');$('ovS').textContent=T('You made it to rift stage {0}.',k)+' '+(best?T('That is your new record.'):T('Your record is stage {0}.',save.endBest));
+  return [['Rift stage',k],['Kills',RUN.kills],['Cells',o.cells.length],['Parts',o.parts.length],['Strange mutations',Object.values(RUN.sm||{}).reduce((a,b)=>a+b,0)],['Ancestral DNA','+'+ad]];
+}
+function endRun(win){
+  if(!RUN||state==='over')return;let rows;
+  if(RUN.en)rows=endRift();else{const ad=bankRun(win);rows=[['Reached',whereTxt(win?NZ-1:RUN.zi)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]]}
   let score=0;$('bOvCopy').hidden=!RUN.daily;$('bOvDaily').hidden=!RUN.daily;$('bOvNew').classList.toggle('alt',!!RUN.daily);
   if(RUN.daily){score=dailyScore(win);const D=dailyRec();if(D.k===RUN.daily){D.last=T('Tidepool daily {0}: {1} points, {2}, {3} kills',RUN.daily,score,win?T('won'):whereTxt(RUN.zi),RUN.kills)+'\nhttps://cryptoconn.github.io/tidepool/';D.best=Math.max(D.best,score)}ach('daily')}
-  if(win&&!RUN.daily){if(RUN.tier>=1)ach('tier1');if((save.tier||0)<=RUN.tier&&save.tier<TIERS.length){save.tier=RUN.tier+1;toast(T('New difficulty unlocked'),T('Tier {0}',save.tier)+': '+T(TIERS[save.tier-1].n))}}
   persist();
-  $('ovT').textContent=win?T('Your lineage rules the sky'):T('Your lineage ends');
-  $('ovS').textContent=win?T('{0} has fallen. Your kind rules the sea, the land and the sky.',T(BOSSN[placeOf(RUN.zi,RUN.biome).boss]||BOSSN.serpent)):T('Lost in {0}. The next generation will remember.',T(placeOf(RUN.zi,RUN.biome).n));
-  $('ovStats').innerHTML=[['Reached',whereTxt(win?NZ-1:RUN.zi)],['Kills',RUN.kills],['Cells',RUN.org.cells.length],['Parts',RUN.org.parts.length],['Mutations',Object.keys(RUN.mut).length],['Ancestral DNA','+'+ad]].concat(RUN.daily?[['Score',score],['Best today',dailyRec().best]]:[]).map(([a,b],i)=>'<div'+(i>=5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
-  try{drawThumb($('ovC'),fossilOrg(save.fossils[0]),.9)}catch(e){}
+  if(!RUN.en){$('ovT').textContent=win?T('Your lineage rules the sky'):T('Your lineage ends');
+  $('ovS').textContent=(win?T('{0} has fallen. Your kind rules the sea, the land and the sky.',T(BOSSN[placeOf(RUN.zi,RUN.biome).boss]||BOSSN.serpent)):T('Lost in {0}. The next generation will remember.',T(placeOf(RUN.zi,RUN.biome).n)))+(RUN.settled?' '+T('{0} settles in your home tide pool.',RUN.settled):'')}
+  $('bOvPool').hidden=!!RUN.daily||!save.pool.length;
+  $('ovStats').innerHTML=rows.concat(RUN.daily?[['Score',score],['Best today',dailyRec().best]]:[]).map(([a,b],i)=>'<div'+(i>=5?' class="ad"':'')+'>'+esc(T(a))+'<b>'+esc(b)+'</b></div>').join('');
+  try{drawThumb($('ovC'),fossilOrg(save.fossils.find(x=>x.t===RUN.fid)||save.fossils[0]),.9)}catch(e){}
   show('over');
 }
 function renderLineage(){
@@ -4443,17 +5264,17 @@ function renderAch(){
   $('achList').innerHTML=ACH.map(a=>{const g=save.ach&&save.ach[a.id];return '<div class="card'+(g?' got':'')+'"><i>'+(g?'✓':'?')+'</i><div><b>'+esc(T(a.n))+'</b><small>'+esc(T(a.d))+'</small></div><span class="tag dna">+'+a.ad+' AD</span></div>'}).join('');
 }
 // ---------- buttons ----------
-$('bNew').onclick=()=>{unlockAudio();pickTier=save.tier||0;renderDiet();show('diet');$('diet').scrollTop=0};
+$('bNew').onclick=()=>{unlockAudio();pickYoung=null;pickTier=save.tier||0;renderDiet();show('diet');$('diet').scrollTop=0};
 $('bCont2').onclick=()=>{unlockAudio();resumeRun()};
 $('bDietBack').onclick=()=>toTitle();
 $('bLin').onclick=()=>{linBack='title';renderLineage();show('lineage')};
 $('bLinBack').onclick=()=>{if(linBack==='over')show('over');else toTitle()};
 $('bAch').onclick=()=>{renderAch();show('ach')};$('bAchBack').onclick=()=>show('title');
 $('bHow').onclick=()=>show('how');$('bHowBack').onclick=()=>show('title');
-$('bOvNew').onclick=()=>{pickTier=RUN&&!RUN.daily?RUN.tier||0:save.tier||0;renderDiet();show('diet');$('diet').scrollTop=0};
+$('bOvNew').onclick=()=>{pickYoung=null;pickTier=RUN&&!RUN.daily?RUN.tier||0:save.tier||0;renderDiet();show('diet');$('diet').scrollTop=0};
 $('bOvLin').onclick=()=>{linBack='over';renderLineage();show('lineage')};
-$('bOvHome').onclick=toTitle;$('bOvDaily').onclick=openDaily;
-function pauseGame(){show('pause')}
+$('bOvHome').onclick=toTitle;$('bOvPool').onclick=()=>openHome();$('bOvDaily').onclick=openDaily;
+function pauseGame(){pauseInfo();show('pause')}
 function resume(){show('play')}
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
 $('bAbandon').onclick=()=>endRun(false);
@@ -4493,7 +5314,7 @@ $('toggles').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
 $('bSet').onclick=()=>openSettings('title');
 $('bSetP').onclick=()=>openSettings('pause');
 $('bReset').onclick=()=>{const rb=$('bReset');if(Date.now()-resetArm>4000){resetArm=Date.now();rb.classList.add('warn');rb.textContent=T('Tap again to erase all progress');return}
-  Object.assign(save,{ad:0,up:{},fossils:[],runs:0,best:0,ach:{},run:null,runD:null,daily:null,seen:{},tier:0,spec:'drifter'});pickTier=0;persist();resetArm=0;rb.classList.remove('warn');rb.textContent=T('Reset progress');toast(T('Progress erased'),T('A fresh lineage begins.'))};
+  Object.assign(save,{ad:0,up:{},fossils:[],runs:0,best:0,ach:{},run:null,runD:null,daily:null,seen:{},tier:0,spec:'drifter',pool:[],wild:[],eggs:null,eco:{},camp:{},ffOff:{},lore:[],ends:{},echo:null,endBest:0,gk:{},evN:0});pickTier=0;persist();resetArm=0;rb.classList.remove('warn');rb.textContent=T('Reset progress');toast(T('Progress erased'),T('A fresh lineage begins.'))};
 $('bSetBack').onclick=()=>{if(setBack==='pause')show('pause');else toTitle()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame();
   try{if(AC){if(document.hidden)AC.suspend();else AC.resume()}}catch(e){}});
@@ -4517,7 +5338,7 @@ function hud(){
   if(RUN.dna>=250)ach('rich');
 }
 // ---------- loop ----------
-let last=0,lastDrawn='';const VISIBLE=new Set(['title','play','pause','settings']);
+let last=0,lastDrawn='';const VISIBLE=new Set(['title','play','pause','settings','home']);
 function frame(ts){
   if(window.__sim){requestAnimationFrame(frame);return}
   const raw=(ts-last)/1000||.016,dt=Math.min(.033,raw);last=ts;FDT=dt;if(raw>0&&raw<1)FPS=FPS*.94+(1/raw)*.06;
@@ -4530,11 +5351,12 @@ function tick(dt){
     if((state==='play'||state==='pause')&&RUN&&(hudT+=dt)>.08){hudT=0;hud()}
     if(state==='evolve'&&RUN)drawEditor(dt);
     if(state==='fossil')drawFossil(dt);
+    if(state==='lore')drawLore(dt);else if(state==='ending')drawEnding(dt);
 }
 toTitle();
 if(G.models)load3D();
 requestAnimationFrame(frame);
-window.__tp=location.protocol==='file:'&&{api:{addGoals,GOALS,EVENTS,ALT,ALTOF,openEvent,startEvent,goalFits,genMap,placeOf,XB,goNode,openMap,startSide,spawnRival,makeElite,dropPart,doMerge,mergeList,openDaily,startDaily,openReward,tick,hurt,growBody,update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get edHandles(){return edHandles},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
+window.__tp=location.protocol==='file:'&&{api:{SPECIES,CAMP,FINAL,TRAITS,LORE,STORY,ENDS,RIFT,STR,HM,makeYoung,visitor,openHome,openStory,openCamp,openLore,openEnding,finale,bankRun,settle,genRift,ensureRift,endOf,campCheck,spawnWild,ecoKill,renderHome,homeSel,poolOrg,riftDraft,addGoals,GOALS,EVENTS,ALT,ALTOF,openEvent,startEvent,goalFits,genMap,placeOf,XB,goNode,openMap,startSide,spawnRival,makeElite,dropPart,doMerge,mergeList,openDaily,startDaily,openReward,tick,hurt,growBody,update,updCam,attach,freeHexes,freeEdges,layout,renderEvolve,openCurrent,startZone,partPool,cellCost,sellVal,nextLand,massOf,dietName,input,PARTS,ZONES,KINDS,MUTS,save,persist,G,setFDT:v=>{FDT=v}},jump:z=>startZone(z,null),get W(){return W},get edSlots(){return edSlots},get edHandles(){return edHandles},get RUN(){return RUN},get state(){return state},startRun,openEvolve,endRun,zoneDone,resumeRun,toTitle};
 })();
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
