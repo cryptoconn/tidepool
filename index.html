@@ -1979,7 +1979,7 @@ const runSeed=(tag,fn)=>RUN&&RUN.daily?withSeed(RUN.daily+tag,fn):fn();
 const dayKey=()=>new Date().toISOString().slice(0,10);
 
 // ---------- part levels ----------
-const PW=[1,1,3.3,11],PWS=[1,1,2.5,6],SOLO={poison:1,spitter:1,stinger:1},PK=[1,1,1.3,1.6],ROM=['','',' II',' III'];
+const PW=[1,1,3.3,11],PWS=[1,1,2.5,6],SOLO={poison:1,spitter:1,stinger:1,electro:1,spike:1,claw:1,horn:1,jaw:1,beak:1,proboscis:1,tail:1,spines:1},PK=[1,1,1.3,1.6],ROM=['','',' II',' III'];
 const pw=p=>(SOLO[p.type]?PWS:PW)[p.l||1],pk=p=>PK[p.l||1];
 function packParts(o){return o.parts.map(p=>{const r=o.body?[p.type,+p.u.toFixed(4)]:[p.type,p.cell,p.dir];if(p.l>1)r[o.body?2:3]=p.l;return r})}
 function unpackParts(a,body){return a.filter(([t])=>PARTS[t]).map(r=>{const p=body?{type:r[0],u:r[1]}:{type:r[0],cell:r[1],dir:r[2]},l=r[body?2:3];if(l>1)p.l=l;return p})}
@@ -2972,6 +2972,7 @@ function hurt(B,dmg,src,x,y,blocked,quiet){
   const byMe=src===W.player&&src;
   if(B===W.player){if(B.mut.thick)dmg*=.85;if(tier(4)&&W.zi>=3)dmg*=1.25;if(twist('glass'))dmg*=1.4;dmg*=1-trt('scaly')/100;if(!quiet&&!W.why)dmg=Math.min(dmg,(W.zi<5?B.mhp:Math.max(B.mhp,refHp(Math.min(W.zi,NZ-1))*.75))*(W.zi<3?.35:src&&src.kind==='boss'?.24:.18));if(!src)W.whyK=W.why||'other';if(dmg>0)W.hurtN=(W.hurtN||0)+1;if(blocked&&!quiet){csAdd('blk');if(B.ff&&B.sp==='bulwark')B.hp=Math.min(B.mhp,B.hp+3)}}
   else if(byMe){dmg*=outMul(quiet);if(quiet)B.pzT=W.t;if(byMe.st.cb.echo)dmg*=1.15;if(twist('glass'))dmg*=1.4}
+  if(B.kind==='boss'&&src&&src!==B)dmg=bossHit(B,dmg,quiet);
   B.hp-=dmg;B.lastHit=src;
   if(dmg>=6&&B.st.inks&&B.ai!=='golden')inkBurst(B);
   if(quiet)return;
@@ -3678,16 +3679,25 @@ function drawHome(c,tm){
 }
 // ---------- balance: the world keeps up with you ----------
 const lerpT=(T,z)=>{for(let i=1;i<T.length;i++)if(z<=T[i][0]){const [a,x]=T[i-1],[b,y]=T[i];return x+(y-x)*(z-a)/(b-a)}return T[T.length-1][1]};
-const DMG_T=[[0,.8],[2,.9],[4,.95],[6,1],[9,1.25],[13,1.65],[19,2.35],[24,3.2],[29,4]],HP_T=[[0,1],[4,1],[9,1.25],[19,1.6],[29,1.9]];
-const BHP_T=[[0,1],[3,1],[6,1.15],[9,1.35],[13,1.6],[16,1.7],[19,1.8],[23,2],[26,2.1],[29,1.5]],BDM_T=[[0,1],[3,1],[6,.85],[9,.9],[13,.95],[19,1.05],[29,1.2]];
+const DMG_T=[[0,.8],[2,.9],[4,1],[6,1.15],[9,1.45],[13,1.9],[19,2.8],[24,3.9],[29,5.1]],HP_T=[[0,1],[4,1],[9,1.25],[19,1.6],[29,1.9]];
+const BHP_T=[[0,1],[3,1],[6,1.25],[9,1.6],[13,1.95],[16,2.1],[19,2.2],[23,2.4],[26,2.5],[29,1.9]],BDM_T=[[0,1],[3,1],[6,1],[9,1.2],[13,1.25],[19,1.35],[29,1.5]];
 // how hard each boss bites compared with the curve, and how much HP it gets
-const BOSSK={colony:[.58,.62],twin:[.7,.8],maw:[.75,.85],leviathan:[.28,.78],hivequeen:[.75,.85],tyrant:[.42,.85],colossus:[.45,.8],roc:[.8,1.15],thunderbird:[.8,1.3],serpent:[.62,1.6],undertow:[.6,.7],kraken:[.6,.65],weaver:[.6,.8],burrower:[.65,.75],boulder:[.6,.8],sunmoth:[.55,.8],swarm:[.8,.9],eclipse:[.85,1.3]};
+const BOSSK={colony:[.58,.62],twin:[.7,.8],maw:[.75,.85],leviathan:[.33,.78],hivequeen:[.75,.85],tyrant:[.42,.85],colossus:[.45,.8],roc:[.8,1.15],thunderbird:[.8,1.3],serpent:[.62,1.6],undertow:[.6,.7],kraken:[.6,.65],weaver:[.6,.8],burrower:[.65,.75],boulder:[.6,.8],sunmoth:[.55,.8],swarm:[.8,.9],eclipse:[.85,1.3]};
 // how far you are ahead of an ordinary body at this stage; growing still pays off, because only a part of the lead is matched
 const refHp=z=>40+45*Math.min(z,9)+24*Math.max(0,z-9); // the HP of a body that keeps up
-function lead(zi){const o=RUN&&RUN.org;if(!o||zi<4)return {h:1,d:1};const z=Math.min(zi,NZ-1),n=o.cells.length,cap=zi>=NZ?5:2.6;
+// merged weapons are part of the lead too: this is the level an ordinary player has by then
+const ARMS={spike:1,claw:1,horn:1,jaw:1,beak:1,proboscis:1,tail:1,spines:1,stinger:1,poison:1,spitter:1,electro:1},ARM_T=[[0,1],[4,1.1],[9,1.55],[14,1.9],[19,2.3],[29,3]];
+const armLead=(o,z)=>{let m=1;for(const p of o.parts)if(ARMS[p.type])m=Math.max(m,PWS[p.l||1]);return Math.max(1,Math.pow(m/lerpT(ARM_T,z),.6))};
+// no single blow fells a boss: past a few percent of its HP a hit counts for less, and poison works only so fast
+const HIT_T=[[0,.06],[3,.055],[6,.034],[29,.03]];
+function bossHit(b,d,quiet){const M=b.mhp;if(quiet){const t=W.t;b.qB=Math.min(.035,(b.qB===undefined?.035:b.qB)+Math.max(0,t-(b.qT||0))*.035);b.qT=t;const g=Math.min(d,b.qB*M);b.qB-=g/M;return g+(d-g)*.15}
+  const s=lerpT(HIT_T,W.zi),t=W.t;if(d>s*M)d=Math.min(s*M+(d-s*M)*.2,s*1.55*M);
+  // many weapons at once: after a burst it hardens for a moment
+  b.hB=Math.min(.15,(b.hB===undefined?.15:b.hB)+Math.max(0,t-(b.hT||0))*.032);b.hT=t;const g=Math.min(d,b.hB*M);b.hB-=g/M;return g+(d-g)*.2}
+function lead(zi){const o=RUN&&RUN.org;if(!o||zi<2)return {h:1,d:1};if(zi<4)return {h:1,d:armLead(o,zi)};const z=Math.min(zi,NZ-1),n=o.cells.length,cap=zi>=NZ?5:3;
   // someone ahead of the curve is matched to about three quarters; mutations count as part of the lead
   const mu=1+.013*Object.keys(RUN.mut||{}).length,f=x=>Math.pow(x,x>1?.78:.5);
-  return {h:clamp(f(mu*(o.mhp||60)/refHp(z)),.94,cap),d:clamp(f(mu*(1+.15*(n-1))/(1.2+.17*z)),.95,cap)}}
+  return {h:clamp(f(mu*(o.mhp||60)/refHp(z)),.94,cap),d:clamp(f(mu*(1+.15*(n-1))/(1.2+.17*z))*armLead(o,z),.95,cap*1.45)}}
 function tune(Z,zi,attract){if(attract||!RUN||RUN.tut||Z.tut)return Z;const L=lead(zi),u=lerpT(DMG_T,zi)*L.h;return Object.assign({},Z,{cb:(Z.cb||0)+(zi>=10?1:0)+(zi>=20?1:0)+Math.round((L.d-1)*3),hp:Z.hp*lerpT(HP_T,zi)*L.d,dm:Z.dm*u,spit:Math.pow(u,-.9),snipe:1/Math.sqrt(lerpT(HP_T,zi)*L.d)})}
 function tuneBoss(b,zi){if(!RUN||RUN.tut)return;const L=lead(zi),K=BOSSK[b.boss]||[1,1],h=lerpT(BHP_T,zi)*L.d*K[1];W.bk=(W.bk||1)*h;b.mhp=b.hp=Math.round(b.mhp*h);b.dmg*=lerpT(BDM_T,zi)*L.h*K[0]}
 // later stages always hold an alpha or two
