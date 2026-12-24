@@ -32,7 +32,7 @@ Play: https://cryptoconn.github.io/tidepool/
 - The evolve editor zooms (pinch, scroll or the + and − buttons) and can swap all water parts for legs, or legs for wings, in one tap
 - Generated music that changes with each level
 - English and German
-- Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js (lighting, shadows, sea floor, fog, bloom), including the evolve screen, where you can drag to turn your creature around
+- Graphics presets (Low, Standard, High, Ultra) with switches for bloom, giant background creatures, detailed bodies, light rays and more; Ultra renders everything as real 3D models with three.js and a custom rendering pipeline: procedural HDR environments per stage for image-based lighting, physically based materials with normal, roughness and cavity maps, soft shadows plus screen-space contact shadows, ambient occlusion, screen-space reflections, depth fog and light shafts, temporal anti-aliasing with upscaling, bloom, velocity-based motion blur and ACES tone mapping. Detail and resolution follow the frame rate automatically. The evolve screen uses the same materials, and you can drag to turn your creature around
 - Works offline after the first visit; progress is stored in the browser
 
 `index.html` is the whole game in one file. `sw.js` caches it for offline play.
