@@ -4956,7 +4956,7 @@ function buildMeshes3D(T){
   const cyl=(r1,r2,h,s)=>{const g=new X.CylinderGeometry(r1,r2,h,s);g.rotateZ(-Math.PI/2);g.translate(h/2,0,0);return g};
   const sph=(r,a,b,tx)=>{const g=new X.SphereGeometry(r,a||16,b||12);if(tx)g.translate(tx,0,0);return g};
   const SKIP={jawM:1},COL={nuc:1,limb:1,foot:1};
-  const add=(n,geo,mat,cap,o)=>{o=o||{};const bg=o.geo?geoOf(o.geo):geoOf(n);if(bg&&!o.own){geo=bg;mat.vertexColors=true;if(!o.col&&n!=='plant')mat.color.set(0xffffff)}if(MATS[n]||o.mat)pbr(mat,Object.assign({},o.mat||MATS[n],{rc:!(o.mat&&o.geo)&&!/^(plant|meat|proj|rock|trunk|canopy|vent|pool|beam|socket|shroom|g[A-Z].*)$/.test(n)}),T.U);cap=T.cap<1?Math.min(cap,Math.max(120,Math.ceil(cap*T.cap))):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
+  const add=(n,geo,mat,cap,o)=>{o=o||{};const bg=o.geo?geoOf(o.geo):geoOf(n);if(bg&&!o.own){geo=bg;mat.vertexColors=true;if(!o.col&&n!=='plant')mat.color.set(0xffffff)}if(T.U&&T.U.uFlat&&mat.emissiveIntensity>1)mat.emissiveIntensity=.8;if(MATS[n]||o.mat)pbr(mat,Object.assign({},o.mat||MATS[n],{rc:!(o.mat&&o.geo)&&!/^(plant|meat|proj|rock|trunk|canopy|vent|pool|beam|socket|shroom|g[A-Z].*)$/.test(n)}),T.U);cap=T.cap<1?Math.min(cap,Math.max(120,Math.ceil(cap*T.cap))):cap;const m=new X.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(X.DynamicDrawUsage);m.count=0;m.frustumCulled=false;
     const mo=new X.InstancedBufferAttribute(new Float32Array(cap*3),3);mo.setUsage(X.DynamicDrawUsage);geo.setAttribute('iMot',mo);m.castShadow=o.shadow!==false;m.receiveShadow=o.rec!==false&&mat.isMeshStandardMaterial===true;if(o.col){m.setColorAt(0,R3.white);m.instanceColor.setUsage(X.DynamicDrawUsage)}m.renderOrder=o.order||0;if(mat.userData.depth)m.customDepthMaterial=mat.userData.depth();if(o.ph){const pa=new X.InstancedBufferAttribute(new Float32Array(cap*3),3);pa.setUsage(X.DynamicDrawUsage);geo.setAttribute('iPh',pa)}T.parent.add(m);T.list.push(m);M[n]=m};
   add('cell',sph(R,32,22),phys(0xffffff,{transparent:true,opacity:.9,roughness:.35,clearcoat:.8,clearcoatRoughness:.25}),1100,{col:1,order:2});
   const brg=new X.CylinderGeometry(R*.8,R*.8,1,18,1,true);brg.rotateZ(-Math.PI/2);
@@ -4983,7 +4983,7 @@ function buildMeshes3D(T){
   add('sting',cone(R*.3,R*1.4,12),std(0xd98bff,{roughness:.35}),400);
   add('drop',sph(R*.09,8,6),std(0xffe6ff,{emissive:0xe070ff,emissiveIntensity:4}),400,{shadow:false});
   add('poison',sph(R*.42,16,12,R*.38),phys(0xc3f73a,{emissive:0x4a7a00,emissiveIntensity:.6}),100);
-  add('electro',sph(R*.42,16,12,R*.38),phys(0x1f6f99,{emissive:0x3cc8ff,emissiveIntensity:2.6}),200);
+  add('electro',sph(R*.42,16,12,R*.38),phys(0x1f6f99,{emissive:0x1f9fe0,emissiveIntensity:.9}),200);
   add('spitB',sph(R*.36,14,10,R*.25),phys(0xffd23f),100);
   add('spitT',cyl(R*.13,R*.16,R*1.05,10),std(0xc98d15),100);
   const sh=new X.CylinderGeometry(R*1.14,R*1.14,R*.95,20,1,true,Math.PI/2-.8,1.6);sh.rotateX(Math.PI/2);sh.translate(-R,0,0);
@@ -5345,6 +5345,29 @@ function renderEd3D(o,w,h,d,k,oy,tm,dt,dragging,ox,host,before){
   upload3D(E3.list);
   E3.ren.render(E3.scene,E3.camera);
 }
+// ---------- creatures in the menus, in 3D too ----------
+// one creature drawn by the editor's renderer and copied into a flat canvas
+function snap3D(c,o,w,h,cx,cy,k,rot,tm,dt,x,y){
+  if(!E3.ready)initEd3D($('edWrap'),ed);const g=E3.grp.quaternion,q=E3.sq||(E3.sq=new THREE.Quaternion()),dp=E3.el.style.display;q.copy(g);g.setFromAxisAngle(E3.ax.set(0,0,1),-rot);
+  try{renderEd3D(viewOf(o),w,h,1,k,cy,tm,dt,true,cx,null,null)}finally{g.copy(q);E3.el.style.display=dp}
+  c.drawImage(E3.el,x||0,y||0,w,h)}
+const TH={q:[],live:new Map(),cache:new Map()};
+function thumbK(w,h,o,pad){let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));ext=Math.max(ext,o.br0+R);return Math.min(w,h)/2/ext*(pad||1)}
+const thumbKey=(cn,o,pad)=>[cn.width,cn.height,pad||1,o.col,o.land?1:0,o.sky?1:0,o.body?o.bsig:o.cl.map(p=>Math.round(p.x)+','+Math.round(p.y)).join(';'),o.parts.map((p,i)=>p.type+(p.l||1)+(o.pl[i]?Math.round(o.pl[i].x)+','+Math.round(o.pl[i].y):'')).join(';')].join('|');
+function thumb3D(cn,o,pad){ // true when nothing flat needs to be drawn
+  TH.q=TH.q.filter(e=>e.cn!==cn);TH.live.delete(cn);cn._dk=0;if(!G.models||R3.failed)return false;
+  const e={cn,o,pad};if(cn.width>=300){TH.live.set(cn,e);return is3D()&&thumbDraw(e,0)}
+  const hit=is3D()&&TH.cache.get(e.key=thumbKey(cn,o,pad));if(hit){cn.getContext('2d').drawImage(hit,0,0);return true}
+  TH.q.push(e);return is3D()}
+function thumbDraw(e,dt){const {cn,o,pad}=e,w=cn.width,h=cn.height,c=cn.getContext('2d');e.t=(e.t===undefined?1.3:e.t)+dt;
+  try{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);snap3D(c,o,w,h,w/2,h/2,thumbK(w,h,o,pad),-Math.PI/2,e.t,dt||.016)}catch(x){console.error(x);TH.live.delete(cn);c.clearRect(0,0,w,h);return false}return true}
+// small pictures are made a few at a time, big ones stay alive while they are on screen
+function thumbTick(dt){
+  if(!is3D())return;const t0=performance.now();
+  while(TH.q.length&&performance.now()-t0<7){const e=TH.q.shift();if(!e.cn.isConnected)continue;if(!thumbDraw(e,0)){drawThumb2(e.cn,e.o,e.pad);if(e.cn._dk)darken(e.cn);continue}
+    const s=document.createElement('canvas');s.width=e.cn.width;s.height=e.cn.height;s.getContext('2d').drawImage(e.cn,0,0);TH.cache.set(e.key||thumbKey(e.cn,e.o,e.pad),s);if(TH.cache.size>70)TH.cache.delete(TH.cache.keys().next().value);if(e.cn._dk)darken(e.cn)}
+  for(const [cn,e] of TH.live){if(!cn.isConnected){TH.live.delete(cn);continue}if(cn.offsetParent===null)continue;if(thumbDraw(e,dt)){if(cn._dk)darken(cn)}else drawThumb2(cn,e.o,e.pad)}
+}
 function hideEd3(){if(E3.el)E3.el.style.display='none'}
 
 const ROCK3={ash:0x3b3434,dirt:0x8a6a4a,red:0xa0522d,snow:0xdfe7ef,rock:0x7d7d85,mud:0x6b705c,cave:0x4d5870,wood:0x6e5138,bone:0xefe6cf};
@@ -5376,7 +5399,7 @@ function renderSpecies(){
   [...$('specList').children].forEach((b,i)=>{const s=SPECIES[i],o=specOrg(s,null,1);layout(o);const cn=b.firstChild;try{drawThumb(cn,o,.95);if(!specOpen(s))darken(cn)}catch(e){}});
   $('specD').textContent=ffOn(cur.id)?T(FINAL[cur.id].n)+': '+T(FINAL[cur.id].d):T(cur.d);renderCampLine();renderYoung();
 }
-function darken(cn){const c=cn.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='#1f5a6e';c.fillRect(0,0,cn.width,cn.height);c.globalCompositeOperation='source-over'}
+function darken(cn){cn._dk=1;const c=cn.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle='#1f5a6e';c.fillRect(0,0,cn.width,cn.height);c.globalCompositeOperation='source-over'}
 $('specList').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const s=specOf(b.dataset.sp);
   if(!specOpen(s)){const a=ACH.find(x=>x.id===s.un);$('specD').textContent=T('Locked. Earn the trophy “{0}”: {1}',T(a.n),T(a.d));return}
   save.spec=s.id;persist();renderSpecies()});
@@ -5520,7 +5543,7 @@ function openEvent(){
   const e=evNow();if(!e){RUN.ev=null;openCurrent();return}
   const nr=nextRealm(),cn=$('evC');$('evT').textContent=T(e.n);$('evD').textContent=RUN.ev.res||T(e.d);
   const c=cn.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cn.width,cn.height);
-  try{let o;if(e.a==='self'){o=makeOrg({kind:'mate',col:RUN.org.col,cells:RUN.org.cells.map(q=>({...q})),parts:RUN.org.parts.map(p=>({...p}))});if(RUN.org.body)o.body=cloneBody(RUN.org.body);o.land=nr==='land';o.sky=nr==='sky';layout(o)}else if(e.a==='fossil'&&save.fossils.length)o=fossilOrg(save.fossils[0]);else o=beastThumb(e.a==='fossil'?'tank':e.a[nr]);drawThumb(cn,o,.92);if(e.a==='fossil')darken(cn)}catch(x){}
+  try{let o;if(e.a==='self'){o=makeOrg({kind:'mate',col:RUN.org.col,cells:RUN.org.cells.map(q=>({...q})),parts:RUN.org.parts.map(p=>({...p}))});if(RUN.org.body)o.body=cloneBody(RUN.org.body);o.land=nr==='land';o.sky=nr==='sky';o._src=RUN.org;layout(o)}else if(e.a==='fossil'&&save.fossils.length)o=fossilOrg(save.fossils[0]);else o=beastThumb(e.a==='fossil'?'tank':e.a[nr]);drawThumb(cn,o,.92);if(e.a==='fossil')darken(cn)}catch(x){}
   $('evO').innerHTML=RUN.ev.res?'':e.o.map((o,i)=>{const ok=!o.ok||o.ok();return '<button class="card" data-ev="'+i+'"'+(ok?'':' disabled')+'><b>'+esc(T(o.l))+'</b><small>'+esc(evText(o.h))+(ok?'':' '+esc(T('Not possible right now.')))+'</small></button>'}).join('');
   $('evGo').hidden=!RUN.ev.res;$('evGo').textContent=T(RUN.hand.length>RUN.ev.h?'Place the new part':'Continue');$('evSt').textContent=T('HP')+' '+Math.ceil(RUN.org.hp)+' / '+RUN.org.mhp+' · '+Math.floor(RUN.dna)+' DNA';
   saveRun('event');show('event');$('event').scrollTop=0;
@@ -5631,7 +5654,8 @@ function drawEnding(dt){ // a small moving picture behind the creature, differen
   else if(id==='reef'){dot(w/2,h*1.32,h*.72,'#1d6b4d');for(let i=0;i<22;i++){const a=-Math.PI*(.12+.76*i/21),x=w/2+Math.cos(a)*h*.72,y=h*1.32+Math.sin(a)*h*.72,q=16+20*P(i,3);c.strokeStyle='#7a5a3a';c.lineWidth=4;c.beginPath();c.moveTo(x,y+4);c.lineTo(x+Math.sin(t+i)*3,y-q);c.stroke();dot(x+Math.sin(t+i)*3,y-q,8+8*P(i,4),['#5fd08a','#8fe07a','#ffb3d0'][i%3])}}
   else if(id==='tyrant'){for(let i=0;i<30;i++){const y=(P(i,2)+t*(.1+.1*P(i,4)))%1*h;dot(P(i,1)*w,y,2+4*P(i,3),'rgba(0,0,0,.6)')}const g=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);g.addColorStop(0,'rgba(255,90,60,.55)');g.addColorStop(1,'rgba(255,60,40,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
   else{for(let i=0;i<14;i++){const a=i*TAU/14+t*.12;c.strokeStyle='rgba(255,225,150,.28)';c.lineWidth=14;c.beginPath();c.moveTo(w/2+Math.cos(a)*120,h/2+Math.sin(a)*120);c.lineTo(w/2+Math.cos(a)*230,h/2+Math.sin(a)*230);c.stroke()}}
-  const o=RUN.org;let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));const k=Math.min(w,h)*(id==='reef'?.2:.29)/ext;c.save();c.translate(w/2,h/2+Math.sin(t*1.3)*8+(id==='reef'?26:0));c.scale(k,k);c.rotate(id==='deep'||id==='tyrant'?Math.PI/2:-Math.PI/2);drawOrg(c,viewOf(o),t,0);c.restore();
+  const o=RUN.org;let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));const k=Math.min(w,h)*(id==='reef'?.2:.29)/ext;const ey=h/2+Math.sin(t*1.3)*8+(id==='reef'?26:0),er=id==='deep'||id==='tyrant'?Math.PI/2:-Math.PI/2;if(is3D())try{snap3D(c,o,w,h,w/2,ey,k,er,t,dt);return}catch(x){}
+  c.save();c.translate(w/2,ey);c.scale(k,k);c.rotate(id==='deep'||id==='tyrant'?Math.PI/2:-Math.PI/2);drawOrg(c,viewOf(o),t,0);c.restore();
 }
 $('bEnRest').onclick=()=>endRun(true);
 $('bEnGo').onclick=()=>{bankWin();RUN.en=1;RUN.sm=RUN.sm||{};RUN.rf=[];RUN.map=null;RUN.k1=RUN.kills;ensureRift(NZ);RUN.org.hp=RUN.org.mhp;ach('rift1');openEvolve()};
@@ -5842,11 +5866,13 @@ function ach(id){
 function viewOf(o){return Object.assign({},o,{_src:o._src||o,x:0,y:0,a:0,s:1,_look:undefined,vx:0,vy:0,_noShadow:true})}
 function bossMid(n){return LANG==='en'?n.replace(/^The /,'the '):n}
 function drawThumb(canvas,o,pad){
+  const c=canvas.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,canvas.width,canvas.height);if(!thumb3D(canvas,o,pad))drawThumb2(canvas,o,pad)}
+function drawThumb2(canvas,o,pad){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);
   let ext=R;o.cl.forEach(p=>ext=Math.max(ext,Math.hypot(p.x,p.y)+R*2.6));
   ext=Math.max(ext,o.br0+R);const k=Math.min(w,h)/2/ext*(pad||1);c.translate(w/2,h/2);c.scale(k,k);c.rotate(-Math.PI/2);drawOrg(c,viewOf(o),1.3,0);
 }
-function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':specOf(f.s).col,cells:f.c.map(([q,r])=>({q,r})),parts:unpackParts(f.p,!!f.b),fixedHp:true});if(f.b)o.body=cloneBody(f.b);layout(o);return o}
+function fossilOrg(f){const o=makeOrg({kind:'mate',col:f.w?'#ffd166':specOf(f.s).col,cells:f.c.map(([q,r])=>({q,r})),parts:unpackParts(f.p,!!f.b),fixedHp:true});if(f.b)o.body=cloneBody(f.b);const fr=realmOf(Math.min(f.z||0,ZONES.length-1));o.land=fr==='land';o.sky=fr==='sky';layout(o);return o}
 
 const stageN=zi=>zi>=NZ?riftK(zi):zi-REALM_START[realmOf(zi)]+1;
 const whereTxt=zi=>{if(zi>=NZ)return T('rift stage {0}',riftK(zi));const r=realmOf(zi);return T(r==='sky'?'sky stage {0} of {1}':r==='land'?'land stage {0} of {1}':'depth {0} of {1}',stageN(zi),REALM_N)};
@@ -6323,6 +6349,7 @@ function tick(dt){
       if(VISIBLE.has(state)||lastDrawn!==state)render();lastDrawn=state}
     if((state==='play'||state==='pause')&&RUN&&(hudT+=dt)>.08){hudT=0;hud()}
     if(state==='play'&&RUN&&W.player&&!RUN.tut)hintTick(dt);
+    thumbTick(dt);
     if(state==='evolve'&&RUN){drawEditor(dt);drawPadCur()}
     tutTick(dt);
     if(state==='fossil')drawFossil(dt);
